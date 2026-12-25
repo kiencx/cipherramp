@@ -97,7 +97,8 @@ Two orders paid from Noir Wallet with the button on `/pay`, on 25 December 2026.
 | [Order A](evidence/g2-2026-12-25T01-53-04Z-hosted-web-own-wallet-noir-receipt.json) | [`c6cfd9f6…`](https://testnet.zecblock.com/tx/c6cfd9f6d444428bac0cb149aed81701d8a03989ce8562d1a9ed88ced8387fd8) | [`0xfa82f6e4…`](https://testnet.bscscan.com/tx/0xfa82f6e4ddf83d972f63d27a245cd9a18be8169f4e47faec48c16506a04179f7) |
 | [Order B](evidence/g2-2026-12-25T02-57-35Z-hosted-web-own-wallet-noir-receipt.json) | [`345f972a…`](https://testnet.zecblock.com/tx/345f972a0638316f45fe3917bdb1610f9039d069ce696bca65fdb184515091c3) | [`0x5781fe47…`](https://testnet.bscscan.com/tx/0x5781fe4735af1e407b5533ae99255afd26eea9bc918ce86df7e335bed81dfc4a) |
 
-Contract: [`0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3`](https://testnet.bscscan.com/address/0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3).
+Contract: [`0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3`](https://testnet.bscscan.com/address/0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3),
+[source verified on Sourcify](https://repo.sourcify.dev/97/0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3).
 
 ### What was measured
 

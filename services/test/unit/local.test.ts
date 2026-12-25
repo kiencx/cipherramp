@@ -14,9 +14,9 @@ import { startZcashStandIn } from '../../../sim/zcash.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'cr-local-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
-const until = async (done: () => boolean) => {
-  for (let i = 0; !done(); i++) {
-    if (i > 400) throw new Error('it never came to that');
+const until = async (done: () => boolean, ms = 10_000) => {
+  for (const end = Date.now() + ms; !done(); ) {
+    if (Date.now() > end) throw new Error('it never came to that');
     await sleep(25);
   }
 };
@@ -51,8 +51,8 @@ it('starts a program again that ended by itself, gives up on one that always end
   expect([p.pid, dead]).toEqual([undefined, 0]);
   const bad = new Program({ name: 'y', args: ['-e', `console.log('{"event":"fatal","error":"no key"}'); process.exit(1)`], log: join(dir, 'y.log'), say: () => {} }, () => dead++).start();
   await expect(bad.event('ready', 5_000)).rejects.toThrow('y: no key');
-  await until(() => dead === 1);
-}, 30_000);
+  await until(() => dead === 1, 25_000); // five restarts, each after 2 s
+}, 45_000);
 
 it('the made-up Zcash network answers like the real one', async () => {
   const z = await startZcashStandIn('utest1desk', 3_600_000); // blocks only when the test makes them

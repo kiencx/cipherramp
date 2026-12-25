@@ -1295,6 +1295,9 @@ The outside evaluation expects a judge to ask what an encrypted dollar balance i
 - **Left as it is:** the count of blocks at the hand-over comes from the last render (ten blocks of room are asked for); after a reload, three servers that all forgot a final payment would make the page say "another tab".
 - **Tests:** unit 573/573, website unit 292/292, mock browser tests 120/120, built browser tests 20/20, `test:sim` 10/10. Eleven mutations that undo the fixes: all caught.
 - **Second verdict (25 Dec, the fixes; 30 mutations of its own, 24 caught, none of the other six touches money): PASS.** Kept for later: the seeding of `given_back` happens once, so orders that end during a rollback to the old release may give a token back after the second update (at most four, within 24 hours); `hand()` decides on the tab's own copy when an earlier write was refused.
+- **Published** at the owner's yes: https://github.com/kiencx/cipherramp (25 Dec, 11:54 UTC, commit `d044a13`), then the website with the fixes and the link to the source. Live afterwards: `/`, `/pay`, `/status`, `/recorded` without a console error, 8 of 8 checks ok.
+- **Contract verified on Sourcify** (11:56 UTC): creation and runtime `match`, [`0x9e19…8eC3`](https://repo.sourcify.dev/97/0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3).
+- **First CI run:** `contracts`, `fork` and `evidence` passed; `js` failed in one test of 573, which waited 10 s for five restarts of 2 s each. The limit of the test was the fault; it is 25 s now.
 - **To do when the next release goes onto the machine:** README, "From outside wallets it takes two orders at once…": the new rule becomes today's.
 
 ### Soak 3, after 10 hours (25 Dec 2026, 11:38 UTC)
