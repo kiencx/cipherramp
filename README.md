@@ -81,7 +81,7 @@ pnpm verify evidence/g1-2026-12-22T07-50-50-871Z-e1.json
 
 It checks that the reservation on chain equals the signed quote, that the Zcash transaction was mined in time and
 confirmed, that the release used the commitment of exactly that payment, that the gas arrived, and that the new address
-then made a transfer of its own. It ends with a list of what it **cannot** check: amounts are encrypted, and nobody
+then made a transfer of its own, which it also does for a website receipt that names one. It ends with a list of what it **cannot** check: amounts are encrypted, and nobody
 outside can see that the shielded payment had the right amount, receiver and memo. That needs the desk's viewing key. We
 know of no wallet for the current Zcash testnet that exports a proof of a single payment, so we do not offer one.
 
@@ -90,7 +90,8 @@ The same order in block explorers: [reservation](https://testnet.bscscan.com/tx/
 [release](https://testnet.bscscan.com/tx/0x4361821aab13209f9daac59a448100aaa0f49077b05e71e69839babaab8909f4) ·
 [the new address spends](https://testnet.bscscan.com/tx/0xa4345aa2e64f8d502a46195fb6bc5331ce8d736269147ab60366820e89eec491)
 
-Two orders paid from Noir Wallet with the button on `/pay`, on 25 December 2026. Each has a receipt that `pnpm verify` accepts:
+Two orders paid from Noir Wallet with the button on `/pay`, on 25 December 2026. Each has a receipt that `pnpm verify` accepts.
+Which wallet paid is our word: nothing public names it.
 
 | | Shielded payment | Release |
 |---|---|---|
@@ -102,7 +103,7 @@ Contract: [`0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3`](https://testnet.bscscan
 
 ### What was measured
 
-Medians of the orders made by script, on one day and from one laptop: nine for the lock, five of them paid. Ranges, samples and failure cases are in
+Medians of the orders made by script, on one day and from one laptop: nine for the lock, five of them paid. Ranges, samples, failure cases, and what was left out are in
 [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md), which `pnpm measure` writes from the evidence files.
 
 | | |
@@ -119,22 +120,26 @@ The contract cannot see Zcash. The website says the same, in the same words.
 
 1. **You trust the desk for one payment.** If the desk never releases, that payment is lost: at most 2 test dollars here.
    The lock removes two other risks: a desk with no funds, and a payout smaller than quoted.
-2. **The desk sees your order.** Amount, receiving address, the Zcash payment and your IP address. The amount is hidden from
-   the public, not from the desk.
-3. **Timing can pair the two transactions.** The release follows the Zcash block by about a minute. On a quiet testnet an
-   observer can guess which Zcash transaction paid which order. Neither one shows an amount.
+2. **The desk sees your order.** Amount, receiving address, the Zcash payment and your IP address. The amount is
+   hidden from the public, not from the desk. Zama’s relayer, a public BNB Chain node and the website’s host see your
+   IP address as well, next to the addresses your browser asks about.
+3. **Timing can pair the two transactions.** The release follows the third Zcash block by about a minute, so it comes
+   a few minutes after the payment. On a quiet testnet an observer can guess which Zcash transaction paid which order.
+   Neither one shows an amount.
 4. **In the one-button run our server pays itself.** It is a real shielded payment between two separate wallets, and it
    shows the machinery, not a customer. Use “pay to my own address” to be the customer.
 5. **Keys made in this tab die with it.** Close the tab and the demo balance is unreachable. It is test money.
 6. **Test money, demo rate.** cUSDCMock is Zama’s test token. The rate, 621 per ZEC, is a fixed number, shown and signed
    before payment. Both networks are testnets.
-7. **Zama’s network is trusted for the encryption.** Its key holders could decrypt together, and the token’s administrator
-   can pause the token, upgrade it and add observers.
+7. **Zama’s network is trusted for the encryption.** Its key holders could decrypt together, and the token’s
+   administrator can pause the token, upgrade it and add observers. When the network does not decrypt, no order can
+   start: on 24 December 2026 its testnet was out for hours.
 8. **One public Zcash server.** The desk, the demo payer and this page read Zcash through testnet.zec.rocks. If it lied, the
    desk could release without being paid; that is the desk’s loss. If it gave too low a height, you could pay your own order
    too late; that is yours.
-9. **A stolen desk key is bounded, not harmless.** It could release at most 40 test dollars per clock hour, 80 in any 60
-   minutes, until the owner replaces it. In this hosted demo both hot keys are on one machine.
+9. **A stolen desk key is bounded, not harmless.** It could release at most 40 test dollars per clock hour, 80 in any
+   60 minutes, until the owner replaces it. In this hosted demo the desk’s three hot keys and the demo payer’s wallet
+   are on one machine.
 10. **Demo amounts come from a small range.** Every one-button run pays between 0.19 and 0.37 test dollars. An observer
     knows the range, not the number.
 11. **Exceptions are handled by hand.** A payment that is too small, too late or sent twice is not refunded automatically. A
@@ -200,7 +205,9 @@ JSON; all fields are in [`protocol/api.ts`](protocol/api.ts).
    `"mode": "own"`. Also required: `wantsGas`, and `clientRunId`, an id of your own that makes a retry safe. You send the
    SHA-256 of a 32-byte secret. The answer holds the run id.
 2. `GET /api/runs/<id>` with `Authorization: Bearer 0x<the secret in hex>` until the state is `RESERVED`. It
-   holds the signed quote. Check the signer against the contract, decrypt the lock with the checker key, compare. [`web/lib/taker.ts`](web/lib/taker.ts) does this.
+   holds the signed quote. Check the signer against the contract, and that `payTo` is
+   the desk's address, `PAY_TO` in [`web/lib/config.ts`](web/lib/config.ts): a thief with the desk's keys would sign another one. Decrypt the lock
+   with the checker key and compare. [`web/lib/taker.ts`](web/lib/taker.ts) does this.
 3. Pay with any Zcash wallet that can send a memo: `zcash:<payTo>?amount=<ZEC>&memo=<base64url of the memo>` (ZIP-321). The memo
    is `CR1:` and the order id in hex. Then poll until `SETTLED`.
 

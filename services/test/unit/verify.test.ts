@@ -35,17 +35,17 @@ const answering = (method: string, about: string, change: (r: any) => unknown) =
 
 describe('verify, without any key', () => {
   it.each([
-    ['e1', ['file', 'assertions', 'desk', 'a', 'roles', 'c', 'd', 'f', 'g'], ['b', 'c', 'e', 'g', 'run', 'timings']],
-    ['e2', ['file', 'assertions', 'desk', 'a', 'roles', 'never settled'], ['b', 'free inventory', 'run', 'timings']],
-    ['e3', ['file', 'assertions', 'desk', 'a', 'roles', 'expired'], ['b', 'free inventory', 'run', 'timings']],
-    ['e4', ['file', 'assertions', 'desk', 'a', 'roles', 'c', 'd', 'f'], ['b', 'c', 'e', 'run', 'timings']],
-    ['e5', ['file', 'assertions', 'desk', 'a', 'roles', 'c', 'short payment', 'd', 'f'], ['b', 'c', 'e', 'run', 'timings']],
+    ['e1', ['file', 'assertions', 'desk', 'a', 'roles', 'c', 'd', 'f', 'g'], ['b', 'c', 'e', 'g', 'run', 'timings', 'other']],
+    ['e2', ['file', 'assertions', 'desk', 'a', 'roles', 'never settled'], ['b', 'free inventory', 'run', 'timings', 'other']],
+    ['e3', ['file', 'assertions', 'desk', 'a', 'roles', 'expired'], ['b', 'free inventory', 'run', 'timings', 'other']],
+    ['e4', ['file', 'assertions', 'desk', 'a', 'roles', 'c', 'd', 'f'], ['b', 'c', 'e', 'run', 'timings', 'other']],
+    ['e5', ['file', 'assertions', 'desk', 'a', 'roles', 'c', 'short payment', 'd', 'f'], ['b', 'c', 'e', 'run', 'timings', 'other']],
   ] as [Case, string[], string[]][])('%s: says what it checked, and what it cannot check', async (name, checked, not) => {
     const r = await verify(file(name));
     expect(r.checks.filter((c) => !c.ok)).toEqual([]);
     expect(r.checks.map((c) => c.id)).toEqual(checked);
     expect(r.notChecked.map((n) => n.id)).toEqual(not);
-    expect(r.notChecked.every((n) => ['run', 'timings'].includes(n.id) || n.why.startsWith('needs a key'))).toBe(true);
+    expect(r.notChecked.every((n) => ['run', 'timings', 'other'].includes(n.id) || n.why.startsWith('needs a key'))).toBe(true);
   });
 
   it('a file without a section its case must have fails, whichever it is', async () => {
@@ -233,20 +233,22 @@ describe('verify, without any key', () => {
     }
   });
 
-  it('a receipt from the website: the same checks, without what only a run of G1 has', async () => {
-    const receipt = (change: (r: Evidence) => void = () => {}): Evidence => {
-      const e = structuredClone(evidence.e1);
-      const r: Evidence = {
-        schema: 'cipherramp/receipt/1', chainId: 97, desk: e.desk, quote: e.quote, signature: e.signature, reserve: { tx: e.reserve.tx, block: e.reserve.block },
-        lock: e.lock, payment: { ...e.payment, zat: undefined }, opening: e.opening, settle: { tx: e.settle.tx, block: e.settle.block, nullifier: e.settle.nullifier },
-        recipient: { balanceHandle: e.recipient.balanceHandle, balance: e.recipient.balance, gasBalance: e.recipient.gasBalance },
-      };
-      change(r);
-      return r;
+  /** What the website saves, made from e1. */
+  const receipt = (change: (r: Evidence) => void = () => {}): Evidence => {
+    const e = structuredClone(evidence.e1);
+    const r: Evidence = {
+      schema: 'cipherramp/receipt/1', chainId: 97, desk: e.desk, quote: e.quote, signature: e.signature, reserve: { tx: e.reserve.tx, block: e.reserve.block },
+      lock: e.lock, payment: { ...e.payment, zat: undefined }, opening: e.opening, settle: { tx: e.settle.tx, block: e.settle.block, nullifier: e.settle.nullifier },
+      recipient: { balanceHandle: e.recipient.balanceHandle, balance: e.recipient.balance, gasBalance: e.recipient.gasBalance },
     };
+    change(r);
+    return r;
+  };
+  it('a receipt from the website: the same checks, without what only a run of G1 has', async () => {
     const { checks, notChecked } = await verify(receipt());
     expect(checks.map((c) => [c.id, c.ok])).toEqual(['file', 'assertions', 'desk', 'a', 'c', 'd', 'f'].map((id) => [id, true]));
-    expect(notChecked.map((n) => n.id)).toEqual(['b', 'c', 'e']);
+    expect(notChecked.map((n) => n.id)).toEqual(['b', 'c', 'e', 'other']);
+    expect(notChecked.at(-1)!.why).toContain('payment.confirmations, recipient.balanceHandle');
     // A browser that could not reach Zama's relayer has no values; the rest still verifies.
     expect(await fails(receipt((r) => ((r.lock = { handle: null, value: null }), (r.recipient = { balanceHandle: null, balance: null, gasBalance: null }))))).toEqual([]);
     for (const s of ['chainId', 'desk', 'quote', 'signature', 'reserve', 'lock', 'payment', 'opening', 'settle', 'recipient']) expect(await fails(receipt((r) => delete r[s])), s).toEqual(['file']);
@@ -255,6 +257,79 @@ describe('verify, without any key', () => {
       [['a'], (r) => (r.lock.handle = evidence.e4.lock.handle)], [['assertions'], (r) => (r.lock.value = '5')], [['assertions'], (r) => (r.recipient.balance = '5')],
       [['c'], (r) => (r.payment.blockHash = evidence.e4.payment.blockHash)], [['d'], (r) => (r.settle.nullifier = evidence.e4.settle.nullifier)], [['d'], (r) => (r.opening = evidence.e4.opening)],
     ] as [string[], (r: Evidence) => void][]) expect(await fails(receipt(change)), change.toString()).toEqual(ids);
+  });
+
+  describe('the payment the new address of a receipt made afterwards', () => {
+    const { spend, settle, reserve, quote } = evidence.e1;
+    /** Topic 3 of the transfer event: the encrypted amount that moved. */
+    const handle = Object.entries(answers).find(([k]) => k.startsWith('["getTransactionReceipt"') && k.includes(spend.tx))![1].logs
+      .map((l: any) => l.topics).find((t: string[]) => t.length === 4 && BigInt(t[1]!) === BigInt(quote.recipient))[3];
+    const left = String(BigInt(quote.payout) - 1n);
+    const paid = { state: 'ok', tx: spend.tx, block: spend.block, to: spend.sink, handle, left, received: '1' };
+    const having = (change: Evidence) => receipt((r) => (r.onward = { ...paid, ...change }));
+
+    it('is checked, and its amounts are named as what nobody can see', async () => {
+      const { checks, notChecked } = await verify(having({}));
+      expect(checks.map((c) => [c.id, c.ok])).toEqual(['file', 'assertions', 'desk', 'a', 'c', 'd', 'f', 'onward'].map((id) => [id, true]));
+      expect(notChecked.map((n) => n.id)).toEqual(['b', 'c', 'e', 'onward', 'other']);
+      // The receipts of the first days had no state, no block and no handle.
+      expect(await fails(receipt((r) => (r.onward = { tx: spend.tx, to: spend.sink, left, received: '1' })))).toEqual([]);
+      expect(await fails(having({ state: 'zero', left: quote.payout, received: '0' }))).toEqual([]);
+      expect(await fails(having({ state: 'wrong', left: '5', received: '1' }))).toEqual([]);
+    });
+    it.each([
+      ['a transaction that does not exist', { tx: `0x${'ab'.repeat(32)}` }], ['no transaction', { tx: null }],
+      ['the transaction of another order', { tx: evidence.e4.settle.tx, block: evidence.e4.settle.block }],
+      ['the reservation', { tx: reserve.tx, block: reserve.block }], ['the release', { tx: settle.tx, block: settle.block }],
+      ['another payee', { to: quote.checker }], ['the payer itself', { to: quote.recipient }], ['no payee', { to: null }],
+      ['another block', { block: '1' }], ['another encrypted amount', { handle: evidence.e1.lock.handle }],
+      ['a failure that was none', { state: 'reverted' }],
+      ['"sent", with a block', { state: 'sent', tx: `0x${'ab'.repeat(32)}`, handle: null, left: null, received: null }],
+      ['"unavailable", with amounts', { state: 'unavailable', tx: `0x${'ab'.repeat(32)}`, block: null, handle: null }],
+      ['a story instead of a state', { state: 'ok: paid to a customer' }],
+      ['a state nobody knows', { state: 'pending', tx: `0x${'ab'.repeat(32)}`, block: null, handle: null, left: null, received: null }],
+    ] as [string, Evidence][])('fails with %s', async (_, change) => expect(await fails(having(change))).toEqual(['onward']));
+    it.each([
+      ['more left', { left: quote.payout }], ['less received', { received: '0' }], ['only one amount', { received: null }], ['no numbers', { left: 'all', received: 'some' }],
+      ['"zero" with an amount', { state: 'zero' }], ['a negative amount', { left: String(BigInt(quote.payout) + 1n), received: '-1' }],
+    ] as [string, Evidence][])('fails with %s, whatever the chain says', async (_, change) => expect(await fails(having(change))).toEqual(['assertions']));
+    it('one that the chain refused passes only as that', async () => {
+      const refused = answering('getTransactionReceipt', spend.tx, (r) => ({ ...r, status: 'reverted', logs: [] }));
+      const none = { handle: null, left: null, received: null, block: null };
+      expect(await fails(having({ ...none, state: 'reverted' }), refused)).toEqual([]);
+      expect(await fails(having({}), refused)).toEqual(['onward']);
+      const foreign = answering('getTransactionReceipt', spend.tx, (r) => ({ ...r, status: 'reverted', from: quote.checker }));
+      expect(await fails(having({ ...none, state: 'reverted' }), foreign)).toEqual(['onward']);
+      const early = answering('getTransactionReceipt', spend.tx, (r) => ({ ...r, status: 'reverted', blockNumber: BigInt(settle.block) }));
+      expect(await fails(having({ ...none, state: 'reverted' }), early)).toEqual(['onward']);
+    });
+    it('money sent to itself is no payment, also when the file says so', async () => {
+      const topic = (a: string) => `0x${a.slice(2).toLowerCase().padStart(64, '0')}`;
+      const self = answering('getTransactionReceipt', spend.tx, (r) => ({ ...r, logs: r.logs.map((l: any) => ({ ...l, topics: l.topics.map((t: string) => (t.toLowerCase() === topic(spend.sink) ? topic(quote.recipient) : t)) })) }));
+      expect(await fails(having({ to: quote.recipient }), self)).toEqual(['onward']);
+    });
+    it('one that was only sent is said to be unchecked', async () => {
+      // `no` is what the page writes after a reload, until it has asked for the transaction again.
+      for (const state of ['no', 'sent', 'unavailable']) {
+        const { checks, notChecked } = await verify(having({ state, tx: `0x${'ab'.repeat(32)}`, block: null, handle: null, left: null, received: null }));
+        expect(checks.every((c) => c.ok) && !checks.some((c) => c.id === 'onward'), state).toBe(true);
+        expect(notChecked.find((n) => n.id === 'onward')!.why).toContain('only says that this payment was sent');
+      }
+    });
+  });
+
+  it('names whatever a file says and no check reads', async () => {
+    const other = async (e: unknown) => (await verify(e)).notChecked.find((n) => n.id === 'other')?.why ?? '';
+    const said = await other(receipt((r) => Object.assign(r, { source: 'Paid from a wallet', spend: evidence.e1.spend, assertions: [], nothing: null, payment: { ...r.payment, sender: 'me' } })));
+    for (const x of ['source', 'spend', 'assertions', 'payment.sender']) expect(said).toMatch(new RegExp(`[ ,]${x}(,|$)`));
+    expect(said).not.toContain('nothing');
+    expect(await other(file('e1', (e) => (e.onward = { tx: '0x' })))).toContain('onward');
+    expect(await other(file('e1', (e) => e.assertions.push({ id: 'paid-by-a-customer', ok: true })))).toContain('the assertion "paid-by-a-customer"');
+    expect(await other(file('e3', (e) => (e.quote.note = 'x')))).toContain('quote.note');
+  });
+  it('a nullifier "computed here" must be the one on chain', async () => {
+    expect(await fails(file('e1', (e) => (e.settle.nullifierComputedHere = e.settle.nullifier)))).toEqual([]);
+    expect(await fails(file('e1', (e) => (e.settle.nullifierComputedHere = evidence.e4.settle.nullifier)))).toEqual(['d']);
   });
 
   it('the recording gives back what it was given', async () => {

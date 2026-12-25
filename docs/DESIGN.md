@@ -825,7 +825,8 @@ G1 is done when **all** of these are true and recorded in `docs/PROGRESS.md` wit
      lists what cannot be checked without a key (the amounts, so b and e). It also fails when an assertion in the file is
      false or one the case needs is missing, when desk or chain are not those of `contracts/deployments/97.json`, when a
      transaction was not sent by its role (now, or in `history`), when E6's transaction does not hold, and when the payment
-     was mined after `payByHeight`. It reads the receipt of the website (`cipherramp/receipt/1`) too;
+     was mined after `payByHeight`. It reads the receipt of the website (`cipherramp/receipt/1`) too, with the payment the new
+     address made afterwards if there is one, and names every field of a file that no check reads;
    - i. running the watcher again on the same database sends no transaction.
 4. `pnpm g1 --case e2`, `--case e3`, `--case e4` pass (E5 if test ZEC allows; if skipped, say so).
 5. Each run writes `evidence/g1-<utc timestamp>.json`: addresses, transaction hashes on both chains, heights,

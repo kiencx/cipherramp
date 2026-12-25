@@ -41,6 +41,9 @@ const types = {
   ],
 } as const;
 
+/** The names of a quote's fields, all of them signed. */
+export const QUOTE_FIELDS: readonly string[] = types.Quote.map((f) => f.name);
+
 export const typedQuote = (desk: Address, quote: Quote) =>
   ({
     domain: { name: 'CipherRamp Desk', version: '1', chainId: CHAIN_ID, verifyingContract: desk },

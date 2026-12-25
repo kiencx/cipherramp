@@ -5,7 +5,7 @@ samples are small. All times and gas below are of runs on 22 December 2026 from 
 
 ## Orders on the live testnets
 
-20 orders: 9 by script (milestone G1), 2 through the website on a laptop, 1 on the desk's own server and 8 through the public website (G2). 16 were paid and released. The others were meant to end without a release.
+20 orders: 9 by script (milestone G1), 2 through the website on a laptop, 1 on the desk's own server and 8 through the public website (G2). 16 were paid and released. The other 4 were meant to end without a release.
 
 | Case | Orders | What it shows |
 |---|---|---|
@@ -17,6 +17,21 @@ samples are small. All times and gas below are of runs on 22 December 2026 from 
 | website | 2 | One-button runs in a real browser; in one of them `cr-api` was killed after the payment |
 | server | 1 | The desk on its rented machine, since 23 December; the visitor there is a program with the website's code |
 | public website | 8 | Runs through cipherramp.vercel.app, against the desk on its machine, in a real browser or, for the site's recorded run, by `scripts/record-run.ts` with the website's code; 3 of them paid from a wallet that is not the desk's |
+
+### What is not in these files
+
+These are the 20 orders that have a file here, not all orders of the desk. Up to block 150,557,832 (25 December 2026, 15:18 UTC)
+its public events show 88 reserved orders: 68 released and 20 expired. 4 of the expired ones are cases e2 and e3 above. 12 were
+reserved on 24 December from 09:42 UTC on, while Zama's testnet did not decrypt new values in time, so nobody paid them. The other
+4 ended unpaid too. Most orders without a file were made by the tests that let the server run for up to 24 hours, with faults made on purpose.
+The reports of those that have ended count every run, also the failed ones:
+
+| Report | Time | Result | Runs | Median to release | Longest |
+|---|---|---|---|---|---|
+| [g2-soak-1-2026-12-23.md](../evidence/g2-soak-1-2026-12-23.md) | 2026-12-23 16:12 to 2026-12-24 06:25 UTC, 14.2 h | not finished | SETTLED 25, NOT_PAID 1 | 148 s | 280 s |
+| [g2-soak-2-2026-12-24.md](../evidence/g2-soak-2-2026-12-24.md) | 2026-12-24 06:42 to 2026-12-24 13:36 UTC, 6.9 h | not finished | FAILED 9, SETTLED 5, EXPIRED 1 | 164 s | 174 s |
+
+The nine `FAILED` runs ended before anything was paid: Zama's testnet did not decrypt their lock in time. Times to the release are the server's own, from the start of a run.
 
 ## Time
 

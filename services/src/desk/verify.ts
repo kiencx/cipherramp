@@ -1,16 +1,18 @@
 // Re-checks a file against both chains with no key at all. Two kinds of file are known:
 //   - an evidence file of a G1 case: DESIGN section 12, items a, c, d, f and g for an order that was paid, and for one
 //     that was not (e2, e3) that it never settled and, for e3, that it expired;
-//   - the receipt a visitor downloads after a run on the website: items a, c, d and f.
-// Amounts are encrypted; what needs a key to see is listed as not checked instead of being passed over. What the file
-// itself claims must at least be complete, not deny itself, and agree with everything that is public.
+//   - the receipt a visitor downloads after a run on the website: items a, c, d and f, and the payment the new address
+//     made afterwards, if the receipt names one.
+// Amounts are encrypted; what needs a key to see is listed as not checked instead of being passed over, and so is every
+// field this check does not read. What the file itself claims must at least be complete, not deny itself, and agree with
+// everything that is public.
 import { type Abi, type Address, decodeEventLog, type Hex, isAddress, isAddressEqual, type PublicClient, type TransactionReceipt } from 'viem';
 import { deskAbi, tokenAbi } from '../bsc/abi.ts';
 import { deskChain } from '../bsc/chain.ts';
 import type { Deployment, Roles } from '../core/config.ts';
 import { CHAIN_ID } from '../core/constants.ts';
 import { isShieldedPool, nullifierOf } from '../core/nullifier.ts';
-import { isSignedBy, memoFor, type Quote, quoteDigest, quoteFromJson } from '../core/quote.ts';
+import { isSignedBy, memoFor, type Quote, QUOTE_FIELDS, quoteDigest, quoteFromJson } from '../core/quote.ts';
 import { ASSERTIONS, type Case, CASES, EVIDENCE_SCHEMAS, requiredSteps } from '../core/timings.ts';
 import { errorText } from '../core/util.ts';
 import type { ZcashServer } from '../zcash/types.ts';
@@ -46,6 +48,15 @@ interface Tx {
   block?: string;
   gasUsed?: string;
 }
+/** What a receipt says about the payment of the new address. `state` came on 25 December 2026; before, only a payment that was read stood here. */
+interface Onward {
+  state?: string;
+  to: Address;
+  /** The encrypted amount that moved. */
+  handle?: Hex | null;
+  left?: string | null;
+  received?: string | null;
+}
 /** The part of a file this check reads. Nothing in it is trusted to have this form. */
 interface File {
   schema: string;
@@ -67,9 +78,10 @@ interface File {
   payment: Payment;
   shortPayment: Payment;
   opening: { payKey: Hex };
-  settle: Tx & { nullifier: Hex };
+  settle: Tx & { nullifier: Hex; nullifierComputedHere?: Hex };
   expire: Tx;
   spend: Tx & { sink: Address };
+  onward?: Tx & Onward;
   timings: { step: string }[];
   assertions: { id: string; ok: boolean }[];
 }
@@ -84,6 +96,32 @@ const SECTIONS: Record<Case, string[]> = {
 const EVERY = [...new Set(Object.values(SECTIONS).flat())];
 const RECEIPT = ['chainId', 'desk', 'quote', 'signature', 'reserve', 'lock', 'payment', 'opening', 'settle', 'recipient'];
 
+/** The fields that are read, or named in NOT_CHECKED, of each section that has fields. What a file has besides is listed as not looked at. */
+const TX = ['tx', 'block', 'gasUsed'];
+const PAYMENT = ['txid', 'pool', 'index', 'height', 'blockHash', 'zat'];
+const FIELDS: Partial<Record<string, readonly string[]>> = {
+  roles: ['owner', 'reserver', 'settler', 'quoteSigner'], quote: QUOTE_FIELDS, reserve: TX, lock: ['handle', 'value'],
+  payment: PAYMENT, shortPayment: PAYMENT, opening: ['payKey'], settle: [...TX, 'nullifier', 'nullifierComputedHere'], expire: TX,
+  recipient: ['paidHandle', 'paid', 'balance', 'gasBalance'], spend: [...TX, 'sink', 'amount'], onward: [...TX, 'state', 'to', 'handle', 'left', 'received'],
+};
+/** What NOT_CHECKED.run stands for. Only an evidence file has it. */
+const RUN = ['startedAt', 'finishedAt', 'simulatedParts', 'paymentAttempts', 'watcher'];
+
+/** Every claim of the file that no check reads and no other line names. Empty values claim nothing. */
+function notRead(e: File, sections: readonly string[]): string[] {
+  const said = (o: object) => Object.entries(o).filter(([, v]) => v !== null && v !== undefined);
+  return said(e).flatMap(([name, value]) => {
+    if (!sections.includes(name)) return [name];
+    const fields = FIELDS[name];
+    return fields ? said(value as object).filter(([f]) => !fields.includes(f)).map(([f]) => `${name}.${f}`) : [];
+  });
+}
+/** The words of `Onward['state']` in web/lib/run-session.ts. With the first ones the page has not seen the transaction mined; `no` is what it says after a reload. */
+const ONLY_SENT = ['no', 'encrypting', 'sent', 'failed', 'unavailable', 'elsewhere'];
+const SEEN = ['reading', 'ok', 'zero', 'wrong', 'reverted'];
+/** Whether a receipt says that its onward payment happened, and not only that it was sent. */
+const happened = (o: Onward & Tx) => !ONLY_SENT.includes(o.state ?? 'ok') || [o.block, o.handle, o.left, o.received].some((v) => v !== null && v !== undefined);
+
 const KEY = 'needs a key';
 const NOT_CHECKED = {
   lock: { id: 'b', why: `${KEY}: the locked amount is encrypted; only the checker, the recipient and the desk's reserver can read it` },
@@ -91,6 +129,8 @@ const NOT_CHECKED = {
   shielded: { id: 'c', why: `${KEY}: amount, receiver and memo of the payment are shielded; the desk's viewing key shows them` },
   free: { id: 'free inventory', why: `${KEY}: only the desk's owner can read it, before and after` },
   spend: { id: 'g', why: `${KEY}: the amount the recipient sent on is encrypted` },
+  onward: { id: 'onward', why: `${KEY}: what the new address sent on, what it kept and what arrived are encrypted` },
+  onwardOpen: { id: 'onward', why: 'the file only says that this payment was sent, not that it was mined' },
   run: { id: 'run', why: 'a record of the run itself: step times, restarts of the watcher, what each party saw' },
 };
 
@@ -136,7 +176,12 @@ function contradiction(e: File, q: Quote, locked: bigint): string | null {
   if (e.shortPayment && !(BigInt(e.shortPayment.zat ?? q.zatoshi) < q.zatoshi)) return 'the short payment is not said to be short';
   const r = e.recipient;
   if (r && (differs(r.balance, q.payout) || differs(r.paid, q.payout))) return 'the recipient is said to have got another amount';
-  return r && differs(r.gasBalance, q.drip) ? 'the recipient is said to have got another gas amount' : null;
+  if (r && differs(r.gasBalance, q.drip)) return 'the recipient is said to have got another gas amount';
+  const o = e.onward;
+  if (o?.left == null && o?.received == null) return null;
+  // `wrong` is the page's own word for numbers that do not add up; then they are not held against the file.
+  const [left, received] = [BigInt(o.left ?? -1), BigInt(o.received ?? -1)];
+  return o.state === 'wrong' || (left >= 0n && received >= 0n && left + received === q.payout && (o.state === 'zero') === (received === 0n)) ? null : 'the amounts of the onward payment do not add up';
 }
 
 export async function verifyEvidence(file: unknown, { client, server, deployment }: VerifyContext): Promise<Verified> {
@@ -166,12 +211,12 @@ export async function verifyEvidence(file: unknown, { client, server, deployment
   const simulated = !website && e.simulated;
 
   /** The transaction of a section, if it succeeded and is the one the section describes. Throws otherwise. */
-  const mined = async (what: string, t: Tx): Promise<TransactionReceipt> => {
+  const mined = async (what: string, t: Tx, end: 'success' | 'reverted' = 'success'): Promise<TransactionReceipt> => {
     if (!/^0x[0-9a-f]{64}$/i.test(String(t?.tx))) throw new Error(`the ${what} names no transaction`);
     const r = await client.getTransactionReceipt({ hash: t.tx });
-    if (r.status !== 'success') throw new Error(`the ${what} failed`);
-    if (t.block !== undefined && t.block !== r.blockNumber.toString()) throw new Error(`the ${what} is in block ${r.blockNumber}, not ${t.block}`);
-    if (t.gasUsed !== undefined && t.gasUsed !== r.gasUsed.toString()) throw new Error(`the ${what} used ${r.gasUsed} gas, not ${t.gasUsed}`);
+    if (r.status !== end) throw new Error(end === 'success' ? `the ${what} failed` : `the ${what} did not fail`);
+    if (t.block != null && t.block !== r.blockNumber.toString()) throw new Error(`the ${what} is in block ${r.blockNumber}, not ${t.block}`);
+    if (t.gasUsed != null && t.gasUsed !== r.gasUsed.toString()) throw new Error(`the ${what} used ${r.gasUsed} gas, not ${t.gasUsed}`);
     return r;
   };
   const events = (r: TransactionReceipt, address: Address, abi: Abi) =>
@@ -182,6 +227,16 @@ export async function verifyEvidence(file: unknown, { client, server, deployment
         return []; // an event this check does not know
       }
     });
+  /** Why this is not a payment of the recipient to `to`, made after the release; null when it is. */
+  const paidOn = async (t: Tx, to: Address, amount?: Hex | null): Promise<string | null> => {
+    const [r, settled] = await Promise.all([mined('transfer', t), mined('settlement', e.settle)]);
+    if (!sameAddress(r.from, quote.recipient)) return 'the transfer was not sent by the recipient';
+    if (r.blockNumber <= settled.blockNumber) return 'the transfer is older than the settlement';
+    const moved = events(r, quote.token, tokenAbi as Abi).find((x) => x.eventName === 'ConfidentialTransfer' && sameAddress(x.args.from, quote.recipient));
+    if (!moved) return 'that transaction did not move confidential dollars of the recipient';
+    if (!sameAddress(moved.args.to, to) || sameAddress(to, quote.recipient)) return 'the transfer went to another address than the file says';
+    return amount == null || same(moved.args.amount, amount) ? null : 'the transfer moved another encrypted amount than the file says';
+  };
   const deskEvent = (r: TransactionReceipt, eventName: string) => events(r, e.desk, deskAbi as Abi).find((x) => x.eventName === eventName && x.args.orderId === quote.orderId);
 
   if (!website) {
@@ -245,6 +300,11 @@ export async function verifyEvidence(file: unknown, { client, server, deployment
   /** Files from before every step had to have a time. */
   const untimed = !website && !e.assertions.some?.((a) => a?.id === 'timings') ? [{ id: 'timings', why: 'this file does not claim that every step has a time' }] : [];
 
+  // `h` was this very check, run by the script that made the file.
+  const strange = website || !Array.isArray(e.assertions) ? [] : e.assertions.map((a) => a?.id).filter((id) => ![...ASSERTIONS[name!], 'timings', 'h'].includes(id)).map((id) => `the assertion ${JSON.stringify(id)}`);
+  const unread = notRead(e, website ? ['schema', ...RECEIPT, 'onward'] : ['schema', 'case', 'simulated', ...ALWAYS, ...SECTIONS[name!], ...RUN]).concat(strange);
+  const other = unread.length ? [{ id: 'other', why: `in the file, but not looked at: ${unread.join(', ')}` }] : [];
+
   if (name === 'e2' || name === 'e3') {
     // The contract leaves Settled and Expired never again, and only Reserved can become one of them. So the order's
     // status today says what ever happened to it.
@@ -263,11 +323,11 @@ export async function verifyEvidence(file: unknown, { client, server, deployment
         return status === 'Expired' ? null : `the order is ${status}`;
       });
     }
-    return { checks, notChecked: [lock, NOT_CHECKED.free, run, ...untimed] };
+    return { checks, notChecked: [lock, NOT_CHECKED.free, run, ...untimed, ...other] };
   }
 
   const p = e.payment;
-  await check('c', 'payment mined in time and confirmed', () => minedAsSaid(p));
+  await check('c', 'payment mined in time, and confirmed by now', () => minedAsSaid(p));
   if (name === 'e5') {
     await check('short payment', 'another transaction, mined before the full one', async () => {
       if (e.shortPayment.txid === p.txid) return 'it is the full payment';
@@ -279,9 +339,10 @@ export async function verifyEvidence(file: unknown, { client, server, deployment
     if (!isShieldedPool(p.pool)) return 'unknown pool';
     const nullifier = nullifierOf(e.desk, { txid: p.txid, pool: p.pool, index: p.index, payKey: e.opening.payKey });
     const s = deskEvent(await mined('settlement', e.settle), 'Settled');
+    const computed = e.settle.nullifierComputedHere;
     if (!s) return 'that transaction did not settle this order';
     if (s.args.nullifier !== nullifier) return 'the nullifier belongs to another payment';
-    if (!same(e.settle.nullifier, nullifier)) return 'the file names another nullifier than the one on chain';
+    if (!same(e.settle.nullifier, nullifier) || (computed != null && !same(computed, nullifier))) return 'the file names another nullifier than the one on chain';
     const { paid } = await chain.order(quote.orderId);
     return paid === e.recipient.paidHandle || (website && e.recipient.paidHandle === undefined) ? null : 'the encrypted receipt on chain is not the one in the file';
   });
@@ -301,14 +362,21 @@ export async function verifyEvidence(file: unknown, { client, server, deployment
   });
 
   if (name === 'e1') {
-    await check('g', 'the recipient sent a confidential transfer to another address, paying its own gas, after the settlement', async () => {
-      const [r, settled] = await Promise.all([mined('transfer', e.spend), mined('settlement', e.settle)]);
-      if (!sameAddress(r.from, quote.recipient)) return 'the transfer was not sent by the recipient';
-      if (r.blockNumber <= settled.blockNumber) return 'the transfer is older than the settlement';
-      const moved = events(r, quote.token, tokenAbi as Abi).find((x) => x.eventName === 'ConfidentialTransfer' && sameAddress(x.args.from, quote.recipient));
-      if (!moved) return 'that transaction did not move confidential dollars of the recipient';
-      return sameAddress(moved.args.to, e.spend.sink) && !sameAddress(e.spend.sink, quote.recipient) ? null : 'the transfer went to another address than the file says';
-    });
+    await check('g', 'the recipient sent a confidential transfer to another address, paying its own gas, after the settlement', () => paidOn(e.spend, e.spend.sink));
   }
-  return { checks, notChecked: [lock, shielded, received, ...(name === 'e1' ? [spend] : []), ...(website ? [] : [run]), ...untimed] };
+  const o = website ? e.onward : undefined;
+  if (o && happened(o)) {
+    if (o.state != null && !SEEN.includes(o.state) && !ONLY_SENT.includes(o.state)) {
+      checks.push({ id: 'onward', ok: false, detail: 'the file describes that payment with a word the website does not use' });
+    } else if (o.state === 'reverted') {
+      await check('onward', 'the new address tried to pay on after the release, and the transaction failed, as the file says', async () => {
+        const [r, settled] = await Promise.all([mined('onward payment', o, 'reverted'), mined('settlement', e.settle)]);
+        return sameAddress(r.from, quote.recipient) && r.blockNumber > settled.blockNumber ? null : 'it is not a payment of the new address after the release';
+      });
+    } else {
+      await check('onward', 'the new address then sent a confidential transfer to the address named, paying its own gas', () => paidOn(o, o.to, o.handle));
+    }
+  }
+  const onward = o ? [happened(o) ? NOT_CHECKED.onward : NOT_CHECKED.onwardOpen] : [];
+  return { checks, notChecked: [lock, shielded, received, ...(name === 'e1' ? [spend] : []), ...onward, ...(website ? [] : [run]), ...untimed, ...other] };
 }
