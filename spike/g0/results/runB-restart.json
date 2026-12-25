@@ -1,0 +1,52 @@
+{
+  "kills": [
+    {
+      "why": "first mempool sighting",
+      "txid": "9de50bbad221dd84a5f3570efad1e712e60d22a82c11301ac153a9d0de6255e1",
+      "status": "mempool",
+      "t": 1797912351476
+    },
+    {
+      "why": "first report of a mined payment",
+      "txid": "9de50bbad221dd84a5f3570efad1e712e60d22a82c11301ac153a9d0de6255e1",
+      "status": "confirmed",
+      "t": 1797912399998
+    }
+  ],
+  "payments_total": 15,
+  "processes": [
+    {
+      "process": 1,
+      "sync_errors": [],
+      "first_event_after_ms": 476,
+      "first_complete_after_ms": 3486,
+      "tx_events": 11,
+      "distinct_payments": 11,
+      "old_payments_replayed": 10,
+      "partial_or_wrong_events": []
+    },
+    {
+      "process": 2,
+      "sync_errors": [],
+      "first_event_after_ms": 763,
+      "first_complete_after_ms": 3511,
+      "tx_events": 15,
+      "distinct_payments": 15,
+      "old_payments_replayed": 10,
+      "partial_or_wrong_events": []
+    },
+    {
+      "process": 3,
+      "sync_errors": [],
+      "first_event_after_ms": 581,
+      "first_complete_after_ms": 3331,
+      "tx_events": 15,
+      "distinct_payments": 15,
+      "old_payments_replayed": 10,
+      "partial_or_wrong_events": []
+    }
+  ],
+  "final_missing": [],
+  "final_list_exact": true,
+  "result": "PASS"
+}

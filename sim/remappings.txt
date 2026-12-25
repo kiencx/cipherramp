@@ -1,0 +1,4 @@
+forge-std/=../contracts/dependencies/forge-std-1.11.0/src/
+@fhevm/forge/=../contracts/dependencies/@fhevm-forge-0.14.1/src/
+@fhevm/solidity/=../contracts/dependencies/@fhevm-solidity-0.14.9/
+encrypted-types/=../contracts/dependencies/@encrypted-types-0.0.4/

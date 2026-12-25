@@ -1,0 +1,10 @@
+[Unit]
+Description=CipherRamp: the soak, one run every 40 minutes. Started by hand: cr-tool soak start
+
+[Timer]
+OnActiveSec=10
+OnUnitActiveSec=40min
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,28 @@
+[package]
+name = "zwallet"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Headless Zcash testnet wallet driver for the G0 spike: JSON lines in, JSON lines out."
+
+# zingolib is built without its default-off `nym` feature, so transactions go
+# straight to the configured lightwalletd instead of through the Nym mixnet.
+# The path points at a clone of tag zingolib_v9.0.0-rc.0 with
+# ../patches/one-scan-worker.patch applied. See ../README.md.
+[dependencies]
+zingolib = { path = "../../../../cipherramp-local/src/zingolib/crates/zingolib" }
+zcash_address = "0.15.1"
+zcash_client_backend = "=0.26.0"
+zcash_keys = "0.18.1"
+zcash_protocol = "0.12.1"
+zip32 = "*"
+http = "1"
+libc = "0.2"
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+debug = false
+
+[workspace]

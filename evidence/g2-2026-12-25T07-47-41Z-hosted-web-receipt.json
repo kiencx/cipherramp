@@ -1,0 +1,58 @@
+{
+  "schema": "cipherramp/receipt/1",
+  "chainId": 97,
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "quote": {
+    "orderId": "0xc3311d2a646115032069ff300154d29809c99e56d2f92c8ff42c039fb6bff01e",
+    "recipient": "0x61Bb4B36841DA682b18f13a980B237F92A91C07b",
+    "checker": "0xE916b0996c250f86c951956E87A73d58065E7C86",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "248387",
+    "zatoshi": "39998",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:c3311d2a646115032069ff300154d29809c99e56d2f92c8ff42c039fb6bff01e",
+    "payByHeight": 4782471,
+    "minConf": 3,
+    "expiry": 1798186501,
+    "drip": "200000000000000",
+    "salt": "0x5683baf89ba17de1f34917f5fddb06567b5d9a422914ecaa51a6778d6c4f34ab"
+  },
+  "signature": "0x9fb6617367e8fe73fe689c868330c6b5acabac041d437a8f566abfa7f4d4249c2db43a5314c646b1de7666339b73a9fcd25de3cf68f32a3cb1a7d8f4344471231b",
+  "reserve": {
+    "tx": "0x41bfa3b1f37485b1a83279cbaf0cb298619644d17f4aaa263f055e06921ba73e",
+    "block": "150497459"
+  },
+  "lock": {
+    "handle": "0xa07ad47d00838e6c4425cdba57234d64d378ebd43aff00000000000000610500",
+    "value": "248387"
+  },
+  "payment": {
+    "txid": "82072a8f10877f72d8b0d1c97c161ee704fd3ef61bdb2d6cc966620c996c0279",
+    "pool": "ironwood",
+    "index": 1,
+    "height": 4782439,
+    "blockHash": "00000cf13ca113002cb2fab447a1596f76d317d41aa6419d1483b7d15c19e968",
+    "confirmations": 3
+  },
+  "opening": {
+    "payKey": "0xd0716d1318694742329772f0082154e2e2a29bd0978bee84580fb98fada912e1"
+  },
+  "settle": {
+    "tx": "0x23d721f536383138cedd08f593d55f7a9ea66f00442fb9501004b732e50ad6f5",
+    "block": "150497751",
+    "nullifier": "0x140084cf5b979096b7e3ca8b38494a96c838647a18267ce6d41763e83f0a685b",
+    "nullifierComputedHere": "0x140084cf5b979096b7e3ca8b38494a96c838647a18267ce6d41763e83f0a685b"
+  },
+  "recipient": {
+    "paidHandle": "0x7c33b2fffd8e8f31923098b7b1f850269cc85a3413ff00000000000000610500",
+    "paid": "248387"
+  },
+  "onward": {
+    "tx": "0x5cd973f031c5bea9d637354cd20ff0f6fe17157c228606137b5257bd1ec0f199",
+    "block": "150497830",
+    "to": "0x52E420819e4312A7630FFAa3A0F29C9Dd12BAB04",
+    "handle": "0xdcef54ceb48e638d76ccbf67154d383ae06fa5abdeff00000000000000610500",
+    "left": "198387",
+    "received": "50000"
+  }
+}

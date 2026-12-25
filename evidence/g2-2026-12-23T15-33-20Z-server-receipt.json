@@ -1,0 +1,51 @@
+{
+  "schema": "cipherramp/receipt/1",
+  "chainId": 97,
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "quote": {
+    "orderId": "0x3950db0791e7c551e8adff7096248fed0b5e3e0334c38307d56f3e27a9467a1f",
+    "recipient": "0x9760234f4F05751B9a02677Ac47F673DAb585f6C",
+    "checker": "0x2a4d14A3ABa45CFF8FE51Bf134313747569f6CA2",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "312220",
+    "zatoshi": "50277",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:3950db0791e7c551e8adff7096248fed0b5e3e0334c38307d56f3e27a9467a1f",
+    "payByHeight": 4776688,
+    "minConf": 3,
+    "expiry": 1798041620,
+    "drip": "200000000000000",
+    "salt": "0xaf68bf09a262d4165c659d40dc4d66a2529c07a2984f1562a5583f29f8807e12"
+  },
+  "signature": "0x7d5710336b512c29b85f32574b1a45e6883c73171d59c7311746459757376ec81da993e9b77a964353932cd08eb48b7f0c3874d96f89d2b1a187e66cf5adb1621c",
+  "reserve": {
+    "tx": "0xaefefd724c34ae0304e4325e42b8bd5621f5d2ceac70fdcdfbee00c525c530f8",
+    "block": "150176041"
+  },
+  "lock": {
+    "handle": "0x0d5d615a3a49e28ea0824eafeb42b8d26d4ea886b4ff00000000000000610500",
+    "value": "312220"
+  },
+  "payment": {
+    "txid": "1f6b84adef490a86eabd2587a1df9d7bcbbb13ed29ab9940f3a90557914f85e4",
+    "pool": "ironwood",
+    "index": 0,
+    "height": 4776654,
+    "blockHash": "00000f8485507420c8321e9826e69b2b69f47aa72ea056a09027a696a244e8a6",
+    "confirmations": 3
+  },
+  "opening": {
+    "payKey": "0xf56ae81eadc57f31bc39fa5481d12a01bf9048506fbf438f33f55293e2252da2"
+  },
+  "settle": {
+    "tx": "0xbf4e79cde215671d2054daadd81db027e17327f39df44f7061371dc787b68da9",
+    "block": "150176396",
+    "nullifier": "0x596c4c9cd8ad4c0967bdc41762ce7b513b8d414a24348431eb507bc0eec46847",
+    "nullifierComputedHere": "0x596c4c9cd8ad4c0967bdc41762ce7b513b8d414a24348431eb507bc0eec46847"
+  },
+  "recipient": {
+    "balanceHandle": "0xaf4782b7e9c8c028738bc54d1e9dce18a09fc0b3ffff00000000000000610500",
+    "balance": "312220",
+    "gasBalance": "200000000000000"
+  }
+}

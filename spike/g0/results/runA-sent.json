@@ -1,0 +1,247 @@
+{
+  "min_conf": 1,
+  "started_ms": 1797911319620,
+  "sync_errors": [],
+  "split": null,
+  "payments": [
+    {
+      "order_id": "CR-87d18d6660b9cc7cdfbfe072",
+      "zat": 20154,
+      "requested_ms": 1797911335664,
+      "sent_ms": 1797911342997,
+      "broadcast_ms": 2464,
+      "total_ms": 7332,
+      "txid": "a8fb3c422e62826c8232554bef56f724a464a813798babaef3200e8eeaabb6f9",
+      "failures": []
+    },
+    {
+      "order_id": "CR-cd0d5666d3b560999237a099",
+      "zat": 20057,
+      "requested_ms": 1797911343006,
+      "sent_ms": 1797911389641,
+      "broadcast_ms": 4379,
+      "total_ms": 6122,
+      "txid": "83d6650f09e535504e9d1423805ccd641c5f981bfcac6423f424528f15ea4fc4",
+      "failures": [
+        {
+          "t": 1797911343021,
+          "height": 4771503,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22057 including fee)"
+        },
+        {
+          "t": 1797911344752,
+          "height": 4771506,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22057 including fee)"
+        },
+        {
+          "t": 1797911363043,
+          "height": 4771507,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22057 including fee)"
+        }
+      ]
+    },
+    {
+      "order_id": "CR-b213ad8709f22941152354ca",
+      "zat": 20891,
+      "requested_ms": 1797911389643,
+      "sent_ms": 1797911476761,
+      "broadcast_ms": 745,
+      "total_ms": 1528,
+      "txid": "160bda274576b21c4073f074fc4d9afa8a172287777fc7390ebbd9c59c89bb20",
+      "failures": [
+        {
+          "t": 1797911389659,
+          "height": 4771508,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22891 including fee)"
+        },
+        {
+          "t": 1797911407719,
+          "height": 4771510,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22891 including fee)"
+        },
+        {
+          "t": 1797911425976,
+          "height": 4771513,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22891 including fee)"
+        }
+      ]
+    },
+    {
+      "order_id": "CR-7d9c7d690175fedfb6ac2d0a",
+      "zat": 20108,
+      "requested_ms": 1797911476769,
+      "sent_ms": 1797911584680,
+      "broadcast_ms": 1184,
+      "total_ms": 1901,
+      "txid": "3611b190bed37ae8987305a2ffdf8129513366268839a18e0949582c6448cc0f",
+      "failures": [
+        {
+          "t": 1797911476778,
+          "height": 4771514,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22108 including fee)"
+        },
+        {
+          "t": 1797911494271,
+          "height": 4771515,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22108 including fee)"
+        }
+      ]
+    },
+    {
+      "order_id": "CR-3286353d2c0da3641c0fa694",
+      "zat": 20011,
+      "requested_ms": 1797911584683,
+      "sent_ms": 1797911689721,
+      "broadcast_ms": 3990,
+      "total_ms": 4755,
+      "txid": "65c270283db0132c170e6cbb52a67cbdefd2c8ec97e5e76ace588a9d89624536",
+      "failures": [
+        {
+          "t": 1797911584699,
+          "height": 4771516,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22011 including fee)"
+        },
+        {
+          "t": 1797911621462,
+          "height": 4771517,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22011 including fee)"
+        }
+      ]
+    },
+    {
+      "order_id": "CR-681f3c2f5f7c9e0c6c019766",
+      "zat": 20571,
+      "requested_ms": 1797911689724,
+      "sent_ms": 1797911798398,
+      "broadcast_ms": 420,
+      "total_ms": 1133,
+      "txid": "5fab7e5c9cf077d3cb8f2f390a873a23cc50647183b1e564c73dc71383c53a15",
+      "failures": [
+        {
+          "t": 1797911689739,
+          "height": 4771518,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22571 including fee)"
+        },
+        {
+          "t": 1797911697251,
+          "height": 4771519,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22571 including fee)"
+        },
+        {
+          "t": 1797911735253,
+          "height": 4771520,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22571 including fee)"
+        }
+      ]
+    },
+    {
+      "order_id": "CR-988ec1335147c377b453ea16",
+      "zat": 20832,
+      "requested_ms": 1797911798400,
+      "sent_ms": 1797911878859,
+      "broadcast_ms": 444,
+      "total_ms": 1189,
+      "txid": "b742bdd586ea7711d03bdd26290dec8f02f5e79526f9269e4868ff72bf544604",
+      "failures": [
+        {
+          "t": 1797911798405,
+          "height": 4771521,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22832 including fee)"
+        },
+        {
+          "t": 1797911810667,
+          "height": 4771522,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22832 including fee)"
+        },
+        {
+          "t": 1797911861428,
+          "height": 4771523,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22832 including fee)"
+        }
+      ]
+    },
+    {
+      "order_id": "CR-3fad74fc690fb3671e20945a",
+      "zat": 20841,
+      "requested_ms": 1797911878863,
+      "sent_ms": 1797912007301,
+      "broadcast_ms": 356,
+      "total_ms": 1168,
+      "txid": "31c4a833f3a9922e7475b4ee1a4396b36ece12ee7e29418e5c44e1f167553456",
+      "failures": [
+        {
+          "t": 1797911878875,
+          "height": 4771524,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22841 including fee)"
+        },
+        {
+          "t": 1797911929879,
+          "height": 4771525,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22841 including fee)"
+        }
+      ]
+    },
+    {
+      "order_id": "CR-fa79e8fd5379521ebd13695f",
+      "zat": 20597,
+      "requested_ms": 1797912007307,
+      "sent_ms": 1797912072119,
+      "broadcast_ms": 336,
+      "total_ms": 1048,
+      "txid": "d79e27defacce6504f6672b5ca5012477dd155873457c5f473cba76ade36de15",
+      "failures": [
+        {
+          "t": 1797912007319,
+          "height": 4771526,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22597 including fee)"
+        },
+        {
+          "t": 1797912048321,
+          "height": 4771527,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22597 including fee)"
+        },
+        {
+          "t": 1797912058311,
+          "height": 4771528,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22597 including fee)"
+        }
+      ]
+    },
+    {
+      "order_id": "CR-11ec774decedae64f4017759",
+      "zat": 20059,
+      "requested_ms": 1797912072124,
+      "sent_ms": 1797912117466,
+      "broadcast_ms": 368,
+      "total_ms": 1074,
+      "txid": "2078c3e0bc39c0e2c4828dc501d113cacb1255ac8014cd80207f878220cb2280",
+      "failures": [
+        {
+          "t": 1797912072141,
+          "height": 4771529,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22059 including fee)"
+        },
+        {
+          "t": 1797912088392,
+          "height": 4771530,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22059 including fee)"
+        }
+      ]
+    }
+  ],
+  "ready_ms": 1797911335663,
+  "balance": {
+    "ironwood": {
+      "confirmed": 0,
+      "unconfirmed": 12275879
+    },
+    "orchard": {
+      "confirmed": 0,
+      "unconfirmed": 0
+    },
+    "transparent": {
+      "confirmed": 0,
+      "unconfirmed": 0
+    }
+  }
+}

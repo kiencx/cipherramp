@@ -1,0 +1,37 @@
+[package]
+name = "zwallet"
+version = "0.2.0"
+edition = "2024"
+publish = false
+description = "Headless Zcash testnet wallet driver for CipherRamp: JSON lines in, JSON lines out."
+
+# zingolib is built without its default-off `nym` feature, so transactions go
+# straight to the configured lightwalletd instead of through the Nym mixnet.
+# The path points at a clone of tag zingolib_v9.0.0-rc.0 with
+# patches/one-scan-worker.patch applied. See README.md.
+[dependencies]
+zingolib = { path = "../../cipherramp-local/src/zingolib/crates/zingolib" }
+zl-common = { path = "../../cipherramp-local/src/zingolib/crates/common" }
+pepper-sync = { path = "../../cipherramp-local/src/zingolib/crates/pepper-sync" }
+nonempty = "0.11.0"
+zcash_address = "0.15.1"
+zcash_client_backend = "=0.26.0"
+zcash_keys = "0.18.1"
+zcash_primitives = "0.32.1"
+zcash_protocol = "0.12.1"
+zip32 = "*"
+http = "1"
+libc = "0.2"
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Its made-up chain, for the tests only.
+[dev-dependencies]
+zingolib = { path = "../../cipherramp-local/src/zingolib/crates/zingolib", features = ["testutils"] }
+tonic = "0.14"
+
+[profile.release]
+debug = false
+
+[workspace]

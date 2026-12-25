@@ -1,0 +1,160 @@
+# CI for CipherRamp. It holds no secrets and sends no transaction. Actions are pinned to commit SHAs.
+#
+#   js         types, unit tests of services and website, the measurements against the evidence, production build of the website
+#   contracts  forge build, format, ABI file, unit, fuzz and invariant tests; no RPC
+#   fork       the contract against the real cUSDCMock on a fork of chain 97. Only reads chain 97; three attempts, because
+#              the public RPC limits its rate
+#   evidence   `pnpm verify` on every live file of evidence/: reads chain 97 and the Zcash testnet
+#   zwallet    builds the Zcash wallet for x86-64 Linux from the pinned zingolib and its patch
+#   slow       only when started by hand: the services on a local fork, and the website in a real browser
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FOUNDRY_VERSION: v1.10.1
+  BNB_SMART_CHAIN_TESTNET_RPC_URL: ${{ vars.BNB_SMART_CHAIN_TESTNET_RPC_URL || 'https://bsc-testnet-rpc.publicnode.com' }}
+
+jobs:
+  js:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0 (pnpm version from package.json)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: '**/pnpm-lock.yaml'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --ignore-workspace --frozen-lockfile
+        working-directory: web
+      - run: pnpm typecheck && pnpm exec tsc -p deploy/tsconfig.json
+      - run: pnpm test
+      - run: pnpm measure --check
+      - run: pnpm typecheck && pnpm test
+        working-directory: web
+      - run: pnpm build && node scripts/check-build.mjs
+        working-directory: web
+
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - run: forge soldeer install
+      - run: forge build
+      - run: forge fmt --check
+      - name: The published ABI is the one of this source
+        run: jq -S .abi out/ConfidentialDesk.sol/ConfidentialDesk.json | diff - <(jq -S . abi/ConfidentialDesk.json)
+        shell: bash
+      - run: FOUNDRY_PROFILE=unit forge test
+
+  fork:
+    needs: [contracts]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - run: forge soldeer install && forge build
+      - name: Fork tests, up to 3 attempts
+        run: |
+          for attempt in 1 2 3; do
+            if forge test --match-path 'test/fork/*'; then exit 0; fi
+            echo "::warning title=fork tests, attempt $attempt failed::the public RPC's rate limit is the usual cause"
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Every live run, checked without a key; each file gets up to 3 attempts
+        run: |
+          failed=0; files=0
+          for f in evidence/*.json; do
+            case $f in *-sim*) continue ;; esac
+            files=$((files + 1)); ok=0
+            for attempt in 1 2 3; do
+              if pnpm -s verify "$f"; then ok=1; break; fi
+              sleep $((attempt * 10))
+            done
+            [ $ok = 1 ] || { echo "::error title=verify::$f"; failed=1; }
+          done
+          echo "$files files"; [ $files -ge 11 ] && exit $failed
+          exit 1
+
+  zwallet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: cipherramp
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake protobuf-compiler pkg-config
+      - name: zingolib at its pinned commit, with the one patch
+        run: |
+          git clone --quiet --depth 1 --branch "$TAG" https://github.com/zingolabs/zingolib.git cipherramp-local/src/zingolib
+          [ "$(git -C cipherramp-local/src/zingolib rev-parse HEAD)" = "$COMMIT" ]
+          git -C cipherramp-local/src/zingolib apply "$PWD/cipherramp/zwallet/patches/one-scan-worker.patch"
+        env:
+          TAG: zingolib_v9.0.0-rc.0
+          COMMIT: 1b088d2c63fb798e92799186a2061bcae17260d1
+      - run: cargo build --release --locked
+        working-directory: cipherramp/zwallet
+
+  slow:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: '**/pnpm-lock.yaml'
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - run: pnpm install --frozen-lockfile && cd web && pnpm install --ignore-workspace --frozen-lockfile
+      - run: forge soldeer install && forge build # the fork gets the contract from contracts/out
+        working-directory: contracts
+      - run: pnpm test:sim
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: web
+      - run: pnpm e2e
+        working-directory: web

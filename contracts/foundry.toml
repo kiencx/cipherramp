@@ -1,0 +1,47 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["dependencies"]
+test = "test"
+script = "script"
+solc_version = "0.8.27"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 800
+cbor_metadata = false
+bytecode_hash = "none"
+fs_permissions = [
+  { access = "read-write", path = "./deployments" },
+  { access = "read", path = "./broadcast" },
+  { access = "read", path = "./broadcast-local" },
+  # Test keys are read from files outside the repo; nothing is ever written there by a forge script.
+  { access = "read", path = "../../cipherramp-local/bsc" },
+]
+
+# test/unit  in-memory cleartext FHEVM stack (@fhevm/forge) with a token double. No RPC.
+# test/fork  fork of chain 97 with the real cUSDCMock. FAILS (never skips) when BNB_SMART_CHAIN_TESTNET_RPC_URL is unset.
+[profile.unit]
+test = "test/unit"
+
+[fuzz]
+runs = 256
+
+[invariant]
+runs = 32
+depth = 60
+fail_on_revert = true
+
+[rpc_endpoints]
+bnb_smart_chain_testnet = "${BNB_SMART_CHAIN_TESTNET_RPC_URL}"
+
+[fmt]
+line_length = 120
+
+[dependencies]
+forge-std = "1.11.0"
+"@encrypted-types" = "0.0.4"
+"@fhevm-solidity" = "0.14.9"
+"@fhevm-forge" = "0.14.1"
+
+[soldeer]
+remappings_generate = false

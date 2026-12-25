@@ -1,0 +1,62 @@
+{
+  "chainId": 97,
+  "deployBlock": 149908339,
+  "deployTx": "0x89f5eccb320133b1cd7d536c52c1f48042c2c1fc07ebd63db011fd4297112fb5",
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "domainSeparator": "0xc215ed657fba619c7e2ddf913e13f071b7be6f88352a2ef39f9e359076327b5d",
+  "limits": {
+    "gasDrip": "200000000000000",
+    "maxOpenOrders": 20,
+    "maxOrder": 2000000,
+    "maxSettlesPerHour": 20
+  },
+  "roles": {
+    "owner": "0xDb03c7551681A656507DAF68fd39B92cd68922CF",
+    "quoteSigner": "0x69a03785b04f2CcF2933B60BeF230268cf277160",
+    "reserver": "0xd3071F212BE6a97E1eCA573Db5959b2a9BA2dB06",
+    "settler": "0x2FB9042EF16df8d3e6A6F591265B4d1DA98ab9F1"
+  },
+  "runtimeCodeHash": "0xbf3cef3761bff699e19462ead3e9539f657bd69f64341f4dfdac1c7c25cb1cfa",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "underlying": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+  "history": [
+    {
+      "until": {
+        "action": "setLimits",
+        "tx": "0xa147ba612598ef0fb4d4353faaf11e60356fa549d32af2314834507012da7f78",
+        "block": 150175162
+      },
+      "limits": {
+        "gasDrip": "500000000000000",
+        "maxOpenOrders": 20,
+        "maxOrder": 10000000,
+        "maxSettlesPerHour": 12
+      },
+      "roles": {
+        "owner": "0xDb03c7551681A656507DAF68fd39B92cd68922CF",
+        "quoteSigner": "0x69a03785b04f2CcF2933B60BeF230268cf277160",
+        "reserver": "0x19A385472C435Af0D2dc293281DC2cc461ba2bd6",
+        "settler": "0xB3e07e71F7801bb3Eeef8105895AD4D26FAAAD40"
+      }
+    },
+    {
+      "until": {
+        "action": "setRoles",
+        "tx": "0x13b4bc0749e0e8a3f8e3a78e1cc5d70fb537e3f2482c667f8b24384260720583",
+        "block": 150175193
+      },
+      "limits": {
+        "gasDrip": "200000000000000",
+        "maxOpenOrders": 20,
+        "maxOrder": 2000000,
+        "maxSettlesPerHour": 20
+      },
+      "roles": {
+        "owner": "0xDb03c7551681A656507DAF68fd39B92cd68922CF",
+        "quoteSigner": "0x69a03785b04f2CcF2933B60BeF230268cf277160",
+        "reserver": "0x19A385472C435Af0D2dc293281DC2cc461ba2bd6",
+        "settler": "0xB3e07e71F7801bb3Eeef8105895AD4D26FAAAD40"
+      }
+    }
+  ]
+}

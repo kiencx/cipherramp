@@ -1,0 +1,11 @@
+[Unit]
+Description=CipherRamp: the doctor, every minute
+PartOf=cipherramp.target
+
+[Timer]
+OnActiveSec=30
+OnUnitActiveSec=60
+AccuracySec=1
+
+[Install]
+WantedBy=cipherramp.target

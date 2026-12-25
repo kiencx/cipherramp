@@ -1,0 +1,61 @@
+[Unit]
+Description=CipherRamp: payer (test ZEC wallet, no chain key)
+Documentation=file:/opt/cipherramp/current/docs/DEPLOY.md
+Wants=network-online.target
+After=network-online.target time-sync.target cr-watcher.service
+PartOf=cipherramp.target
+ConditionPathExists=/etc/cipherramp/payer.json
+# It is started again for as long as it takes: a dead RPC or Zcash server must not end the desk for good.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=cr-payer
+Group=cr-pay
+UMask=0077
+WorkingDirectory=/
+Environment=NODE_ENV=production
+Environment=ZWALLET_BIN=/opt/cipherramp/current/bin/zwallet
+ExecStart=/opt/cipherramp/current/bin/node --no-warnings /opt/cipherramp/current/services/src/cli/payer.ts --config /etc/cipherramp/payer.json
+# A clean stop goes to the main process alone. It ends its pass and lets the wallet save (at most 30 s). A pass can take
+# longer than the 140 s given here when a public server is silent and there are many questions. A stop then comes in the
+# middle of it, which loses nothing: what was decided is in the database before it is sent (deploy/test/faults.sh kill, silent).
+# What is left after that, and the wallet of a main process that was killed, gets SIGTERM and saves too; then SIGKILL.
+ExecStop=/bin/sh -c '[ -n "$$MAINPID" ] || exit 0; kill -TERM "$$MAINPID"; i=0; while kill -0 "$$MAINPID" 2>/dev/null && [ $$i -lt 700 ]; do sleep 0.2; i=$$((i+1)); done'
+TimeoutStopSec=150
+Restart=always
+RestartSec=5
+
+RuntimeDirectory=cipherramp/payer
+RuntimeDirectoryMode=0750
+ReadWritePaths=/var/lib/cipherramp/db/payer /var/lib/cipherramp/wallets/payer
+MemoryMax=1200M
+MemorySwapMax=0
+TasksMax=256
+LimitCORE=0
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=cipherramp.target

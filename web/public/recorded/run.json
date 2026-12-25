@@ -1,0 +1,136 @@
+{
+  "schema": "cipherramp/recorded/1",
+  "source": "evidence/g2-2026-12-25T09-09-55Z-hosted-web-receipt.json",
+  "site": "https://cipherramp.vercel.app",
+  "chainId": 97,
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "quote": {
+    "orderId": "0x2f8e893ad6543cf878ee3fc81ac360ab74c685f34185dbc76dee506e6c441437",
+    "recipient": "0x75f9c77f49bfC154FE53eBE4f3D6EF0134dCE6C4",
+    "checker": "0x97dB7A2139Be421e328bC1Ce859C782E11D5B413",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "277996",
+    "zatoshi": "44766",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:2f8e893ad6543cf878ee3fc81ac360ab74c685f34185dbc76dee506e6c441437",
+    "payByHeight": 4782668,
+    "minConf": 3,
+    "expiry": 1798191481,
+    "drip": "200000000000000",
+    "salt": "0x1da3a517e3bb6daa0ad03f4a357e8246c8fa9069520ff21f39a018dcd4b797f6"
+  },
+  "signature": "0xa6603ad20be68885deb009f936ff34ccd87a8168a0d2d7e07ee1e999d6d084412cb321079dcbfa4445ed37dd587a0e617005654f01c23b5d2deb0482772b6a451b",
+  "reserve": {
+    "tx": "0x3dcf502e7193015ce3d319ce62c2efc99c094a5531fd3fe6faf66b2c54c8851e",
+    "block": "150508512"
+  },
+  "lock": {
+    "handle": "0x21abb4a6221635c7afe9bb419110e699755e825cd5ff00000000000000610500",
+    "value": "277996"
+  },
+  "payment": {
+    "txid": "c7f95b053eef70babe0c4540d5506928e3fb6fa7e3ed53cd3b8588ebc4a9e31f",
+    "pool": "ironwood",
+    "index": 1,
+    "height": 4782635,
+    "blockHash": "000015ed05536ae6db807f3fe270f68292190f625633f25abd63f8343defb73c"
+  },
+  "opening": {
+    "payKey": "0x7768292d900f4c3077f127b3f1cb0e254e9e1b04ebae3887537bc1a054c23e3d"
+  },
+  "settle": {
+    "tx": "0xd05bf9fea79499f100e0d79cf1d2ecbffdc740a2f9909aa7cbc190b143576f44",
+    "block": "150508719",
+    "nullifier": "0x9ba31055c0dd170af17a8efed63e87622972504e62004540c2e917ed53870dfd"
+  },
+  "paid": {
+    "handle": "0x13747b3c56629ba66db062f8785a98ae946fa535f1ff00000000000000610500",
+    "value": "277996"
+  },
+  "arrival": {
+    "balance": "277996",
+    "gas": "200000000000000"
+  },
+  "onward": {
+    "tx": "0x79e4250229507b9da57e926a161fecc598373c503adf372d014b0ae8d6403096",
+    "block": "150508790",
+    "to": "0xD71a26ba760bBd9867139136978Ac8cff2C83671",
+    "handle": "0x35340a8797400d97995043243da9ec944e3956966cff00000000000000610500",
+    "received": "50000",
+    "left": "227996",
+    "at": 1798189832897
+  },
+  "events": [
+    {
+      "at": 1798189681293,
+      "code": "admitted"
+    },
+    {
+      "at": 1798189681768,
+      "code": "quoted"
+    },
+    {
+      "at": 1798189690899,
+      "code": "reserve_sent"
+    },
+    {
+      "at": 1798189707945,
+      "code": "reserve_final"
+    },
+    {
+      "at": 1798189716560,
+      "code": "pay_accepted"
+    },
+    {
+      "at": 1798189722012,
+      "code": "pay_broadcast"
+    },
+    {
+      "at": 1798189722012,
+      "code": "seen_mempool"
+    },
+    {
+      "at": 1798189770197,
+      "code": "mined",
+      "data": {
+        "height": 4782635
+      }
+    },
+    {
+      "at": 1798189783258,
+      "code": "confirmation",
+      "data": {
+        "height": 4782636,
+        "n": 2
+      }
+    },
+    {
+      "at": 1798189783258,
+      "code": "confirmation",
+      "data": {
+        "height": 4782637,
+        "n": 3
+      }
+    },
+    {
+      "at": 1798189784263,
+      "code": "settle_sent"
+    },
+    {
+      "at": 1798189795300,
+      "code": "settle_final"
+    },
+    {
+      "at": 1798189795300,
+      "code": "done"
+    }
+  ],
+  "read": {
+    "lock": 1798189716410,
+    "balance": 1798189802025
+  },
+  "publicOnPurpose": {
+    "note": "The key below is the checker key of this one test order. It is published on purpose, so that everybody can decrypt what the order locked and paid. No money of ours is on its address.",
+    "demoCheckerKey": "0xd76a3f9f8985423f76e3afe72697cd512722e6963fa05fdb570c0d2d389eec5c"
+  }
+}

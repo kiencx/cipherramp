@@ -1,0 +1,57 @@
+{
+  "schema": "cipherramp/receipt/1",
+  "chainId": 97,
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "quote": {
+    "orderId": "0x41ba590440d672543d8ecba48a295b1147f96b7fadcc49449ef43109c388f36c",
+    "recipient": "0x13ed4b50421e2525171A1e466426c8179542B4b4",
+    "checker": "0x504C86b650fBf1E1eE34b7A0b17f06753018dc49",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "278245",
+    "zatoshi": "44806",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:41ba590440d672543d8ecba48a295b1147f96b7fadcc49449ef43109c388f36c",
+    "payByHeight": 4776769,
+    "minConf": 3,
+    "expiry": 1798043775,
+    "drip": "200000000000000",
+    "salt": "0x50aca6b77cb7171fd3bff67b5cbcbfd31f6d2af6d4a1665a18e18d0440188f6f"
+  },
+  "signature": "0x7482b9bf072fc4f57812f517c3d2d80d5af96232ffb4ad1b0b9b6e038ff1f9372909e2e05b320c701d25168f36c81c650b700aa0a6a76e52e014529d148392191c",
+  "reserve": {
+    "tx": "0x5793292b59e6b0d01736ba29e922d14101ac321a8390676530ac584fdc6823eb",
+    "block": "150180826"
+  },
+  "lock": {
+    "handle": "0xaac74272ca256866ca76c211dd0f11d8f73b626e1cff00000000000000610500",
+    "value": "278245"
+  },
+  "payment": {
+    "txid": "d50a603d14eca399db4b97b13ab4dfdcd3ce64a4e105863cc0726128d85ef76c",
+    "pool": "ironwood",
+    "index": 0,
+    "height": 4776736,
+    "blockHash": "0000164241f1c3d5fdd8325d25f291f1a45470241cf219a542a836ee2c17f12a",
+    "confirmations": 3
+  },
+  "opening": {
+    "payKey": "0x4acc98d8443dce97d5ac2103017712ad5f71e39f0250630fc2813c7728f3ac52"
+  },
+  "settle": {
+    "tx": "0x11475e6878f9629d841166c7a981d452856bc186bc3d5e51acbe66a0b3f9c85c",
+    "block": "150181128",
+    "nullifier": "0x99f157ab65f8c9d69015bec6713c46558a85d8102749df7f5ed83dc2b568c1ec",
+    "nullifierComputedHere": "0x99f157ab65f8c9d69015bec6713c46558a85d8102749df7f5ed83dc2b568c1ec"
+  },
+  "recipient": {
+    "balanceHandle": "0xd57e56b9e532c7b002548726853b89fda736a82988ff00000000000000610500",
+    "balance": "278245",
+    "gasBalance": "200000000000000"
+  },
+  "onward": {
+    "tx": "0x350ea40d821e8b372e2c5c2ab397295bc1eff22e549e0bb8a490f03a9f8ec366",
+    "to": "0x4B28dF842C44eD45d186D1a8135d90C66CeEB688",
+    "left": "228245",
+    "received": "50000"
+  }
+}

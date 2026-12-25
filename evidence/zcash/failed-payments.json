@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-22T06:28:10.499Z",
+  "server": "https://testnet.zec.rocks:443",
+  "height": 4771892,
+  "failedPayments": [
+    {
+      "txid": "ccf17950821cbed634eae85c3d61596853e6ca1b6c0d53a6fa5c019eb9ae3262",
+      "memos": [
+        "CR-420f9796612aa8398b00838c"
+      ],
+      "expiryHeight": 4771674,
+      "expired": true,
+      "serverHeight": null,
+      "receivedByDesk": false,
+      "verdict": "never arrived"
+    },
+    {
+      "txid": "3e0106d0e680912ecb171aba6316f40974db7aa819a84b39684f7f6cf3ebd347",
+      "memos": [
+        "CR-54a28a644bfcef226501eabd"
+      ],
+      "expiryHeight": 4771678,
+      "expired": true,
+      "serverHeight": null,
+      "receivedByDesk": false,
+      "verdict": "never arrived"
+    },
+    {
+      "txid": "070d83ac357959017d6fd16a9c249554131e59385874a3e1a1d68effb96a1771",
+      "memos": [
+        "CR-fa090cfed28345536947db94"
+      ],
+      "expiryHeight": 4771886,
+      "expired": true,
+      "serverHeight": null,
+      "receivedByDesk": false,
+      "verdict": "never arrived"
+    },
+    {
+      "txid": "0f919dd38f323b0c2e93c58ce88110c36e962a8f88668f0633c75df26ffc9b9e",
+      "memos": [
+        "CR-9ff4dee9cd99a6bbb7333363"
+      ],
+      "expiryHeight": 4771889,
+      "expired": true,
+      "serverHeight": null,
+      "receivedByDesk": false,
+      "verdict": "never arrived"
+    }
+  ]
+}

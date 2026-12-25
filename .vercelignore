@@ -1,0 +1,13 @@
+# The website and what it is built from, nothing else of this repository goes to Vercel (docs/DEPLOY.md, section 3).
+/*
+!/web
+!/protocol
+web/node_modules
+web/.next*
+web/test
+web/e2e
+web/test-results
+web/tsconfig.tsbuildinfo
+.env*
+*.key
+*.seed

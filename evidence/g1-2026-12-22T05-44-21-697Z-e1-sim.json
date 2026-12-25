@@ -1,0 +1,183 @@
+{
+  "schema": "cipherramp/evidence/1",
+  "case": "e1",
+  "simulated": true,
+  "simulatedParts": [
+    {
+      "part": "BNB Chain: a local Anvil fork of chain 97 with the real cUSDCMock bytecode and state"
+    },
+    {
+      "part": "Zama: host contracts replaced by the cleartext variants of @fhevm/forge; no relayer, no key management network"
+    },
+    {
+      "part": "desk, role keys, inventory and tBNB: created for this run on the fork"
+    }
+  ],
+  "startedAt": "2026-12-22T05:45:07.113Z",
+  "finishedAt": "2026-12-22T05:48:05.612Z",
+  "chainId": 97,
+  "desk": "0xfcbd417f99676620d49b2b3dc40ae82e24a8622f",
+  "deskDeployTx": "0xea734f860f9bbf2e0a89b3ed6c12b7b1a87bf005afc37d83e756b31716e61b8e",
+  "roles": {
+    "owner": "0xdB87054f434175ed6f82c9C8179454EdB6892DBE",
+    "reserver": "0x1fE2bdb17e55BeDbF3CEc9A2129843C607BD7D96",
+    "settler": "0x6051d1fcaA42e9546957804f5AC7d2F40B19D923",
+    "quoteSigner": "0x2952868Bc502505Da5409afbD8a76E4723FfE53d"
+  },
+  "quote": {
+    "orderId": "0x729ec3f512635de0d4173e9394aa0fa8b0d9e04aaa9377d66c61c8f5a80ad38c",
+    "recipient": "0xbCa4f6CD0A57B854441665E92f6D3bF6b69128D0",
+    "checker": "0xe775A7bBBdA54679032633ec8b89528b2554BF00",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "124200",
+    "zatoshi": "20000",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:729ec3f512635de0d4173e9394aa0fa8b0d9e04aaa9377d66c61c8f5a80ad38c",
+    "payByHeight": 4771818,
+    "minConf": 3,
+    "expiry": 1797920127,
+    "drip": "500000000000000",
+    "salt": "0x9f081ceb22a587092a964cc913796256aad5b8e4cbd89f21ea9184f897fe77b1"
+  },
+  "signature": "0x4d73508a5591b2e55ce5144c7f3c2613f51fd50792b8b75554c502572f17060732830f89630ff7b0ecb2803d1c6370de44d411c688d2b52e580f2e4675a785671b",
+  "quoteDigest": "0xc1c8b0fc9b5d6cbc1e219e411f7a54fc2b69de7e2e24b578141c11c3caa55c84",
+  "reserve": {
+    "tx": "0x2f90d79cc87a4e309292904cbcc14eabf18cb5ae56a7abc245045962f97bb81f",
+    "block": "149906436",
+    "gasUsed": "1078821",
+    "hcuInBlock": "510032"
+  },
+  "lock": {
+    "handle": "0x4a330224afb5c31e259adc7987123e5dc6415fe21aff00000000000000610500",
+    "value": "124200"
+  },
+  "payment": {
+    "txid": "167de16527827a544aae4a6e9970cc96ee9dc54ab1f07f0f037912ae7ac8cdb4",
+    "pool": "ironwood",
+    "index": 0,
+    "zat": "20000",
+    "height": 4771786,
+    "blockHash": "0000016d989f5f07f20034006df46cb58e67870e71d42cc8ce2134faf7c2543e",
+    "confirmations": 5
+  },
+  "paymentAttempts": 1,
+  "opening": {
+    "payKey": "0xdddf228566a11b75d1c458a1a38b9728c0df555ae4e70335754c1794d5593f25"
+  },
+  "settle": {
+    "tx": "0xa30eb0548decfee9374cb6a18a3fa52216530e3c6dd846324e3ab6c0c01f1d95",
+    "block": "149906550",
+    "gasUsed": "886171",
+    "hcuInBlock": "586064",
+    "nullifier": "0x1c237e21e72c0077f022b5f586e81b5ee0610d52de18d417858b15cfd0b0e5ff"
+  },
+  "recipient": {
+    "balanceHandle": "0xb3b2107723b58d7a544386db4c662b0eabe04d6bbdff00000000000000610500",
+    "balance": "124200",
+    "paidHandle": "0xadc4b69535ee6323689c2738e586304e73ea290ddfff00000000000000610500",
+    "paid": "124200",
+    "gasBalance": "500000000000000"
+  },
+  "spend": {
+    "tx": "0x4400f34906f22bdeb732789cc82edc9c2e77dfe8f8d8049fa48687489b601c03",
+    "block": "149906576",
+    "gasUsed": "995537",
+    "hcuInBlock": "586064",
+    "sink": "0x269f4191cA965687De77fc3CA1696e9C1C6CdDd1",
+    "amount": "1",
+    "gasLeft": "400446300000000"
+  },
+  "watcher": {
+    "starts": 1,
+    "settleTransactions": 1
+  },
+  "timings": [
+    {
+      "step": "quote signed",
+      "ms": 7560
+    },
+    {
+      "step": "lock decrypted by the taker",
+      "ms": 31796
+    },
+    {
+      "step": "payment broadcast",
+      "ms": 34516
+    },
+    {
+      "step": "payment first seen by the desk",
+      "ms": 36285
+    },
+    {
+      "step": "minConf reached",
+      "ms": 120788
+    },
+    {
+      "step": "settlement sent",
+      "ms": 126436
+    },
+    {
+      "step": "settlement final",
+      "ms": 150798
+    },
+    {
+      "step": "receipt decrypted by the desk",
+      "ms": 151020
+    },
+    {
+      "step": "balance decrypted by the recipient",
+      "ms": 151510
+    },
+    {
+      "step": "recipient spent from its own balance",
+      "ms": 159779
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a",
+      "ok": true,
+      "detail": "reservation final, equal to the signed quote"
+    },
+    {
+      "id": "b",
+      "ok": true,
+      "detail": "the checker decrypted 124200, quoted 124200"
+    },
+    {
+      "id": "c",
+      "ok": true,
+      "detail": "payment of 20000 zat at height 4771786 (last allowed 4771818), 5 confirmations"
+    },
+    {
+      "id": "d",
+      "ok": true,
+      "detail": "settled 1 time(s), with the nullifier of this payment"
+    },
+    {
+      "id": "e",
+      "ok": true,
+      "detail": "recipient holds 124200, receipt says 124200, quoted 124200"
+    },
+    {
+      "id": "f",
+      "ok": true,
+      "detail": "recipient holds 500000000000000 wei for gas, promised 500000000000000"
+    },
+    {
+      "id": "g",
+      "ok": true,
+      "detail": "the new wallet sent 1 base unit with the gas it was given; 124199 left"
+    },
+    {
+      "id": "i",
+      "ok": true,
+      "detail": "a second watcher run on the same database sent 0 transactions"
+    },
+    {
+      "id": "h",
+      "ok": true,
+      "detail": "the evidence file verifies without any key"
+    }
+  ]
+}

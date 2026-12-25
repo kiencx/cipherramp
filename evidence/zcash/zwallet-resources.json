@@ -1,0 +1,121 @@
+{
+  "at": "2026-12-22T05:10:27.872Z",
+  "server": "https://testnet.zec.rocks:443",
+  "firstSync": {
+    "blocks": 330,
+    "syncMs": 4565,
+    "totalMs": 5018
+  },
+  "oneShotChecks": [
+    {
+      "syncMs": 2113,
+      "totalMs": 2692
+    },
+    {
+      "syncMs": 2263,
+      "totalMs": 2915
+    },
+    {
+      "syncMs": 2015,
+      "totalMs": 2477
+    },
+    {
+      "syncMs": 2066,
+      "totalMs": 2557
+    },
+    {
+      "syncMs": 2064,
+      "totalMs": 2557
+    },
+    {
+      "syncMs": 2115,
+      "totalMs": 2600
+    },
+    {
+      "syncMs": 2412,
+      "totalMs": 2874
+    },
+    {
+      "syncMs": 2364,
+      "totalMs": 2937
+    },
+    {
+      "syncMs": 2117,
+      "totalMs": 4915
+    },
+    {
+      "syncMs": 2113,
+      "totalMs": 2689
+    }
+  ],
+  "longRunning": {
+    "firstCompleteScanMs": 5122,
+    "samples": [
+      {
+        "ms": 5131,
+        "rssKiB": 21008,
+        "cpuTime": "0:00.11"
+      },
+      {
+        "ms": 10139,
+        "rssKiB": 21024,
+        "cpuTime": "0:00.13"
+      },
+      {
+        "ms": 15161,
+        "rssKiB": 21616,
+        "cpuTime": "0:00.14"
+      },
+      {
+        "ms": 20166,
+        "rssKiB": 21616,
+        "cpuTime": "0:00.14"
+      },
+      {
+        "ms": 25170,
+        "rssKiB": 21664,
+        "cpuTime": "0:00.15"
+      },
+      {
+        "ms": 30174,
+        "rssKiB": 21664,
+        "cpuTime": "0:00.16"
+      },
+      {
+        "ms": 35179,
+        "rssKiB": 21840,
+        "cpuTime": "0:00.16"
+      },
+      {
+        "ms": 40192,
+        "rssKiB": 21840,
+        "cpuTime": "0:00.18"
+      },
+      {
+        "ms": 45203,
+        "rssKiB": 21856,
+        "cpuTime": "0:00.21"
+      },
+      {
+        "ms": 50215,
+        "rssKiB": 21856,
+        "cpuTime": "0:00.22"
+      },
+      {
+        "ms": 55223,
+        "rssKiB": 21840,
+        "cpuTime": "0:00.25"
+      },
+      {
+        "ms": 60228,
+        "rssKiB": 21856,
+        "cpuTime": "0:00.27"
+      },
+      {
+        "ms": 65233,
+        "rssKiB": 21872,
+        "cpuTime": "0:00.28"
+      }
+    ]
+  }
+}

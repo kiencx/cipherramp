@@ -1,0 +1,19 @@
+{
+  "name": "@cipherramp/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./index.ts",
+    "./lightwalletd": "./lightwalletd.ts",
+    "./*": "./*.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "1.8.0"
+  },
+  "peerDependencies": {
+    "viem": "2.58.13"
+  }
+}

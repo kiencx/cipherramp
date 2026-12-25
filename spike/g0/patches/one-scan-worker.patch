@@ -1,0 +1,13 @@
+diff --git a/crates/pepper-sync/src/scan/task.rs b/crates/pepper-sync/src/scan/task.rs
+index d84668c..be25dc2 100644
+--- a/crates/pepper-sync/src/scan/task.rs
++++ b/crates/pepper-sync/src/scan/task.rs
+@@ -34,7 +34,7 @@ use crate::{
+ 
+ use super::{ScanResults, scan};
+ 
+-const MAX_WORKER_POOLSIZE: usize = 2;
++const MAX_WORKER_POOLSIZE: usize = 1;
+ const MAX_LOAD_NULLIFIERS: usize = 2usize.pow(14);
+ 
+ use zl_netutils::time::SCANNER_SHUTDOWN_TIMEOUT;

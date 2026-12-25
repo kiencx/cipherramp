@@ -1,0 +1,173 @@
+{
+  "schema": "cipherramp/evidence/1",
+  "case": "e5",
+  "simulated": true,
+  "simulatedParts": [
+    {
+      "part": "BNB Chain: a local Anvil fork of chain 97 with the real cUSDCMock bytecode and state"
+    },
+    {
+      "part": "Zama: host contracts replaced by the cleartext variants of @fhevm/forge; no relayer, no key management network"
+    },
+    {
+      "part": "desk, role keys, inventory and tBNB: created for this run on the fork"
+    }
+  ],
+  "startedAt": "2026-12-22T05:52:37.133Z",
+  "finishedAt": "2026-12-22T05:55:28.999Z",
+  "chainId": 97,
+  "desk": "0xfcbd417f99676620d49b2b3dc40ae82e24a8622f",
+  "deskDeployTx": "0xea734f860f9bbf2e0a89b3ed6c12b7b1a87bf005afc37d83e756b31716e61b8e",
+  "roles": {
+    "owner": "0xdB87054f434175ed6f82c9C8179454EdB6892DBE",
+    "reserver": "0x1fE2bdb17e55BeDbF3CEc9A2129843C607BD7D96",
+    "settler": "0x6051d1fcaA42e9546957804f5AC7d2F40B19D923",
+    "quoteSigner": "0x2952868Bc502505Da5409afbD8a76E4723FfE53d"
+  },
+  "quote": {
+    "orderId": "0x7a24e940396f547f4ba6ef18b7b9bbbda8986b54643eedd441acee15a4d92a03",
+    "recipient": "0x3E3E0cD79C5F51e1EA29ab14d171977B18D61628",
+    "checker": "0x6e9616d40d4305e9104D4a7bEf3A49130766A641",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "124200",
+    "zatoshi": "20000",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:7a24e940396f547f4ba6ef18b7b9bbbda8986b54643eedd441acee15a4d92a03",
+    "payByHeight": 4771837,
+    "minConf": 3,
+    "expiry": 1797921351,
+    "drip": "500000000000000",
+    "salt": "0x34629f85d919fa1bc5ecba11e93f2444cf9c937f62ac38249e5c8f235d0d9df1"
+  },
+  "signature": "0x387ff2495194f1ca950793884040d07fbdcfb6e30ed482914cb3c1b13a66de035309802b51416d88f972a2cf17ea399d91f8c8c6a4a5c37aa00c0904bdca31a21b",
+  "quoteDigest": "0xae7ed675081202139be2ba39777490401431a331169ab27ac898fa93f25e21c0",
+  "reserve": {
+    "tx": "0x8e4968239c5bbd5b6d7d5fcb1daae30d6213f39ccec142bc34d23e4fc175b5c8",
+    "block": "149906861",
+    "gasUsed": "1078857",
+    "hcuInBlock": "510032"
+  },
+  "lock": {
+    "handle": "0xf0da939feb60a1064c075808039da8f9645aaf986bff00000000000000610500",
+    "value": "124200"
+  },
+  "payment": {
+    "txid": "8b898548dcc629d6d9f3c9fc0ceee762b12cd0c6be0cf99f63a7e42fbac6cbd7",
+    "pool": "ironwood",
+    "index": 0,
+    "zat": "20000",
+    "height": 4771807,
+    "blockHash": "00000eae1acfb4f8bbc3b4f154c95428299946315703fe7597f6d226809d4c45",
+    "confirmations": 3
+  },
+  "shortPayment": {
+    "txid": "d260c801562a98fb63b165a522903bcf45df0c454bfa46c0fac1ca0189279995",
+    "pool": "ironwood",
+    "index": 1,
+    "zat": "19999",
+    "height": 4771803,
+    "blockHash": "000016a6eb3510153d04af190a9d07bedcaee41eb5f62ffa92a638383dd3bce3",
+    "confirmations": 2
+  },
+  "paymentAttempts": 1,
+  "opening": {
+    "payKey": "0x2b151a7853dc37d96c41dc9b7857992eef75850631461d48264bac561b16e9ac"
+  },
+  "settle": {
+    "tx": "0xc11f113845302bd772e4c30434d3f02610acd9968a4f889bac80344601a687e1",
+    "block": "149907003",
+    "gasUsed": "886291",
+    "hcuInBlock": "586064",
+    "nullifier": "0x39b3c04509e08063f9c3c259c587e91b6548c11f26b5dac5a6b046455f48fe34"
+  },
+  "recipient": {
+    "balanceHandle": "0x1a55b73fcd5606a99dee6399b42424ae221dc7a0abff00000000000000610500",
+    "balance": "124200",
+    "paidHandle": "0xc97a996e0710a3b3f0ddec4474e309e1099229c21dff00000000000000610500",
+    "paid": "124200",
+    "gasBalance": "500000000000000"
+  },
+  "watcher": {
+    "starts": 1,
+    "settleTransactions": 1
+  },
+  "timings": [
+    {
+      "step": "quote signed",
+      "ms": 1772
+    },
+    {
+      "step": "lock decrypted by the taker",
+      "ms": 25893
+    },
+    {
+      "step": "short payment broadcast",
+      "ms": 27041
+    },
+    {
+      "step": "payment broadcast",
+      "ms": 82775
+    },
+    {
+      "step": "payment first seen by the desk",
+      "ms": 84360
+    },
+    {
+      "step": "minConf reached",
+      "ms": 142611
+    },
+    {
+      "step": "settlement sent",
+      "ms": 147576
+    },
+    {
+      "step": "settlement final",
+      "ms": 170648
+    },
+    {
+      "step": "receipt decrypted by the desk",
+      "ms": 170914
+    },
+    {
+      "step": "balance decrypted by the recipient",
+      "ms": 171404
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a",
+      "ok": true,
+      "detail": "reservation final, equal to the signed quote"
+    },
+    {
+      "id": "b",
+      "ok": true,
+      "detail": "the checker decrypted 124200, quoted 124200"
+    },
+    {
+      "id": "e5-short",
+      "ok": true,
+      "detail": "one zatoshi short: class SHORT, order still RESERVED"
+    },
+    {
+      "id": "c",
+      "ok": true,
+      "detail": "payment of 20000 zat at height 4771807 (last allowed 4771837), 3 confirmations"
+    },
+    {
+      "id": "d",
+      "ok": true,
+      "detail": "settled 1 time(s), with the nullifier of this payment"
+    },
+    {
+      "id": "e",
+      "ok": true,
+      "detail": "recipient holds 124200, receipt says 124200, quoted 124200"
+    },
+    {
+      "id": "f",
+      "ok": true,
+      "detail": "recipient holds 500000000000000 wei for gas, promised 500000000000000"
+    }
+  ]
+}

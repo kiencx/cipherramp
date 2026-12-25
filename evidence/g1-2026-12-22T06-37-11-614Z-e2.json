@@ -1,0 +1,78 @@
+{
+  "schema": "cipherramp/evidence/1",
+  "case": "e2",
+  "simulated": false,
+  "simulatedParts": [],
+  "startedAt": "2026-12-22T06:37:48.339Z",
+  "finishedAt": "2026-12-22T06:38:31.780Z",
+  "chainId": 97,
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "deskDeployTx": "0x89f5eccb320133b1cd7d536c52c1f48042c2c1fc07ebd63db011fd4297112fb5",
+  "roles": {
+    "owner": "0xDb03c7551681A656507DAF68fd39B92cd68922CF",
+    "reserver": "0x19A385472C435Af0D2dc293281DC2cc461ba2bd6",
+    "settler": "0xB3e07e71F7801bb3Eeef8105895AD4D26FAAAD40",
+    "quoteSigner": "0x69a03785b04f2CcF2933B60BeF230268cf277160"
+  },
+  "quote": {
+    "orderId": "0x1ec9aa42bf61bda7302cca4f907dfd222f8e6c63071cf272c6dade044d1cb3a9",
+    "recipient": "0x3DE096B9A4aCAD61E2f739B993710705D865aC43",
+    "checker": "0xd2C3fD940cFd5C6b9512cD6d1B36c94b70564E3B",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "5000006",
+    "zatoshi": "805154",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:1ec9aa42bf61bda7302cca4f907dfd222f8e6c63071cf272c6dade044d1cb3a9",
+    "payByHeight": 4771946,
+    "minConf": 3,
+    "expiry": 1797923268,
+    "drip": "500000000000000",
+    "salt": "0x01885a8462417b7d95a0cee82f2d008e76626b8bfbee4d5a9cda767192f4995a"
+  },
+  "signature": "0xb4be643de17e5fec3caaffa49d981ad39972082dd69cb7969a45528f7e711e66618bbf547f67167c3904bc868a8d5f63f3f251d94ff48a972ca4229372a9a7501c",
+  "quoteDigest": "0x98059e8c9f5a8991d83a2d66ea019cb6018e6afb3e665800c0cae44569acd8ce",
+  "reserve": {
+    "tx": "0x95c4b86627d4f5e0a2cb4ec5222056a0b945d7668d54f48589483a2b1d0c59a6",
+    "block": "149913516",
+    "gasUsed": "668174",
+    "hcuInBlock": "510032"
+  },
+  "lock": {
+    "handle": "0x00edf5595dd7f688a275e7de58ddcfc46edb9adc97ff00000000000000610500",
+    "value": "0"
+  },
+  "freeBefore": "5000000",
+  "freeAfter": "5000000",
+  "timings": [
+    {
+      "step": "quote signed",
+      "ms": 893
+    },
+    {
+      "step": "lock decrypted by the taker",
+      "ms": 24163
+    }
+  ],
+  "assertions": [
+    {
+      "id": "e2-lock-is-zero",
+      "ok": true,
+      "detail": "asked for 5000006 of 5000000; the lock decrypts to 0"
+    },
+    {
+      "id": "e2-refused",
+      "ok": true,
+      "detail": "the desk cannot fill this order; do not pay"
+    },
+    {
+      "id": "e2-nothing-settled",
+      "ok": true,
+      "detail": "order Reserved, free inventory still 5000000"
+    },
+    {
+      "id": "e2-restored",
+      "ok": true,
+      "detail": "free inventory back to 499875800"
+    }
+  ]
+}

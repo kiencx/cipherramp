@@ -1,0 +1,110 @@
+{
+  "schema": "cipherramp/evidence/1",
+  "case": "e2",
+  "simulated": true,
+  "simulatedParts": [
+    {
+      "part": "BNB Chain: a local Anvil fork of chain 97 with the real cUSDCMock bytecode and state"
+    },
+    {
+      "part": "Zama: host contracts replaced by the cleartext variants of @fhevm/forge; no relayer, no key management network"
+    },
+    {
+      "part": "desk, role keys, inventory and tBNB: created for this run on the fork"
+    }
+  ],
+  "startedAt": "2026-12-22T07:35:59.955Z",
+  "finishedAt": "2026-12-22T07:36:35.888Z",
+  "chainId": 97,
+  "desk": "0xe5316c40e9f710ae4eae823cfe72dc44f1d53c19",
+  "deskDeployTx": "0x8ca8be21f346c2fb540c32b8868310a9605599b91c7b73489895da6bccff8697",
+  "roles": {
+    "owner": "0xCEB6f1d853D453215052Ff0063638FB59bA73f58",
+    "reserver": "0xE9Dc1A7850333Fb6aF4788C98F94983e55B7b2e5",
+    "settler": "0x48FA620010D3340486477F47dC16bd35DdbBb4f6",
+    "quoteSigner": "0x33734993b0b1969DB038cfe6EB44338A24d2B91b"
+  },
+  "quote": {
+    "orderId": "0xaabf4fb1d9fe140c03e969d26241de1c840a1673deae28532ac48844367496ae",
+    "recipient": "0xA73A250BcFa21Ff858652ea7Ee2ebCE8839E7d74",
+    "checker": "0x998ecF7f93DCf18207CD5a056Ef5d6D28ed9cE54",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "5000006",
+    "zatoshi": "805154",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:aabf4fb1d9fe140c03e969d26241de1c840a1673deae28532ac48844367496ae",
+    "payByHeight": 4772079,
+    "minConf": 3,
+    "expiry": 1797926773,
+    "drip": "500000000000000",
+    "salt": "0x496aae90db23c2e5157624032a78a6ec0ddb53a63507a50b6df7e80e63dd2fa0"
+  },
+  "signature": "0xbd25ee5ab15d37a41c82c5de2a9d12154f322534a760c8216fa30ae9fc1ec8b3608c7443fb1eb9938a1c635494a4df35b5b7ec1a7e5c6d4096db8d1c85f99cc71c",
+  "quoteDigest": "0xf61660a3435e52947d1eed6ce898ba724a21521947d805d77b8ac4f2f4dd0a52",
+  "reserve": {
+    "tx": "0x6cd4ce69888d96a7ac57072e4662b2d3f574d4e4212a71955da80067626ae318",
+    "block": "149921146",
+    "gasUsed": "1019166",
+    "hcuInBlock": "510032"
+  },
+  "lock": {
+    "handle": "0x3a886b21689516a97e2f845410ab2825c765dea0cbff00000000000000610500",
+    "value": "0"
+  },
+  "freeBefore": "5000000",
+  "freeAfter": "5000000",
+  "timings": [
+    {
+      "step": "quote signed",
+      "ms": 358
+    },
+    {
+      "step": "payout encrypted",
+      "ms": 373
+    },
+    {
+      "step": "reservation mined",
+      "ms": 6295
+    },
+    {
+      "step": "reservation final",
+      "ms": 24948
+    },
+    {
+      "step": "lock decrypted by the taker",
+      "ms": 25516
+    }
+  ],
+  "assertions": [
+    {
+      "id": "e2-lock-is-zero",
+      "ok": true,
+      "detail": "asked for 5000006 of 5000000; the lock decrypts to 0"
+    },
+    {
+      "id": "e2-refused",
+      "ok": true,
+      "detail": "the desk cannot fill this order; do not pay"
+    },
+    {
+      "id": "e2-nothing-settled",
+      "ok": true,
+      "detail": "order Reserved, free inventory still 5000000"
+    },
+    {
+      "id": "e2-restored",
+      "ok": true,
+      "detail": "free inventory back to 500000000"
+    },
+    {
+      "id": "timings",
+      "ok": true,
+      "detail": "every required step has a time"
+    },
+    {
+      "id": "h",
+      "ok": true,
+      "detail": "the evidence file verifies without any key"
+    }
+  ]
+}

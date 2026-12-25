@@ -1,0 +1,37 @@
+{
+  "name": "cipherramp",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.3.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.protocol.json",
+    "test": "vitest run --project unit",
+    "test:network": "vitest run --project network",
+    "test:sim": "vitest run --project sim",
+    "g1": "node scripts/g1.ts",
+    "local": "node --no-warnings scripts/local.ts",
+    "desk:owner": "node scripts/owner.ts",
+    "exceptions": "node services/src/cli/exceptions.ts",
+    "verify": "node services/src/cli/verify.ts",
+    "measure": "node --no-warnings scripts/measure.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "@zama-fhe/sdk": "3.9.2",
+    "viem": "2.58.13"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "@fhevm/sdk": "0.13.9"
+    }
+  }
+}

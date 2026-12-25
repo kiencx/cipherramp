@@ -1,0 +1,113 @@
+{
+  "watch_only_wallet_tries_to_send": {
+    "error": "Send error.: Failed to construct sending transaction. No unified spending key found for this account. No spend capability"
+  },
+  "payer_killed_right_after_sent": {
+    "first": {
+      "sent": "bf0bf9011ff3216303781f34c6b304495d4a239eddfe914fedd45e07b103a83e",
+      "ms": 2309
+    },
+    "balance_before": {
+      "confirmed": 12157352,
+      "unconfirmed": 0
+    },
+    "known_right_after_restart": true,
+    "rediscovered": {
+      "status": "calculated",
+      "after_ms": 540
+    },
+    "second": {
+      "sent": "ec778642c68f730cb016a09e679bb173799eb1bdd478d82d2d129934bf2a10fd",
+      "ms": 2345
+    },
+    "first_mined": true,
+    "second_mined": true
+  },
+  "payer_killed_during_send": {
+    "killed_after_ms": 700,
+    "arrived_within_90_s": false,
+    "status": null,
+    "next_send": {
+      "sent": "745a234382972ceb6529b03dea390808902fb51eb4bd415e4bc64c6605b944f1",
+      "ms": 2251
+    }
+  },
+  "server_throttle": {
+    "fault_ms": 40000,
+    "watcher_errors": [
+      {
+        "after_ms": 163,
+        "error": "server error: server request failed: code: 'Some resource has been exhausted', message: \"throttled by test\"",
+        "retry_in_s": 5
+      },
+      {
+        "after_ms": 5418,
+        "error": "server error: server request failed: code: 'Some resource has been exhausted', message: \"throttled by test\"",
+        "retry_in_s": 10
+      },
+      {
+        "after_ms": 15677,
+        "error": "server error: server request failed: code: 'Some resource has been exhausted', message: \"throttled by test\"",
+        "retry_in_s": 20
+      },
+      {
+        "after_ms": 35927,
+        "error": "server error: server request failed: code: 'Some resource has been exhausted', message: \"throttled by test\"",
+        "retry_in_s": 40
+      }
+    ],
+    "watcher_recovered_ms": 47676,
+    "payer_recovered_ms": 48449,
+    "send_during_fault": {
+      "error": "Send error.: Transmission error.: Transmission failed. 127.0.0.1: failed at remote-http to 127.0.0.1: code: 'Some resource has been exhausted', message: \"throttled by test\""
+    },
+    "failed_tx_in_wallet": 1,
+    "balance_before": {
+      "confirmed": 65473,
+      "unconfirmed": 12025879
+    },
+    "balance_after": {
+      "confirmed": 12091352,
+      "unconfirmed": 0
+    }
+  },
+  "server_drop": {
+    "fault_ms": 40000,
+    "watcher_errors": [
+      {
+        "after_ms": 204,
+        "error": "server error: server request failed: code: 'Unknown error', message: \"transport error\", source: tonic::transport::Error(Transport, hyper::Error(Io, Custom { kind: BrokenPipe, error: \"stream closed because of a broken pip",
+        "retry_in_s": 5
+      },
+      {
+        "after_ms": 5453,
+        "error": "server error: server request failed: code: 'Internal error', message: \"h2 protocol error: http2 error\", source: tonic::transport::Error(Transport, hyper::Error(Http2, Error { kind: GoAway(b\"\", NO_ERROR, Remote) })): tran",
+        "retry_in_s": 10
+      },
+      {
+        "after_ms": 15704,
+        "error": "server error: server request failed: code: 'Internal error', message: \"h2 protocol error: http2 error\", source: tonic::transport::Error(Transport, hyper::Error(Http2, Error { kind: GoAway(b\"\", NO_ERROR, Remote) })): tran",
+        "retry_in_s": 20
+      },
+      {
+        "after_ms": 36203,
+        "error": "server error: server request failed: code: 'Internal error', message: \"h2 protocol error: http2 error\", source: tonic::transport::Error(Transport, hyper::Error(Http2, Error { kind: GoAway(b\"\", NO_ERROR, Remote) })): tran",
+        "retry_in_s": 40
+      }
+    ],
+    "watcher_recovered_ms": 39452,
+    "payer_recovered_ms": 42567,
+    "send_during_fault": {
+      "error": "Send error.: Transmission error.: Transmission failed. 127.0.0.1: failed at remote-http to 127.0.0.1: code: 'Internal error', message: \"h2 protocol error: http2 error\", source: tonic::transport::Error(Transport, hyper::Error(Http2, Error { kind: GoAway(b\"\", NO_ERROR, Remote) })): transport error: http2 error: connection error received: not a result of an error"
+    },
+    "failed_tx_in_wallet": 2,
+    "balance_before": {
+      "confirmed": 12091352,
+      "unconfirmed": 0
+    },
+    "balance_after": {
+      "confirmed": 12091352,
+      "unconfirmed": 0
+    }
+  }
+}

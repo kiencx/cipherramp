@@ -1,0 +1,50 @@
+{
+  "schema": "cipherramp/receipt/1",
+  "source": "Paid from Noir Wallet 2.3.0 with the button on /pay. Written from the desk's own records and the public chain, not saved by the page: the decrypted values are the desk's.",
+  "chainId": 97,
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "quote": {
+    "orderId": "0x77ec5fa95fbb56e5c5ca50fef4fb640313dfe70a9bbf744f38d233652cfc1460",
+    "recipient": "0x19A385472C435Af0D2dc293281DC2cc461ba2bd6",
+    "checker": "0x486e2eAEbCcF34271259D12f3C7CBdF6Fe05DaAa",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "124200",
+    "zatoshi": "20000",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:77ec5fa95fbb56e5c5ca50fef4fb640313dfe70a9bbf744f38d233652cfc1460",
+    "payByHeight": 4781654,
+    "minConf": 3,
+    "expiry": 1798165231,
+    "drip": "200000000000000",
+    "salt": "0xbbc47c31a825e7317ef13cf75f2f9fa1ae07765e61ca25361d7fbd03c6e5a992"
+  },
+  "signature": "0x304eec583713d6e887c20bf831d7a343508d6944c837a966c1eaf750ac8d2ae9180d38bca5e5df27f2eaa11d2ab28d9df27455cb932e0e7b35402601793cd37d1c",
+  "reserve": {
+    "tx": "0xd1c004b8c7dcd544fe3f0726096e1176063baa24627b510060ad5a0c48235964",
+    "block": "150450264"
+  },
+  "lock": {
+    "handle": "0x15d961103bb0a814cd3ba29e791850af9a40e3d952ff00000000000000610500",
+    "value": "124200"
+  },
+  "payment": {
+    "txid": "c6cfd9f6d444428bac0cb149aed81701d8a03989ce8562d1a9ed88ced8387fd8",
+    "pool": "ironwood",
+    "index": 0,
+    "height": 4781621,
+    "blockHash": "0000120844df2e4d294788c3aef516fa38119ece9e2c900c92c0c7f7a38c49d1",
+    "confirmations": 3
+  },
+  "opening": {
+    "payKey": "0xdf22f949eee03dfdde16d305e6f44dc981724cca0d9505c899de622e8fc19f16"
+  },
+  "settle": {
+    "tx": "0xfa82f6e4ddf83d972f63d27a245cd9a18be8169f4e47faec48c16506a04179f7",
+    "block": "150450555",
+    "nullifier": "0x806974c57aa317da13edbcd32e5d0a8162e37e1e054c4fe937a2b9246df1e949"
+  },
+  "recipient": {
+    "paidHandle": "0x643c3408163bb39c9a940670fb0d279d9bf825cc38ff00000000000000610500",
+    "paid": "124200"
+  }
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=CipherRamp: one run of the 24-hour soak
+ConditionPathExists=/var/lib/cipherramp/soak/start.json
+
+[Service]
+Type=oneshot
+# After its 24 hours it switches its timer off and runs nothing.
+ExecCondition=/opt/cipherramp/current/bin/node --no-warnings /opt/cipherramp/current/deploy/src/soak.ts due
+# Reads the forwarder's key as root and then runs as cr-alert (deploy/src/client.ts).
+ExecStart=/opt/cipherramp/current/bin/node --no-warnings /opt/cipherramp/current/deploy/src/client.ts --visitor auto --yes --out /var/lib/cipherramp/soak/receipts
+TimeoutStartSec=3000
+MemoryMax=1200M
+MemorySwapMax=0
+LimitCORE=0
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes

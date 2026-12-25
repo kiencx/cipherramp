@@ -1,0 +1,75 @@
+#!/bin/bash
+# Which release runs.
+#   sudo cr-release list
+#   sudo cr-release switch <id> [--now]     --now: does not wait for runs, nor insist on a copy of the databases
+#   sudo cr-release rollback [--now]        back to the one before
+set -euo pipefail
+OPT=/opt/cipherramp
+[ "$(id -u)" = 0 ] || { echo 'run it with sudo'; exit 1; }
+name() { [ -L "$OPT/$1" ] && basename "$(readlink "$OPT/$1")" || true; }
+point() { ln -sfn "$OPT/releases/$2" "$OPT/.$1.new" && mv -T "$OPT/.$1.new" "$OPT/$1"; }
+
+# Waits until a unit has said "ready" since its last start.
+ready() {
+  local unit=$1 id end=$((SECONDS + 240))
+  while [ $SECONDS -lt $end ]; do
+    id=$(systemctl show -p InvocationID --value "$unit")
+    if [ -n "$id" ] && journalctl -q -o cat "_SYSTEMD_INVOCATION_ID=$id" | grep '"event":"ready"' >/dev/null; then echo "  $unit ready"; return 0; fi
+    sleep 1
+  done
+  echo "  $unit is NOT ready after 240 s: journalctl -u $unit -n 50"
+  return 1
+}
+
+switch() {
+  local id=$1 now=${2:-} old
+  [ -x "$OPT/releases/$id/bin/zwallet" ] || { echo "no release $id; see cr-release list"; exit 1; }
+  old=$(name current)
+  [ "$id" = "$old" ] && { echo "$id runs already"; exit 0; }
+  local running; running=$(systemctl is-active cipherramp.target || true)
+  if [ "$running" = active ] && [ "$now" != --now ]; then
+    echo 'waiting until no run is under way, 4 minutes at most; one that is still going then goes on after the restart'
+    "$OPT/current/bin/node" --no-warnings "$OPT/current/deploy/src/quiet.ts" 240 || true
+  fi
+  # A new release may change the databases. The old one may not understand them any more: cr-backup restore.
+  if [ -n "$old" ] && [ -f /var/lib/cipherramp/db/desk/desk.db ]; then
+    local copy
+    if copy=$("$OPT/current/bin/node" --no-warnings "$OPT/current/deploy/src/backup.ts" now); then echo "copied the databases first: $copy"
+    elif [ "$now" = --now ]; then echo 'the databases could NOT be copied; going on because of --now'
+    else echo 'the databases could not be copied, so nothing was switched. To switch all the same: --now'; exit 1; fi
+  fi
+  if [ -n "$old" ]; then point previous "$old"; fi
+  point current "$id"
+  cp "$OPT/current/deploy/systemd/"* /etc/systemd/system/
+  systemctl daemon-reload
+  echo "current is $id"
+  if [ "$running" = active ]; then
+    # One at a time, in the order in which they need each other.
+    for u in cr-watcher cr-payer cr-api; do
+      systemctl restart $u
+      ready $u || { echo "to go back: sudo cr-release rollback --now"; exit 1; }
+    done
+    systemctl restart cr-doctor.timer cr-alert.timer
+  fi
+  # The five newest stay, and the two that are in use.
+  # shellcheck disable=SC2012
+  ls -1 "$OPT/releases" | sort -r | tail -n +6 | while read -r r; do
+    [ "$r" = "$(name current)" ] || [ "$r" = "$(name previous)" ] || rm -rf "$OPT/releases/${r:?}"
+  done
+}
+
+case ${1:-} in
+  list)
+    for r in "$OPT"/releases/*/; do
+      r=$(basename "$r"); mark=
+      [ "$r" = "$(name current)" ] && mark='  <- current'
+      [ "$r" = "$(name previous)" ] && mark='  <- previous'
+      echo "$r$mark"
+    done ;;
+  switch) switch "${2:?which one?}" "${3:-}" ;;
+  rollback)
+    p=$(name previous)
+    [ -n "$p" ] || { echo 'there is no release before this one'; exit 1; }
+    switch "$p" "${2:-}" ;;
+  *) sed -n '2,5p' "$0"; exit 1 ;;
+esac

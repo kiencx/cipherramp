@@ -1,0 +1,34 @@
+{
+  "payments_sent": 10,
+  "sources": {
+    "live_watcher": {
+      "has_spend_key": false,
+      "matched": true,
+      "differences": [],
+      "self_test_caught": {
+        "wrong_amount": true,
+        "wrong_memo": true,
+        "missing": true,
+        "unexpected": true,
+        "unconfirmed": true
+      }
+    },
+    "fresh_wallet": {
+      "has_spend_key": false,
+      "matched": true,
+      "differences": [],
+      "self_test_caught": {
+        "wrong_amount": true,
+        "wrong_memo": true,
+        "missing": true,
+        "unexpected": true,
+        "unconfirmed": true
+      }
+    }
+  },
+  "fresh_sync": {
+    "height": 4771534,
+    "sync_ms": 4465
+  },
+  "result": "MATCH"
+}

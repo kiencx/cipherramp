@@ -1,0 +1,168 @@
+{
+  "what": "server refused connections when the payment was sent, and came back",
+  "server": "https://testnet.zec.rocks:443",
+  "at": "2026-12-24T01:38:05.895Z",
+  "memo": "CR1:6726c84b3614e62a4f5832b820b0fbfbf2bc14af0b99835d370e87b3901e828e",
+  "outageSeconds": 150,
+  "payByHeight": 4778165,
+  "payerWalletStatuses": [
+    "calculated",
+    "transmitted",
+    "mempool",
+    "confirmed"
+  ],
+  "notesHeldInOutage": 1,
+  "arrivedInOutage": [
+    null
+  ],
+  "result": {
+    "kind": "paid",
+    "txid": "772ee000f6229825d07775942fc662b89cdefbf0ef652ea729453b70fb50cd54",
+    "attempts": 1,
+    "mined": true
+  },
+  "serverHeight": 4778140,
+  "transactionsWithThisMemo": [
+    {
+      "txid": "772ee000f6229825d07775942fc662b89cdefbf0ef652ea729453b70fb50cd54",
+      "status": "confirmed",
+      "height": 4778140
+    }
+  ],
+  "pass": true,
+  "events": [
+    {
+      "ms": 5746,
+      "event": "start",
+      "height": 4778129,
+      "payByHeight": 4778165,
+      "spendable": 1364057
+    },
+    {
+      "ms": 5747,
+      "event": "server-down"
+    },
+    {
+      "ms": 7747,
+      "event": "payer-wallet-status",
+      "txid": "772ee000f6229825d07775942fc662b89cdefbf0ef652ea729453b70fb50cd54",
+      "status": "calculated",
+      "height": 4778130
+    },
+    {
+      "ms": 10783,
+      "event": "send-outcome-unknown",
+      "orderId": "0x6726c84b3614e62a4f5832b820b0fbfbf2bc14af0b99835d370e87b3901e828e",
+      "txid": "772ee000f6229825d07775942fc662b89cdefbf0ef652ea729453b70fb50cd54",
+      "error": "Send error.: Transmission error.: Transmission failed. 127.0.0.1: failed at remote-http to 127.0.0.1: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, "
+    },
+    {
+      "ms": 11035,
+      "event": "wallet-problem",
+      "text": "sync_error: server error: server request failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, kind: ConnectionRefused, message: \"Connection refused\" }))): transport error: Connection refused (os error 61)"
+    },
+    {
+      "ms": 16334,
+      "event": "wallet-problem",
+      "text": "sync_error: server error: server request failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, kind: ConnectionRefused, message: \"Connection refused\" }))): transport error: Connection refused (os error 61)"
+    },
+    {
+      "ms": 23840,
+      "event": "waiting-to-send-again",
+      "orderId": "0x6726c84b3614e62a4f5832b820b0fbfbf2bc14af0b99835d370e87b3901e828e",
+      "txid": "772ee000f6229825d07775942fc662b89cdefbf0ef652ea729453b70fb50cd54"
+    },
+    {
+      "ms": 26831,
+      "event": "wallet-problem",
+      "text": "sync_error: server error: server request failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, kind: ConnectionRefused, message: \"Connection refused\" }))): transport error: Connection refused (os error 61)"
+    },
+    {
+      "ms": 42083,
+      "event": "wallet-problem",
+      "text": "sync_error: server error: server request failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, kind: ConnectionRefused, message: \"Connection refused\" }))): transport error: Connection refused (os error 61)"
+    },
+    {
+      "ms": 57584,
+      "event": "wallet-problem",
+      "text": "sync_error: server error: server request failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, kind: ConnectionRefused, message: \"Connection refused\" }))): transport error: Connection refused (os error 61)"
+    },
+    {
+      "ms": 72846,
+      "event": "wallet-problem",
+      "text": "sync_error: server error: server request failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, kind: ConnectionRefused, message: \"Connection refused\" }))): transport error: Connection refused (os error 61)"
+    },
+    {
+      "ms": 88095,
+      "event": "wallet-problem",
+      "text": "sync_error: server error: server request failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, kind: ConnectionRefused, message: \"Connection refused\" }))): transport error: Connection refused (os error 61)"
+    },
+    {
+      "ms": 103347,
+      "event": "wallet-problem",
+      "text": "sync_error: server error: server request failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, kind: ConnectionRefused, message: \"Connection refused\" }))): transport error: Connection refused (os error 61)"
+    },
+    {
+      "ms": 118847,
+      "event": "wallet-problem",
+      "text": "sync_error: server error: server request failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, kind: ConnectionRefused, message: \"Connection refused\" }))): transport error: Connection refused (os error 61)"
+    },
+    {
+      "ms": 134347,
+      "event": "wallet-problem",
+      "text": "sync_error: server error: server request failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, kind: ConnectionRefused, message: \"Connection refused\" }))): transport error: Connection refused (os error 61)"
+    },
+    {
+      "ms": 149597,
+      "event": "wallet-problem",
+      "text": "sync_error: server error: server request failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 127.0.0.1:64027, Os { code: 61, kind: ConnectionRefused, message: \"Connection refused\" }))): transport error: Connection refused (os error 61)"
+    },
+    {
+      "ms": 158851,
+      "event": "server-up",
+      "height": 4778138,
+      "notesHeld": 1
+    },
+    {
+      "ms": 161751,
+      "event": "sent",
+      "orderId": "0x6726c84b3614e62a4f5832b820b0fbfbf2bc14af0b99835d370e87b3901e828e",
+      "txid": "772ee000f6229825d07775942fc662b89cdefbf0ef652ea729453b70fb50cd54"
+    },
+    {
+      "ms": 161835,
+      "event": "payer-wallet-status",
+      "txid": "772ee000f6229825d07775942fc662b89cdefbf0ef652ea729453b70fb50cd54",
+      "status": "transmitted",
+      "height": 4778130
+    },
+    {
+      "ms": 162861,
+      "event": "waiting-to-be-mined",
+      "orderId": "0x6726c84b3614e62a4f5832b820b0fbfbf2bc14af0b99835d370e87b3901e828e",
+      "txid": "772ee000f6229825d07775942fc662b89cdefbf0ef652ea729453b70fb50cd54"
+    },
+    {
+      "ms": 169365,
+      "event": "payer-wallet-status",
+      "txid": "772ee000f6229825d07775942fc662b89cdefbf0ef652ea729453b70fb50cd54",
+      "status": "mempool",
+      "height": 4778139
+    },
+    {
+      "ms": 185867,
+      "event": "payer-wallet-status",
+      "txid": "772ee000f6229825d07775942fc662b89cdefbf0ef652ea729453b70fb50cd54",
+      "status": "confirmed",
+      "height": 4778140
+    },
+    {
+      "ms": 186215,
+      "event": "payer-result",
+      "kind": "paid",
+      "txid": "772ee000f6229825d07775942fc662b89cdefbf0ef652ea729453b70fb50cd54",
+      "attempts": 1,
+      "mined": true
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "schema": "cipherramp/evidence/1",
+  "case": "e5",
+  "simulated": false,
+  "simulatedParts": [],
+  "startedAt": "2026-12-22T06:42:48.775Z",
+  "finishedAt": "2026-12-22T06:47:18.676Z",
+  "chainId": 97,
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "deskDeployTx": "0x89f5eccb320133b1cd7d536c52c1f48042c2c1fc07ebd63db011fd4297112fb5",
+  "roles": {
+    "owner": "0xDb03c7551681A656507DAF68fd39B92cd68922CF",
+    "reserver": "0x19A385472C435Af0D2dc293281DC2cc461ba2bd6",
+    "settler": "0xB3e07e71F7801bb3Eeef8105895AD4D26FAAAD40",
+    "quoteSigner": "0x69a03785b04f2CcF2933B60BeF230268cf277160"
+  },
+  "quote": {
+    "orderId": "0x3084e07407d59d38c8b24aeffb06aabe9a316f1d1e70b2fd1155b5bff9b0f1ec",
+    "recipient": "0x0FD869bdCdf4C325c3bd0a52835800439f0E3008",
+    "checker": "0x0Cd5BB593916191db7cDbbF541bF8E09F2DDbE6C",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "124200",
+    "zatoshi": "20000",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:3084e07407d59d38c8b24aeffb06aabe9a316f1d1e70b2fd1155b5bff9b0f1ec",
+    "payByHeight": 4771961,
+    "minConf": 3,
+    "expiry": 1797923598,
+    "drip": "500000000000000",
+    "salt": "0x1687000a134e8bd319a0e6cae99213b7478da5a0486528a099e1f330bdce3ef6"
+  },
+  "signature": "0x5fa643b3c15b9ff4dd69b335ec55148abb490111a03774afce2d3779481f04812948046fbef3d27669b3c3908caaed0ec6baedb5da6bc5f393c4537986b905d81c",
+  "quoteDigest": "0x516f22794fec1c7771dc518a58f5a7f9b118a7a53b63aace586badaabc356b5a",
+  "reserve": {
+    "tx": "0x6c7f62e7b3f4d35e3b8173f832548166fb52e7f7dc0746b737ee0fc7f20077d8",
+    "block": "149914250",
+    "gasUsed": "668162",
+    "hcuInBlock": "510032"
+  },
+  "lock": {
+    "handle": "0x6cd0dbc2e84e4adcb649edd00693c5546fd8c1c259ff00000000000000610500",
+    "value": "124200"
+  },
+  "payment": {
+    "txid": "24aca728fb92d4f5ea1c0ef31c75d6faae0e015d123e006df301db5f8331103b",
+    "pool": "ironwood",
+    "index": 1,
+    "zat": "20000",
+    "height": 4771930,
+    "blockHash": "00000dbba9260acc767edee582dc3dbfc4934112dbc1bcbf0d9c25b19c48fb25",
+    "confirmations": 3
+  },
+  "shortPayment": {
+    "txid": "549095baa90306b014f1a40980762b908bf6f0ac4c5ac6f4585fd41ce8cbb7d0",
+    "pool": "ironwood",
+    "index": 1,
+    "zat": "19999",
+    "height": 4771927,
+    "blockHash": "00000ab431a032769a4409192e17afe4d9a255c424c22a5156c6b83687bc18aa",
+    "confirmations": 2
+  },
+  "paymentAttempts": 1,
+  "opening": {
+    "payKey": "0xdd2995a5feb3bd5a09851c4c98691925522cd36c3caaa146b946f78cf5cb8d4d"
+  },
+  "settle": {
+    "tx": "0x88a583c60f5b92f3ccff6d8a62e227bcf36e3c71a67111f2fa3d715cb2a2c0cc",
+    "block": "149914710",
+    "gasUsed": "579984",
+    "hcuInBlock": "586064",
+    "nullifier": "0xee53fee271cd7e12a73f76f816b65c0e37d62b026be90336cae1a8699cf2e47b"
+  },
+  "recipient": {
+    "balanceHandle": "0xad16919192ce6199206a7e1413755c2551e07b8d5cff00000000000000610500",
+    "balance": "124200",
+    "paidHandle": "0xcb0f1e03867e58ddb51c577ed47d87812d662c027fff00000000000000610500",
+    "paid": "124200",
+    "gasBalance": "500000000000000"
+  },
+  "watcher": {
+    "starts": 1,
+    "settleTransactions": 1
+  },
+  "timings": [
+    {
+      "step": "quote signed",
+      "ms": 30515
+    },
+    {
+      "step": "lock decrypted by the taker",
+      "ms": 53666
+    },
+    {
+      "step": "short payment broadcast",
+      "ms": 59373
+    },
+    {
+      "step": "payment broadcast",
+      "ms": 153125
+    },
+    {
+      "step": "payment first seen by the desk",
+      "ms": 154146
+    },
+    {
+      "step": "minConf reached",
+      "ms": 242657
+    },
+    {
+      "step": "settlement sent",
+      "ms": 243833
+    },
+    {
+      "step": "settlement final",
+      "ms": 253600
+    },
+    {
+      "step": "receipt decrypted by the desk",
+      "ms": 259063
+    },
+    {
+      "step": "balance decrypted by the recipient",
+      "ms": 265048
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a",
+      "ok": true,
+      "detail": "reservation final, equal to the signed quote"
+    },
+    {
+      "id": "b",
+      "ok": true,
+      "detail": "the checker decrypted 124200, quoted 124200"
+    },
+    {
+      "id": "e5-short",
+      "ok": true,
+      "detail": "one zatoshi short: class SHORT, order still RESERVED"
+    },
+    {
+      "id": "c",
+      "ok": true,
+      "detail": "payment of 20000 zat at height 4771930 (last allowed 4771961), 3 confirmations"
+    },
+    {
+      "id": "d",
+      "ok": true,
+      "detail": "settled 1 time(s), with the nullifier of this payment"
+    },
+    {
+      "id": "e",
+      "ok": true,
+      "detail": "recipient holds 124200, receipt says 124200, quoted 124200"
+    },
+    {
+      "id": "f",
+      "ok": true,
+      "detail": "recipient holds 500000000000000 wei for gas, promised 500000000000000"
+    }
+  ]
+}

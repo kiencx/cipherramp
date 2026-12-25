@@ -1,0 +1,140 @@
+{
+  "at": "2026-12-22T05:35:06.212Z",
+  "server": "https://testnet.zec.rocks:443",
+  "killed_after_sent": {
+    "first": {
+      "sent": "61a70bd5d60b189afb7299f52298af4bb37346aa4f0e3895a41275b1f954979f",
+      "ms": 2576
+    },
+    "statusRightAfterRestart": "transmitted",
+    "second": {
+      "sent": "a848a16f8712c25e5326a94e03026b8e9317d669d5a2b9957e2e8d8300c76549",
+      "ms": 2491
+    },
+    "minedAt": [
+      4771755,
+      4771755
+    ]
+  },
+  "killed_during_payment": {
+    "killedAfterMs": 700,
+    "statusInWallet": null,
+    "arrivedWithin90s": null,
+    "nextPayment": {
+      "sent": "7fd87f76035b0204fb249f1249603e952e7621edff3abfb5369bf5dcb48d18dd",
+      "ms": 2603
+    },
+    "nextMinedAt": 4771762
+  },
+  "server_throttle": {
+    "faultMs": 60002,
+    "watcherRecoveredMs": 4207,
+    "payerRecoveredMs": 8889,
+    "watcherErrors": [
+      {
+        "afterMs": 200,
+        "retryInS": 5,
+        "error": "server error: server request failed: code: 'Some resource has been exhausted', message: \"throttled by test\""
+      },
+      {
+        "afterMs": 5461,
+        "retryInS": 10,
+        "error": "server error: server request failed: code: 'Some resource has been exhausted', message: \"throttled by test\""
+      },
+      {
+        "afterMs": 15710,
+        "retryInS": 15,
+        "error": "server error: server request failed: code: 'Some resource has been exhausted', message: \"throttled by test\""
+      },
+      {
+        "afterMs": 30961,
+        "retryInS": 15,
+        "error": "server error: server request failed: code: 'Some resource has been exhausted', message: \"throttled by test\""
+      },
+      {
+        "afterMs": 46460,
+        "retryInS": 15,
+        "error": "server error: server request failed: code: 'Some resource has been exhausted', message: \"throttled by test\""
+      }
+    ],
+    "payment": {
+      "error": "Send error.: Transmission error.: Transmission failed. 127.0.0.1: failed at remote-http to 127.0.0.1: code: 'Some resource has been exhausted', message: \"throttled by test\"",
+      "ms": 5104
+    },
+    "memo": "CR-fa090cfed28345536947db94"
+  },
+  "server_drop": {
+    "faultMs": 60002,
+    "watcherRecoveredMs": 6342,
+    "payerRecoveredMs": 12145,
+    "watcherErrors": [
+      {
+        "afterMs": 2820,
+        "retryInS": 5,
+        "error": "server error: server request failed: code: 'Internal error', message: \"h2 protocol error: http2 error\", source: tonic::transport::Error(Transport, hyper::Error("
+      },
+      {
+        "afterMs": 8094,
+        "retryInS": 10,
+        "error": "server error: server request failed: code: 'Internal error', message: \"h2 protocol error: http2 error\", source: tonic::transport::Error(Transport, hyper::Error("
+      },
+      {
+        "afterMs": 18344,
+        "retryInS": 15,
+        "error": "server error: server request failed: code: 'Internal error', message: \"h2 protocol error: http2 error\", source: tonic::transport::Error(Transport, hyper::Error("
+      },
+      {
+        "afterMs": 33594,
+        "retryInS": 15,
+        "error": "server error: server request failed: code: 'Internal error', message: \"h2 protocol error: http2 error\", source: tonic::transport::Error(Transport, hyper::Error("
+      },
+      {
+        "afterMs": 48845,
+        "retryInS": 15,
+        "error": "server error: server request failed: code: 'Internal error', message: \"h2 protocol error: http2 error\", source: tonic::transport::Error(Transport, hyper::Error("
+      }
+    ],
+    "payment": {
+      "error": "Send error.: Transmission error.: Transmission failed. 127.0.0.1: failed at remote-http to 127.0.0.1: code: 'Internal error', message: \"h2 protocol error: http2 error\", source: tonic::transport::Error(Transport, hyper::E",
+      "ms": 3821
+    },
+    "memo": "CR-9ff4dee9cd99a6bbb7333363"
+  },
+  "single_note_sender": [
+    {
+      "txid": "db5f58703f6d39beb72335660706babcae730ea8dd76ce0afbbee044c4071adb",
+      "waitedMs": 2289,
+      "startHeight": 4771775,
+      "sentAtHeight": 4771775,
+      "failures": []
+    },
+    {
+      "txid": "3cf3c2120c7a94c99e0b4822436877ef8a8044d719164e41dcea8f18cf12b00d",
+      "waitedMs": 19207,
+      "startHeight": 4771775,
+      "sentAtHeight": 4771777,
+      "failures": [
+        {
+          "height": 4771775,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22000 including fee)"
+        }
+      ]
+    },
+    {
+      "txid": "44746f071fbe5bd287e7d59472c62612da8146874a71bdfc55ac85bcfb506fed",
+      "waitedMs": 59966,
+      "startHeight": 4771777,
+      "sentAtHeight": 4771780,
+      "failures": [
+        {
+          "height": 4771777,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22000 including fee)"
+        },
+        {
+          "height": 4771778,
+          "error": "Send error.: Propose send error.: Insufficient balance (have 0, need 22000 including fee)"
+        }
+      ]
+    }
+  ]
+}

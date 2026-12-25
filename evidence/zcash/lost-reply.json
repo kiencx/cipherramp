@@ -1,0 +1,92 @@
+{
+  "what": "server accepted SendTransaction, reply lost",
+  "server": "https://testnet.zec.rocks:443",
+  "at": "2026-12-22T04:56:31.956Z",
+  "memo": "CR1:b988fd4c79c84a5edc948529e72eaf7babd2626d7ec4d058d45cba0629a7823a",
+  "repliesLost": 4,
+  "payerWalletStatuses": [
+    "calculated",
+    "failed",
+    "mempool",
+    "confirmed"
+  ],
+  "result": {
+    "kind": "paid",
+    "txid": "dd0989b59b5c1230246591f1ca660c743fcfef41d82064899f37238bc8e8f8a7",
+    "attempts": 1,
+    "mined": true
+  },
+  "receivedByDesk": [
+    {
+      "txid": "dd0989b59b5c1230246591f1ca660c743fcfef41d82064899f37238bc8e8f8a7",
+      "status": "confirmed",
+      "height": 4771662,
+      "notes": 1
+    }
+  ],
+  "serverHeight": 4771662,
+  "pass": true,
+  "events": [
+    {
+      "ms": 4731,
+      "event": "start",
+      "height": 4771658,
+      "spendable": 12091352
+    },
+    {
+      "ms": 6666,
+      "event": "payer-wallet-status",
+      "txid": "dd0989b59b5c1230246591f1ca660c743fcfef41d82064899f37238bc8e8f8a7",
+      "status": "calculated",
+      "height": 4771659
+    },
+    {
+      "ms": 7080,
+      "event": "reply-lost",
+      "status": "0",
+      "body": "1242226464303938396235396235633132333032343635393166316361363630633734336663666566343164383230363438393966333732333862633865386638613722"
+    },
+    {
+      "ms": 10790,
+      "event": "send-outcome-unknown",
+      "orderId": "0xb988fd4c79c84a5edc948529e72eaf7babd2626d7ec4d058d45cba0629a7823a",
+      "txid": "dd0989b59b5c1230246591f1ca660c743fcfef41d82064899f37238bc8e8f8a7",
+      "error": "Send error.: Transmission error.: Transmission failed. 127.0.0.1: failed at remote-http to 127.0.0.1: code: 'Internal error', message: \"h2 protocol error: http2 error\", source: tonic::transport::Error(Transport, hyper::Error(Http2, Error { kind: Reset(StreamId(41), INTERNAL_ERROR, Remote) })): trans"
+    },
+    {
+      "ms": 10836,
+      "event": "payer-wallet-status",
+      "txid": "dd0989b59b5c1230246591f1ca660c743fcfef41d82064899f37238bc8e8f8a7",
+      "status": "failed",
+      "height": 4771659
+    },
+    {
+      "ms": 12841,
+      "event": "payer-wallet-status",
+      "txid": "dd0989b59b5c1230246591f1ca660c743fcfef41d82064899f37238bc8e8f8a7",
+      "status": "mempool",
+      "height": 4771661
+    },
+    {
+      "ms": 13860,
+      "event": "waiting-to-be-mined",
+      "orderId": "0xb988fd4c79c84a5edc948529e72eaf7babd2626d7ec4d058d45cba0629a7823a",
+      "txid": "dd0989b59b5c1230246591f1ca660c743fcfef41d82064899f37238bc8e8f8a7"
+    },
+    {
+      "ms": 28109,
+      "event": "payer-wallet-status",
+      "txid": "dd0989b59b5c1230246591f1ca660c743fcfef41d82064899f37238bc8e8f8a7",
+      "status": "confirmed",
+      "height": 4771662
+    },
+    {
+      "ms": 28321,
+      "event": "payer-result",
+      "kind": "paid",
+      "txid": "dd0989b59b5c1230246591f1ca660c743fcfef41d82064899f37238bc8e8f8a7",
+      "attempts": 1,
+      "mined": true
+    }
+  ]
+}

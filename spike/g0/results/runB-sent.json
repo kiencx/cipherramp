@@ -1,0 +1,82 @@
+{
+  "min_conf": 1,
+  "started_ms": 1797912290033,
+  "sync_errors": [],
+  "split": {
+    "notes": 5,
+    "zat_each": 40000,
+    "sent_ms": 1797912297809,
+    "broadcast_ms": 552,
+    "total_ms": 3662,
+    "txid": "9b23423a079309d1a87c6dfa81bd0fc12f9c658102fa87c02c7ac0a58dd3bdd1",
+    "failures": [],
+    "confirmed_ms": 1797912349579
+  },
+  "payments": [
+    {
+      "order_id": "CR-55716afa7768cf67219f6c5a",
+      "zat": 20373,
+      "requested_ms": 1797912349580,
+      "sent_ms": 1797912350753,
+      "broadcast_ms": 442,
+      "total_ms": 1173,
+      "txid": "9de50bbad221dd84a5f3570efad1e712e60d22a82c11301ac153a9d0de6255e1",
+      "failures": []
+    },
+    {
+      "order_id": "CR-7bf6f3814dee1135b0df2c33",
+      "zat": 20786,
+      "requested_ms": 1797912350756,
+      "sent_ms": 1797912351861,
+      "broadcast_ms": 356,
+      "total_ms": 1081,
+      "txid": "20537632f079261c2419d803478179fd0611838cfddc25c4a0b73707150e5564",
+      "failures": []
+    },
+    {
+      "order_id": "CR-a2485848e555cfd2e8bf8e24",
+      "zat": 20828,
+      "requested_ms": 1797912351862,
+      "sent_ms": 1797912353010,
+      "broadcast_ms": 407,
+      "total_ms": 1127,
+      "txid": "078114ac67bb03de694e322811e9e5460aeb0a222fd14d520b908fd07caf8ed2",
+      "failures": []
+    },
+    {
+      "order_id": "CR-0b6e10d0913b0824166b1ed6",
+      "zat": 20241,
+      "requested_ms": 1797912353012,
+      "sent_ms": 1797912354153,
+      "broadcast_ms": 372,
+      "total_ms": 1112,
+      "txid": "cd5e4c0e97f77cf6093bf6d38e3843a600e8a3bd06c7e40ca68413c0fa657f4b",
+      "failures": []
+    },
+    {
+      "order_id": "CR-47208e4f40a01c369802fe9e",
+      "zat": 20299,
+      "requested_ms": 1797912354156,
+      "sent_ms": 1797912355286,
+      "broadcast_ms": 356,
+      "total_ms": 1100,
+      "txid": "4ea9583cc9d44097fb0eabd96e4c2fd9693ce35af7ca2de981ff0ed1868299f8",
+      "failures": []
+    }
+  ],
+  "ready_ms": 1797912294145,
+  "balance": {
+    "ironwood": {
+      "confirmed": 12069879,
+      "unconfirmed": 87473
+    },
+    "orchard": {
+      "confirmed": 0,
+      "unconfirmed": 0
+    },
+    "transparent": {
+      "confirmed": 0,
+      "unconfirmed": 0
+    }
+  }
+}

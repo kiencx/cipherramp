@@ -1,0 +1,8 @@
+{
+  // The browser's view of protocol/: DOM types, and none of Node's. lightwalletd.ts is for servers and is checked by
+  // tsconfig.json. This file is not in protocol/ because Next reads a tsconfig.json it finds there and fails on `extends`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["es2023", "dom"], "types": [], "module": "esnext", "moduleResolution": "bundler" },
+  "include": ["protocol/*.ts"],
+  "exclude": ["protocol/lightwalletd.ts"]
+}

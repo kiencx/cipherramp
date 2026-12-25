@@ -1,0 +1,11 @@
+[Unit]
+Description=CipherRamp: messages to the owner, every minute
+PartOf=cipherramp.target
+
+[Timer]
+OnActiveSec=50
+OnUnitActiveSec=60
+AccuracySec=1
+
+[Install]
+WantedBy=cipherramp.target

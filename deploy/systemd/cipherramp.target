@@ -1,0 +1,7 @@
+[Unit]
+Description=CipherRamp: the whole desk
+Wants=cr-watcher.service cr-payer.service cr-api.service cr-doctor.timer cr-alert.timer
+After=network-online.target
+
+[Install]
+WantedBy=multi-user.target

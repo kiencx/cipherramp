@@ -1,0 +1,18 @@
+node_modules/
+out/
+cache/
+target/
+.next/
+.env*
+!.env.example
+*.key
+*.seed
+wallets/
+.local/
+.DS_Store
+.vercel
+
+# Internal notes: planning in Vietnamese, track research, drafts of messages
+docs/PLAN.md
+docs/research/
+docs/drafts/

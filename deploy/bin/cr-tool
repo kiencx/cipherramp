@@ -1,0 +1,9 @@
+#!/bin/sh
+# The rarer tools: sudo cr-tool trial|keys|configure|preflight|orders|client|soak …  Each says at its top what it does (deploy/src).
+[ "$(id -u)" = 0 ] || { echo 'run it with sudo'; exit 1; }
+R=/opt/cipherramp/current
+name=$1; shift
+[ -f "$R/deploy/src/$name.ts" ] || { echo "no tool $name"; exit 1; }
+# These talk to the network and need no secret, so they do not run as root.
+if [ "$name" = preflight ] || [ "$name" = trial ] || [ "$name" = orders ]; then exec runuser -u cr-alert -- "$R/bin/node" --no-warnings "$R/deploy/src/$name.ts" "$@"; fi
+exec "$R/bin/node" --no-warnings "$R/deploy/src/$name.ts" "$@"

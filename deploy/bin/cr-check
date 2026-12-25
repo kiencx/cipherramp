@@ -1,0 +1,3 @@
+#!/bin/sh
+[ "$(id -u)" = 0 ] || { echo 'run it with sudo'; exit 1; }
+exec /opt/cipherramp/current/bin/node --no-warnings /opt/cipherramp/current/deploy/src/check.ts "$@"

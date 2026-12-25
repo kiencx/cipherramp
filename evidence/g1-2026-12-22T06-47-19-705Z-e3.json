@@ -1,0 +1,78 @@
+{
+  "schema": "cipherramp/evidence/1",
+  "case": "e3",
+  "simulated": false,
+  "simulatedParts": [],
+  "startedAt": "2026-12-22T06:47:44.747Z",
+  "finishedAt": "2026-12-22T07:00:18.243Z",
+  "chainId": 97,
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "deskDeployTx": "0x89f5eccb320133b1cd7d536c52c1f48042c2c1fc07ebd63db011fd4297112fb5",
+  "roles": {
+    "owner": "0xDb03c7551681A656507DAF68fd39B92cd68922CF",
+    "reserver": "0x19A385472C435Af0D2dc293281DC2cc461ba2bd6",
+    "settler": "0xB3e07e71F7801bb3Eeef8105895AD4D26FAAAD40",
+    "quoteSigner": "0x69a03785b04f2CcF2933B60BeF230268cf277160"
+  },
+  "quote": {
+    "orderId": "0x5900561c488a91fc752e2d09d18f0c3636c96615516e12aa9ef29ceda795a0f0",
+    "recipient": "0x10dD38CB5a866A7Ed37C32113FeC4254F373cdAe",
+    "checker": "0x647c86ca280460954c384271c07A19D6CC9ce5ae",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "124200",
+    "zatoshi": "20000",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:5900561c488a91fc752e2d09d18f0c3636c96615516e12aa9ef29ceda795a0f0",
+    "payByHeight": 4771935,
+    "minConf": 3,
+    "expiry": 1797922789,
+    "drip": "500000000000000",
+    "salt": "0x9fea2535f08c5df85da1dff5077bf910f13e102d31059f38376e1f5dc5650de8"
+  },
+  "signature": "0xaf0e1da246aa0edbd1d41404ed05aaec76b12e5121aef3999d81fd95cfc0e87a212962bdefaa310a9c7e74f9e2c47a275ecdc1596c8b2a67549d781e2aea3dd21c",
+  "quoteDigest": "0x0e335319a957678f5562d1738ca95231801d0e3171cf2bc2ebd1dfb1b69fc4df",
+  "reserve": {
+    "tx": "0xbb73bc2836a1ec4cfe42a16ee76f96d289285cf66223c9862aec2a2eef28fdaf",
+    "block": "149914849",
+    "gasUsed": "668126",
+    "hcuInBlock": "510032"
+  },
+  "lock": {
+    "handle": "0xdf4fd538c8bafc87e84cdc58b86df85a533cb0871aff00000000000000610500",
+    "value": "124200"
+  },
+  "freeBefore": "499627400",
+  "freeAfter": "499627400",
+  "expire": {
+    "tx": "0x85a446e982ec41965c5b5099c59b40513dfce5ae9b6268bd4f10ade2afbaba84",
+    "block": "149916459",
+    "gasUsed": "162969",
+    "hcuInBlock": "162000"
+  },
+  "timings": [
+    {
+      "step": "quote signed",
+      "ms": 5136
+    },
+    {
+      "step": "lock decrypted by the taker",
+      "ms": 27978
+    },
+    {
+      "step": "expired, final",
+      "ms": 748372
+    }
+  ],
+  "assertions": [
+    {
+      "id": "e3-locked",
+      "ok": true,
+      "detail": "free inventory 499627400 -> 499503200"
+    },
+    {
+      "id": "e3-returned",
+      "ok": true,
+      "detail": "order Expired, free inventory back to 499627400"
+    }
+  ]
+}
