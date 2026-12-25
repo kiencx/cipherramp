@@ -18,7 +18,18 @@ export function watch(page: Page): string[] {
   return seen;
 }
 export async function noSidewaysScroll(page: Page): Promise<void> {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  const over = await page.evaluate(() => {
+    const width = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    const plain = width();
+    // The text spacing of WCAG 1.4.12: also stands for the wider system fonts of other machines, whatever this one has.
+    const spaced = new CSSStyleSheet();
+    spaced.replaceSync('* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important }');
+    document.adoptedStyleSheets.push(spaced);
+    const wide = width();
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== spaced);
+    return { plain, wide };
+  });
+  expect(over).toEqual({ plain: 0, wide: 0 });
 }
 /** Every link, button and choice is at least 44 px high, except links inside a sentence. A label above a field is no target: the field is. */
 export async function tapTargets(page: Page): Promise<void> {

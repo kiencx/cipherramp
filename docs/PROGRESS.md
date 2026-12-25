@@ -1298,6 +1298,7 @@ The outside evaluation expects a judge to ask what an encrypted dollar balance i
 - **Published** at the owner's yes: https://github.com/kiencx/cipherramp (25 Dec, 11:54 UTC, commit `d044a13`), then the website with the fixes and the link to the source. Live afterwards: `/`, `/pay`, `/status`, `/recorded` without a console error, 8 of 8 checks ok.
 - **Contract verified on Sourcify** (11:56 UTC): creation and runtime `match`, [`0x9e19…8eC3`](https://repo.sourcify.dev/97/0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3).
 - **First CI run:** `contracts`, `fork` and `evidence` passed; `js` failed in one test of 573, which waited 10 s for five restarts of 2 s each. The limit of the test was the fault; it is 25 s now.
+- **The `slow` job, first time on GitHub (run 51782019442):** `test:sim` 10/10; browser tests 137 of 140. A real fault: on a phone with wider system fonts than a Mac's, the pinned line "Confirmations 0 of 3 | What now | Limits" made the page 33 px too wide. The words may wrap now. Every width check also runs with the text spacing of WCAG 1.4.12, where the old line is 65 px too wide on a Mac as well. Browser tests 140/140 here.
 - **To do when the next release goes onto the machine:** README, "From outside wallets it takes two orders at once…": the new rule becomes today's.
 
 ### Soak 3, after 10 hours (25 Dec 2026, 11:38 UTC)
