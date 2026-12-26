@@ -20,8 +20,8 @@ samples are small. All times and gas below are of runs on 22 December 2026 from 
 
 ### What is not in these files
 
-These are the 20 orders that have a file here, not all orders of the desk. Up to block 150,557,832 (25 December 2026, 15:18 UTC)
-its public events show 88 reserved orders: 68 released and 20 expired. 4 of the expired ones are cases e2 and e3 above. 12 were
+These are the 20 orders that have a file here, not all orders of the desk. Up to block 150,643,903 (26 December 2026, 02:05 UTC)
+its public events show 117 reserved orders: 97 released and 20 expired. 4 of the expired ones are cases e2 and e3 above. 12 were
 reserved on 24 December from 09:42 UTC on, while Zama's testnet did not decrypt new values in time, so nobody paid them. The other
 4 ended unpaid too. Most orders without a file were made by the tests that let the server run for up to 24 hours, with faults made on purpose.
 The reports of those that have ended count every run, also the failed ones:
@@ -30,8 +30,10 @@ The reports of those that have ended count every run, also the failed ones:
 |---|---|---|---|---|---|
 | [g2-soak-1-2026-12-23.md](../evidence/g2-soak-1-2026-12-23.md) | 2026-12-23 16:12 to 2026-12-24 06:25 UTC, 14.2 h | not finished | SETTLED 25, NOT_PAID 1 | 148 s | 280 s |
 | [g2-soak-2-2026-12-24.md](../evidence/g2-soak-2-2026-12-24.md) | 2026-12-24 06:42 to 2026-12-24 13:36 UTC, 6.9 h | not finished | FAILED 9, SETTLED 5, EXPIRED 1 | 164 s | 174 s |
+| [g2-soak-3-2026-12-25.md](../evidence/g2-soak-3-2026-12-25.md) | 2026-12-25 01:40 to 2026-12-26 01:40 UTC, 24.0 h | no row failed | SETTLED 56, EXPIRED 1, ABANDONED 1 | 136 s | 2071 s |
 
-The nine `FAILED` runs ended before anything was paid: Zama's testnet did not decrypt their lock in time. Times to the release are the server's own, from the start of a run.
+The nine `FAILED` runs ended before anything was paid: Zama's testnet did not decrypt their lock in time. Times to the release are the server's own, from the start of a run
+and with its time in the queue: the longest of the third report waited there for 32 minutes, in a burst made on purpose.
 
 ## Time
 

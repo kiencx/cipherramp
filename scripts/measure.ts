@@ -66,14 +66,18 @@ const count = (c: Case) => runs.filter(({ j }) => j.case === c).length;
 /** What the server's 24-hour tests said, from the first lines of their reports: every run of those hours, with the failed ones. */
 const soaks = readdirSync(dir).filter((f) => /^g2-soak-.*\.md$/.test(f)).sort().map((f) => {
   const t = readFileSync(join(dir, f), 'utf8');
-  const [, from, to, hours, how] = /^# Soak, (\S+) to (\S+) \(([\d.]+) h\): (.+)$/m.exec(t) ?? [];
+  const [, from, to, hours, how] = /^# Soak, (\S+) to (\S+) \(([\d.]+) h\)(?:: (.+))?$/m.exec(t) ?? [];
   const [, states, mid, longest] = /^All runs by state: (.+?)\. Seconds to release: median (\d+), longest (\d+)\.$/m.exec(t) ?? [];
-  if (!from || !to || !states) throw new Error(`${f} does not begin like a soak report`);
+  // Only what the tool wrote above its table: below it a person may have added words of their own.
+  const head = t.split('\n| | What', 1)[0]!;
+  const bad = /^(\d+) ROW\(S\) FAILED\./m.exec(head)?.[1];
+  const result = how?.toLowerCase() ?? (bad ? `${bad} row(s) failed` : /^No row failed\. /m.test(head) ? 'no row failed' : undefined);
+  if (!from || !to || !states || !result) throw new Error(`${f} does not begin like a soak report`);
   const short = (x: string) => `${x.slice(0, 10)} ${x.slice(11, 16)}`;
-  return `| [${f}](../evidence/${f}) | ${short(from)} to ${short(to)} UTC, ${hours} h | ${how!.toLowerCase()} | ${states} | ${mid} s | ${longest} s |`;
+  return `| [${f}](../evidence/${f}) | ${short(from)} to ${short(to)} UTC, ${hours} h | ${result} | ${states} | ${mid} s | ${longest} s |`;
 });
 /** Counted by hand from the desk's public events, not from evidence/: how much more happened than has a file here. */
-const DESK = { block: 150_557_832, when: '25 December 2026, 15:18 UTC', reserved: 88, released: 68, expired: 20, inOutage: 12 };
+const DESK = { block: 150_643_903, when: '26 December 2026, 02:05 UTC', reserved: 117, released: 97, expired: 20, inOutage: 12 };
 const [ended, planned] = [runs.length + receipts.length, runs.length - paid.length];
 if (DESK.released + DESK.expired !== DESK.reserved) throw new Error('the count of the desk does not add up');
 
@@ -107,7 +111,8 @@ The reports of those that have ended count every run, also the failed ones:
 |---|---|---|---|---|---|
 ${soaks.join('\n')}
 
-The nine \`FAILED\` runs ended before anything was paid: Zama's testnet did not decrypt their lock in time. Times to the release are the server's own, from the start of a run.
+The nine \`FAILED\` runs ended before anything was paid: Zama's testnet did not decrypt their lock in time. Times to the release are the server's own, from the start of a run
+and with its time in the queue: the longest of the third report waited there for 32 minutes, in a burst made on purpose.
 
 ## Time
 
