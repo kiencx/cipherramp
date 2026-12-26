@@ -16,6 +16,7 @@ import { apiServer } from '../../src/api/http.ts';
 import { WatchedFhe } from '../../src/api/relayer.ts';
 import { ApiService } from '../../src/api/service.ts';
 import { tokenAbi } from '../../src/bsc/abi.ts';
+import { encryptThread } from '../../src/bsc/encrypt-thread.ts';
 import { decryptSoon, zamaFhe } from '../../src/bsc/fhe.ts';
 import { loadDeskKey } from '../../src/core/config.ts';
 import { TOKEN } from '../../src/core/constants.ts';
@@ -37,6 +38,7 @@ let env: Env;
 let api: ApiService;
 let watcher: Watcher;
 let door: Server;
+let relayer: WatchedFhe;
 let port = 0;
 let running = true;
 let work: Promise<void>;
@@ -44,7 +46,7 @@ let work: Promise<void>;
 beforeAll(async () => {
   env = await simulatedEnvironment(`api-${Date.now()}`);
   const { accounts, chain, client, config } = env;
-  const relayer = new WatchedFhe(zamaFhe(accounts.reserver, config.rpcUrl, true), chain.desk);
+  relayer = new WatchedFhe(encryptThread(zamaFhe(accounts.reserver, config.rpcUrl, true), { address: accounts.reserver.address, rpcUrl: config.rpcUrl, simulated: true }), chain.desk); // as in cli/api.ts
   const quotes = await QuoteService.start({ db, chain, server: zcash, fhe: relayer, reserver: accounts.reserver, quoteSigner: accounts.quoteSigner, payTo: zcash.info.address });
   watcher = await Watcher.start({ db, wallet: zcash, server: zcash, chain, settler: accounts.settler, fhe: zamaFhe(accounts.settler, config.rpcUrl, true), deskKey: loadDeskKey(config.keys) });
   api = new ApiService({ db, chain, quotes, payer, server: zcash, relayer, balance: (address) => client.getBalance({ address }), inventory: { free: 500_000_000n, at: 0 }, payTo: zcash.info.address, log: () => {} });
@@ -67,6 +69,7 @@ afterAll(async () => {
   api?.stop();
   await api?.idle();
   watcher?.stop();
+  relayer?.close();
   door?.close();
   env?.close();
   if (env) rmSync(dirname(env.configPath), { recursive: true, force: true }); // throwaway keys

@@ -13,9 +13,13 @@ const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '600'], variabl
 
 export function generateMetadata(): Metadata {
   const mark = process.env.NODE_ENV === 'development' && mockEnabled() ? '[MOCK] ' : process.env.CR_SIM ? '[SIMULATION] ' : '';
+  const description = 'Pay shielded ZEC. Receive an encrypted dollar balance on any BNB Chain address. Gas included. Testnet.';
   return {
+    metadataBase: new URL('https://cipherramp.vercel.app'),
+    openGraph: { type: 'website', siteName: 'CipherRamp', title: 'Pay shielded ZEC, receive an encrypted dollar balance', description, images: [{ url: '/og.png', width: 1200, height: 630, alt: 'CipherRamp: pay shielded ZEC, receive an encrypted dollar balance on BNB Chain. Testnet.' }] },
+    twitter: { card: 'summary_large_image' },
     title: { default: `${mark}CipherRamp: pay shielded ZEC, receive an encrypted dollar balance`, template: `${mark}%s · CipherRamp` },
-    description: 'Pay shielded ZEC. Receive an encrypted dollar balance on any BNB Chain address. Gas included. Testnet.',
+    description,
   };
 }
 export const viewport: Viewport = { themeColor: '#F3EFE6', width: 'device-width', initialScale: 1 };

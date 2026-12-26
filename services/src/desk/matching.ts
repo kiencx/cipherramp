@@ -1,6 +1,6 @@
 // Which note pays which order: DESIGN section 9.3. Pure functions; no I/O and no clock.
 import { compareNotes, isShieldedPool, type NoteId } from '../core/nullifier.ts';
-import type { ReceivedNote } from '../zcash/types.ts';
+import type { ReceivedNote, Scan } from '../zcash/types.ts';
 import type { OrderRow, PaymentClass, PaymentRow } from './db.ts';
 
 /** R-W1: a payment arrives on the external scope of a shielded pool. Change and transparent receipts are neither. */
@@ -8,6 +8,12 @@ export const isPayment = (n: ReceivedNote): boolean => n.scope === 'external' &&
 
 export const sameNote = (a: NoteId, b: NoteId): boolean => a.txid === b.txid && a.pool === b.pool && a.index === b.index;
 const byHeight = (a: PaymentRow, b: PaymentRow) => a.height! - b.height! || compareNotes(a, b);
+
+/**
+ * So many blocks past the last allowed one, a payment that is still in no block is not waited for any more. Nodes of Zcash
+ * replace no block that is deeper than this, so by then none can turn up in a block in which it would count.
+ */
+export const NEVER_MINED_BLOCKS = 100;
 
 export interface Verdict {
   /** The one note that pays the order (R-W1 to R-W4), or null. */
@@ -19,10 +25,13 @@ export interface Verdict {
 
 /**
  * Judges every note whose memo names `order`. `linked` is the note already settled for this order, if any; with
- * `settled` true and no linked note, the order was settled for a note we no longer know.
+ * `settled` true and no linked note, the order was settled for a note we no longer know. `scan` is how far the wallet has
+ * read: anybody can send a note that is never mined, and it must not hold the order for ever. A scan that is behind or not
+ * complete proves nothing, and without one every unmined payment is waited for.
  */
-export function judge(order: OrderRow, notes: PaymentRow[], settled: boolean, linked: NoteId | null): Verdict {
+export function judge(order: OrderRow, notes: PaymentRow[], settled: boolean, linked: NoteId | null, scan: Scan | null = null): Verdict {
   const q = order.quote;
+  const neverMined = scan !== null && scan.complete && scan.height >= q.payByHeight + NEVER_MINED_BLOCKS;
   const classes = new Map<PaymentRow, PaymentClass>();
   const paid = (n: PaymentRow): PaymentClass => (n.zat > q.zatoshi ? 'OVERPAID' : 'EXACT');
   const rest = (n: PaymentRow, winner: NoteId | null): PaymentClass =>
@@ -45,7 +54,7 @@ export function judge(order: OrderRow, notes: PaymentRow[], settled: boolean, li
     else if (n.zat < q.zatoshi) classes.set(n, 'SHORT');
     else if (n.height === null) {
       classes.set(n, 'PENDING');
-      waiting = true;
+      waiting ||= !neverMined;
     } else if (n.height > q.payByHeight) classes.set(n, 'LATE');
     else if (closed) classes.set(n, 'UNFILLABLE');
     else candidates.push(n);

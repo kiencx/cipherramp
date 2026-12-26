@@ -784,7 +784,7 @@ describe('admission (H7)', () => {
     t.zcash.add([{ memo: quote.memo, zat: quote.zatoshi }], t.zcash.tip + 1, quote.orderId.slice(2));
     t.zcash.tip += 1;
     await t.go(3);
-    expect(t.view(all[0]!.id).state).toBe('CONFIRMING');
+    expect(t.state(all[0]!.id)).toBe('CONFIRMING');
     t.zcash.tip = Math.max(...all.map((r) => t.db.order(t.view(r.id).orderId!)!.quote.payByHeight)) + 2;
     await t.go(3);
     expect(tokens()).toBe(0); // a payment in the last block may still be reported
@@ -811,7 +811,7 @@ describe('admission (H7)', () => {
     t.chain.maxSettlesPerHour = 20;
     t.skip(11_000);
     await t.go(5);
-    expect(t.view(r.id).state).toBe('RELEASE_QUEUED');
+    expect(t.state(r.id)).toBe('RELEASE_QUEUED');
     expect(t.db.sql.prepare('SELECT * FROM given_back').all()).toEqual([]);
   });
   it('a token that comes back leaves room for those of the orders that are still out', async () => {
@@ -853,7 +853,7 @@ describe('admission (H7)', () => {
     await t.go(3);
     expect(t.db.sql.prepare('SELECT * FROM given_back').all()).toEqual([]);
   });
-  it('with four paid orders the next slot is the one that refills, not one of theirs', async () => {
+  it('with four paid orders the next slot is the one that refills, not one of theirs; that is told once their release is public', async () => {
     const t = await apiBench();
     t.chain.maxSettlesPerHour = 20;
     const all = [];
@@ -864,9 +864,12 @@ describe('admission (H7)', () => {
       t.zcash.add([{ memo: quote.memo, zat: quote.zatoshi }], null, quote.orderId.slice(2));
     }
     await t.go(2);
-    expect(all.map((r) => t.view(r.id).state)).toEqual(['PAID', 'PAID', 'PAID', 'PAID']);
-    const { retryAt } = (await start(t, { mode: 'own' })).body as { retryAt: number };
-    expect(retryAt - Date.now()).toBeGreaterThan(25 * 60_000);
+    expect(all.map((r) => t.state(r.id))).toEqual(['PAID', 'PAID', 'PAID', 'PAID']);
+    const wait = async () => ((await start(t, { mode: 'own' })).body as { retryAt: number }).retryAt - Date.now();
+    expect(await wait()).toBeLessThan(17 * 60_000); // as if nobody had paid: whoever asks could be anybody
+    for (const r of all) t.mine(r.id);
+    for (const r of all) await t.until(r.id, 'SETTLED');
+    expect(await wait()).toBeGreaterThan(25 * 60_000);
   });
   it('no token comes back while the watcher has not read all blocks', async () => {
     const t = await apiBench();
@@ -1397,7 +1400,7 @@ describe('T-A2: what a stranger sees', () => {
       const look = () => {
         const open: RunView = t.view(id);
         const mine = t.view(id, v);
-        states.add(`${own}${open.state}`);
+        states.add(`${own}${mine.state}`);
         expect([open.signedQuote, open.received]).toEqual([undefined, undefined]);
         const secrets = new Set([zatoshi]);
         const q = mine.signedQuote?.quote;
@@ -1413,7 +1416,10 @@ describe('T-A2: what a stranger sees', () => {
           const hash = /^(0x)?[0-9a-f]{32,}$/.test(text); // a few digits are in it by chance
           for (const s of secrets) if (!hash || s.length > 12) expect(`${path}=${text}`).not.toContain(s);
         }
-        expect(open.seq).toBe(mine.seq);
+        if (own) {
+          expect(['RESERVING', 'RESERVED', 'NO_INVENTORY', 'EXPIRED', 'FAILED', ...(open.settle ? ['SETTLING', 'SETTLED'] : [])]).toContain(open.state);
+          expect(open.seq).toBe(open.events.at(-1)!.seq);
+        } else expect(open.seq).toBe(mine.seq);
         for (const e of open.events) expect(EVENT_CODES).toContain(e.code);
       };
       const go = async (n: number) => {

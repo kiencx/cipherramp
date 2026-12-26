@@ -5,7 +5,7 @@ import { ONWARD } from './config';
 import { clock, errorText, group, mmss, usd, zec } from './format';
 import { isShieldedPool, nullifierOf } from '@cipherramp/protocol/nullifier';
 import { isOver, type RunEvent, type RunView } from '@cipherramp/protocol/api';
-import { MIN_CONF, type Onward, type Snapshot, TIP_STALE_MS } from './run-session';
+import { MIN_CONF, onlySeen, type Onward, type Snapshot, TIP_STALE_MS } from './run-session';
 
 export interface TapeLine {
   height: number;
@@ -72,13 +72,16 @@ export interface Window {
   left: number | null;
   /** Something arrived already that cannot release the order. One exact payment in time still can. */
   again: boolean;
+  /** A payment that was seen and is in no Zcash block. It may be somebody else's, and never get into one. */
+  seen: string | null;
 }
 /** Own orders: may the visitor still pay? Null when there is nothing to pay (yet, or any more). */
 export function payWindow(s: Snapshot, stale = TIP_STALE_MS, local = Date.now()): Window | null {
   if (!s.owned || s.mode !== 'own' || !s.accepted || !s.signed || s.lock.state !== 'ok' || s.arrival.state !== 'waiting') return null;
-  if (s.view && (s.view.payment || s.view.state !== 'RESERVED')) return null;
+  const unmined = s.view && onlySeen(s.view) ? s.view.payment!.txid : null;
+  if (s.view && (s.view.payment && !unmined || s.view.state !== 'RESERVED' && !(s.view.state === 'PAID' && unmined))) return null;
   const again = Boolean(s.view?.received?.length || s.view?.problem?.code === 'payment_short' || s.view?.problem?.code === 'payment_late');
-  const say = (state: Window['state'], left: number | null = null): Window => ({ state, left, again });
+  const say = (state: Window['state'], left: number | null = null): Window => ({ state, left, again, seen: unmined });
   if (s.lost || !s.view || s.phase !== 'running') return say('desk-silent');
   // A payment was already too late: so is every later one, whatever height a public server names.
   if (!s.accepted.open || s.view.problem?.code === 'payment_late' || s.view.received?.some((r) => r.code === 'payment_late')) return say('over');
@@ -202,10 +205,13 @@ export function noticeFor(s: Snapshot, now: number, stale?: number): Notice | nu
 
   if (s.quote.state === 'refused') return { text: `Your browser refused this quote: ${why(s.quote.failed)}. Nothing was paid.`, action: 'again', end: true };
   if (s.lock.state === 'zero') return { text: 'The desk cannot fill this order right now. Your browser saw a lock of 0 and did not pay.', action: 'again', end: true };
-  if (s.lock.state === 'refused' && !v.payment) return { text: `Your browser refused this order: ${why(s.lock.failed)}. Nothing was paid.`, action: 'again', end: true };
+  // A payment that is in no block yet may be somebody else's. The visitor cannot have paid before the request was shown.
+  const seenOnly = onlySeen(v);
+  const mayBePaid = Boolean(v.payment) && !(seenOnly && !s.accepted);
+  if (s.lock.state === 'refused' && !mayBePaid) return { text: `Your browser refused this order: ${why(s.lock.failed)}. Nothing was paid.`, action: 'again', end: true };
   if (s.gaveUp || v.problem?.code === 'reserve_failed') return { text: 'The reservation did not complete. Nothing was paid.', action: 'again', end: true };
   // Two ways a payment from the visitor's own wallet cannot release the order (4.1), then the ends of a run.
-  if (own && v.state === 'RESERVED' && payWindow(s, stale)?.again) return unfitting(s, payWindow(s, stale)!);
+  if (own && v.state === 'RESERVED' && !seenOnly && payWindow(s, stale)?.again) return unfitting(s, payWindow(s, stale)!);
   if (v.problem?.code === 'left') return { text: 'This run was given up before it began. Nothing was paid.', action: 'again', end: true };
   switch (v.state) {
     case 'NO_INVENTORY':
@@ -218,16 +224,16 @@ export function noticeFor(s: Snapshot, now: number, stale?: number): Notice | nu
       return own && v.received?.length
         ? { text: 'This order is over. What arrived for it could not release it, and the lock went back to the desk. Nothing is refunded automatically, and a payment that comes now is not released either.', action: 'again', end: true }
         : own
-        ? { text: 'This order is over: the desk saw no payment for it in time, and the lock went back to the desk. A payment that comes now is not released and not refunded automatically.', action: 'again', end: true }
+        ? { text: 'This order is over: the desk saw no payment for it in a block in time, and the lock went back to the desk. A payment that comes now is not released and not refunded automatically.', action: 'again', end: true }
         : { text: 'This order expired without a release. The lock went back to the desk.', action: 'again', end: true };
     case 'FAILED':
       if (v.problem?.code === 'underpaid') return { text: UNDERPAID, action: 'again', end: true };
       if (v.problem?.code !== 'recipient_blocked') return { text: 'This run stopped because of a problem on the desk’s side.', action: 'again', end: true };
   }
-  if (s.accepted && !v.payment && s.lock.state === 'unavailable') {
+  if (s.accepted && (!v.payment || seenOnly) && s.lock.state === 'unavailable') {
     return { text: 'Your browser cannot read the lock again right now, so it does not show the payment request.', action: 'retry-lock', end: false };
   }
-  if (s.lock.state === 'unavailable' && !v.payment) {
+  if (s.lock.state === 'unavailable' && !mayBePaid) {
     return s.lock.failed.some((f) => f.field === 'lock')
       ? { text: 'Your browser could not decrypt the lock (Zama’s testnet relayer is not answering). Nothing was paid.', action: 'retry-lock', end: false }
       : { text: `Your browser could not finish its checks (${why(s.lock.failed)}). Nothing was paid.`, action: 'retry-lock', end: false };
@@ -246,7 +252,7 @@ export function noticeFor(s: Snapshot, now: number, stale?: number): Notice | nu
   }
   switch (v.problem?.code) {
     case 'zcash_unreachable':
-      if (v.payment || at(s, 'pay_broadcast') !== null) return { text: 'Your payment is sent. We cannot see new Zcash blocks right now. The desk releases as soon as it can; your dollars stay locked for you.', end: false };
+      if ((v.payment && !seenOnly) || at(s, 'pay_broadcast') !== null) return { text: 'Your payment is sent. We cannot see new Zcash blocks right now. The desk releases as soon as it can; your dollars stay locked for you.', end: false };
       return own
         ? { text: 'The desk cannot see new Zcash blocks right now. Do not pay until it can. If you have paid already, the block your payment is in counts, not the moment the desk sees it.', end: false }
         : { text: 'We cannot see new Zcash blocks right now. The desk goes on as soon as it can; your dollars stay locked for you.', end: false };

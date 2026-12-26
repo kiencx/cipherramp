@@ -59,6 +59,21 @@ it('a block names its transactions; without the block nothing is said', async ()
   servers(['has not', 'has not', 'has not']);
   await expect(deskReader().includes(100n, tx)).rejects.toThrow('no public server');
 });
+it('a final block has 20 blocks on top, also when a server calls the newest one final', async () => {
+  servers(['has it', 'has it', 'has it']);
+  const real = { ...block };
+  const at = async (finalized: number) => {
+    Object.assign(block, { number: `0x${finalized.toString(16)}` });
+    return (await deskReader().receipt(tx).finally(() => Object.assign(block, real)))!.final;
+  };
+  // The newest block is 0x100.
+  Object.assign(receipt, { blockNumber: '0xed' });
+  const [shallow, named] = [await at(0x100), await at(0xec)];
+  Object.assign(receipt, { blockNumber: '0xec' });
+  const deep = await at(0x100);
+  Object.assign(receipt, { blockNumber: '0x64' });
+  expect([shallow, named, deep]).toEqual([false, false, true]);
+});
 it('Zama’s SDK gets the first server that answers', async () => {
   for (const [says, i] of [[['has it', 'has it', 'has it'], 0], [['down', 'has it', 'has it'], 1], [['down', 'down', 'has it'], 2], [['down', 'down', 'down'], 0]] as [Says[], number][]) {
     servers(says);

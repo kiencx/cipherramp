@@ -121,7 +121,7 @@ export interface RunEvent {
 export interface RunView {
   runId: string;
   mode: 'demo' | 'own';
-  /** Of the newest event, also when `events` leaves it out. */
+  /** Of the newest event that the caller may see. Without the run secret an own-wallet order says nothing about its payment. */
   seq: number;
   serverTime: number;
   zcashTip: number;

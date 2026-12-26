@@ -2,7 +2,11 @@
 import { type Address, getAddress, type Hex, keccak256, parseTransaction, type PublicClient } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { addressError } from '../components/pay';
+import { HandedContext } from '../components/noir';
+import { PaymentRequest } from '../components/request';
 import { makeApi } from '../lib/api';
 import { DESK, ONWARD, TOKEN } from '../lib/config';
 import { ALREADY_SPENT, priceFor, senderOf, TOO_LITTLE_GAS } from '../lib/fhe';
@@ -136,6 +140,78 @@ describe.concurrent('an order the visitor pays', () => {
     const blind = { ...x, view: { ...x.view!, problem: { code: 'zcash_unreachable' as const, text: '' } } };
     expect(payWindow(blind, STALE, x.tip!.local)).toMatchObject({ state: 'desk-blind', again: false });
     expect(noticeFor(blind, s.now(), STALE)!.text).toMatch(/^The desk cannot see new Zcash blocks right now\. Do not pay until it can\./);
+  });
+  describe('when a payment is seen that is in no block', () => {
+    /** The words of the request, and whether what it takes to pay is in it: `folded` behind a line to open. */
+    const words = (x: Snapshot, at = x.tip!.local, handed: Snapshot['handed'] = null) => {
+      const w = payWindow(x, STALE, at)!;
+      const q = x.signed!.quote;
+      const html = renderToStaticMarkup(createElement(HandedContext.Provider, { value: { handed, hand: () => true, answered: () => {} } },
+        createElement(PaymentRequest, { request: { ...w, payTo: q.payTo, zatoshi: q.zatoshi, memo: q.memo, payByHeight: q.payByHeight }, until: null })));
+      const [before, inside = ''] = html.split('<details>');
+      return { w, text: html.replace(/<[^>]*>/g, ' ').replace(/ +/g, ' '), request: before!.includes(q.memo) ? 'open' : inside.includes(q.memo) ? 'folded' : 'none' };
+    };
+    const seen = (x: Snapshot): Snapshot => ({ ...x, view: { ...x.view!, state: 'PAID', payment: { txid: 'ab'.repeat(32), pool: 'ironwood', index: 0, height: null, blockHash: null, confirmations: 0 } } });
+
+    it('somebody else’s, from before the browser had checked the lock: the request can still be reached, and time runs on until it is over', async () => {
+      const { s } = await start('own-stranger', undefined, 60);
+      const states = new Set<string>();
+      s.subscribe(() => s.snapshot().accepted && states.add(s.snapshot().view!.state));
+      const x = await until(s, asks);
+      expect([...states]).toEqual(['PAID']);
+      expect(words(x)).toMatchObject({ request: 'folded', w: { state: 'open', seen: x.view!.payment!.txid } });
+      expect(words(x).text).toContain('If you have paid, or approved a payment in your wallet, do not pay again.');
+      expect(words(x).text).toContain('If you have not paid, somebody else sent it.');
+      expect(noticeFor(x, s.now(), STALE)).toBeNull();
+      const y = await until(s, (z) => fromSession(z, STALE).request?.state === 'over', 45_000);
+      expect(y.tip!.height).toBeGreaterThan(x.tip!.height);
+      expect(words(y).request).toBe('none');
+      expect(words(y).text).toContain('Do not pay now. Too little time is left for another payment');
+      const z = await until(s, (v) => v.view?.state === 'EXPIRED', 60_000);
+      expect(noticeFor(z, s.now(), STALE)!.text).toMatch(/^This order is over: the desk saw no payment for it in a block in time/);
+    }, 120_000);
+    it('the request goes away with its first block', async () => {
+      const { s } = await start('happy');
+      const kinds: string[] = [];
+      s.subscribe(() => {
+        const y = s.snapshot();
+        const r = fromSession(y, STALE).request;
+        const kind = `${y.view?.payment ? (y.view.payment.height === null ? 'seen' : 'mined') : 'none'} ${r ? (r.seen ? 'folded' : 'shown') : 'gone'}`;
+        if (y.accepted && y.tip && kind !== kinds.at(-1)) kinds.push(kind);
+      });
+      await until(s, settled);
+      expect(kinds).toEqual(['none shown', 'seen folded', 'mined gone']);
+    });
+    it('is not offered when it must not be paid now, whoever sent that payment', async () => {
+      const { s } = await start('own-unpaid');
+      const x = seen(await until(s, asks));
+      s.close();
+      const at = x.tip!.local;
+      expect(words(x).request).toBe('folded');
+      const blind = { ...x, view: { ...x.view!, problem: { code: 'zcash_unreachable' as const, text: '' } } };
+      for (const y of [blind, { ...x, lost: true }, { ...x, tip: { ...x.tip!, height: x.signed!.quote.payByHeight - 3 } }]) {
+        const r = words(y, at);
+        expect([r.request, r.w.seen]).toEqual(['none', 'ab'.repeat(32)]);
+        expect(r.text).toMatch(/do not pay again\..*Do not pay now\./);
+      }
+      expect(noticeFor(blind, s.now(), STALE)!.text).toMatch(/Do not pay until it can\./); // and not "Your payment is sent"
+    });
+    it('after a payment that was too small: nothing says that another one is wanted', async () => {
+      const { s } = await start('own-short');
+      const x = seen(await until(s, (y) => Boolean(y.view?.received) && asks(y)));
+      s.close();
+      expect(words(x)).toMatchObject({ request: 'folded', w: { again: true } });
+      for (const state of ['PAID', 'RESERVED'] as const) expect(noticeFor({ ...x, view: { ...x.view!, state } }, s.now(), STALE)?.text ?? '').not.toContain('would still release');
+    });
+    it('the one that the wallet of this browser named is the visitor’s own: no request at all', async () => {
+      const { s } = await start('own-unpaid');
+      const x = seen(await until(s, asks));
+      s.close();
+      const by = (txid: string) => words(x, undefined, { state: 'sent', txid, attempt: 'A' });
+      expect(by('AB'.repeat(32))).toMatchObject({ request: 'none' });
+      expect(by('AB'.repeat(32)).text).toContain('Do not pay again.');
+      expect(by('cd'.repeat(32))).toMatchObject({ request: 'folded' });
+    });
   });
   it('is refused with a time, never queued', async () => {
     for (const [scenario, kind] of [['full', 'global'], ['full-queue', 'global'], ['visitor-limit', 'visitor'], ['visitor-open', 'open'], ['paused', 'paused']] as const) {

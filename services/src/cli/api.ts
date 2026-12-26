@@ -7,6 +7,7 @@ import { WatchedFhe } from '../api/relayer.ts';
 import { apiServer } from '../api/http.ts';
 import { ApiService } from '../api/service.ts';
 import { deskChain, makePublicClient } from '../bsc/chain.ts';
+import { encryptThread } from '../bsc/encrypt-thread.ts';
 import { zamaFhe } from '../bsc/fhe.ts';
 import { loadAccount, options, readSecret } from '../core/config.ts';
 import { logCrashes, Loop, serviceLog as log } from '../core/loop.ts';
@@ -45,7 +46,9 @@ const chain = deskChain(makePublicClient(config.rpcUrl), config.desk);
 const client = makePublicClient(config.rpcUrl);
 const db = new DeskDb(config.db);
 const server = new Lightwalletd(config.lightwalletd, { retryWaitsMs: [1000] });
-const relayer = new WatchedFhe(zamaFhe(reserver, config.rpcUrl, config.chain === 'sim'), config.desk);
+const simulated = config.chain === 'sim';
+// Visitors are answered on this thread, so nothing is encrypted on it. The other thread is told the address, not the key.
+const relayer = new WatchedFhe(encryptThread(zamaFhe(reserver, config.rpcUrl, simulated), { address: reserver.address, rpcUrl: config.rpcUrl, simulated }), config.desk);
 let failed: string | null = null;
 let loop: Loop | null = null;
 let stopping = false;
@@ -79,5 +82,6 @@ if (failed) {
   log('fatal', { error: failed });
   process.exitCode = 1;
 }
+relayer.close();
 // Work that is still under way is in the database or has not begun; the next process goes on with it.
 process.exit();

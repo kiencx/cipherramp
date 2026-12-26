@@ -54,10 +54,14 @@ export function PaymentRequest({ request: r, until }: { request: NonNullable<Sli
       latest.current = { ...r, state: 'over' }; // gone from the page: not to be paid any more
     };
   }, [r]);
-  const noir = useNoir(r, () => latest.current.state === 'open' && latest.current.left! >= NOIR_BLOCKS && !latest.current.again && latest.current.memo === r.memo);
+  const noir = useNoir(r, () => latest.current.state === 'open' && latest.current.left! >= NOIR_BLOCKS && !latest.current.again && !latest.current.seen && latest.current.memo === r.memo);
+  // The wallet here named this very transaction: it is the visitor's own, and another payment could only be a second one.
+  if (r.seen && noir.handed?.state === 'sent' && noir.handed.txid?.toLowerCase() === r.seen.toLowerCase()) return <HandedNote noir={noir} payBy={r.payByHeight} left={r.left} />;
+  const seen = r.seen ? <SeenNote /> : null;
   if (r.state === 'height-asked') {
     return (
       <>
+        {seen}
         <HandedNote noir={noir} payBy={r.payByHeight} left="asked" />
         <p role="status">Looking up how much time is left to pay…</p>
       </>
@@ -66,15 +70,29 @@ export function PaymentRequest({ request: r, until }: { request: NonNullable<Sli
   if (r.state !== 'open') {
     return (
       <>
+        {seen}
         <HandedNote noir={noir} payBy={r.payByHeight} left={null} />
         <p className="stop" role="alert">
           <strong>Do not pay now.</strong>{' '}
-          {r.state === 'over' ? `Too little time is left for ${r.again ? 'another' : 'a'} payment to be mined before the last allowed block. ${r.again ? 'The' : 'If nothing was paid, the'} lock goes back to the desk by itself.` : null}
+          {r.state === 'over' ? `Too little time is left for ${r.again || r.seen ? 'another' : 'a'} payment to be mined before the last allowed block. ${r.seen ? 'If the one that was seen gets into no block in time, the' : r.again ? 'The' : 'If nothing was paid, the'} lock goes back to the desk by itself.` : null}
           {r.state === 'height-unknown' ? 'Your browser cannot see the current Zcash height, so it cannot tell how much time is left. It keeps asking.' : null}
           {r.state === 'desk-silent' ? 'The live desk is not answering. This page keeps asking.' : null}
           {r.state === 'desk-blind' ? 'The desk cannot see new Zcash blocks right now. This page keeps asking.' : null}
           {r.again ? null : ' If you have paid already, leave this order in your browser: the release does not need this page.'}
         </p>
+      </>
+    );
+  }
+  // Most likely it is the visitor's own, so the request is folded; it may be a stranger's, so it is still there.
+  if (seen) {
+    return (
+      <>
+        {seen}
+        <HandedNote noir={noir} payBy={r.payByHeight} left={r.left} offer={false} />
+        <details>
+          <summary>The payment request again, only if you have not paid</summary>
+          <Request request={r} until={until} />
+        </details>
       </>
     );
   }
@@ -102,6 +120,17 @@ export function PaymentRequest({ request: r, until }: { request: NonNullable<Sli
     );
   }
   return <Request request={r} until={until} noir={noir} />;
+}
+
+/** A payment that is in no block yet. Whose it is, nobody can tell from here. */
+function SeenNote() {
+  return (
+    <div className="stop" role="status">
+      <p><strong>A payment for this order was seen on Zcash. It is in no block yet.</strong></p>
+      <p><strong>If you have paid, or approved a payment in your wallet, do not pay again.</strong> The one that was seen is then most likely yours. A second payment releases nothing and is not refunded automatically.</p>
+      <p>If you have not paid, somebody else sent it. Anybody can send a payment with the number of this order, and it may never get into a block. Then your order is still unpaid.</p>
+    </div>
+  );
 }
 
 function Request({ request: r, until, noir }: { request: NonNullable<SlipModel['request']>; until: number | null; noir?: NoirState }) {

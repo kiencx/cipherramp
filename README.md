@@ -10,6 +10,7 @@ Runs on two public testnets: Zcash testnet and BNB Smart Chain testnet (chain 97
 > **Status, 25 December 2026.** Try it: **https://cipherramp.vercel.app**, one button, about three minutes, no
 > wallet needed. The contract is live, and twenty real orders are recorded in this repository, sixteen of them paid
 > and released, two of these from Noir Wallet. It is a testnet prototype: a test dollar, a fixed demo rate, and a desk you trust for one payment.
+> Why testnet: Zama plans its mainnet on BNB Chain for the first quarter of 2027, and lists no encrypted dollar there yet.
 
 [![The front page: one button starts a real testnet payment](docs/img/front.png)](https://cipherramp.vercel.app)
 
@@ -21,11 +22,12 @@ Runs on two public testnets: Zcash testnet and BNB Smart Chain testnet (chain 97
 | **What does it give someone who holds ZEC?** | They fund or pay any BNB Chain address and the amount stays off both public ledgers | The [shielded payment](https://testnet.zecblock.com/tx/c6cfd9f6d444428bac0cb149aed81701d8a03989ce8562d1a9ed88ced8387fd8) and the [release](https://testnet.bscscan.com/tx/0xfa82f6e4ddf83d972f63d27a245cd9a18be8169f4e47faec48c16506a04179f7) of one order: neither shows it |
 | **What does it give BNB Chain?** | An address that holds confidential dollars and gas, and can transact at once without having held BNB before | [A new address pays someone](https://testnet.bscscan.com/tx/0x79e4250229507b9da57e926a161fecc598373c503adf372d014b0ae8d6403096), amount encrypted, with the gas that came with its dollars |
 | **Is it easy, and safe to use?** | One button without a wallet. With Noir Wallet, one button fills in address, amount and memo. You decrypt the lock before you pay | [`/pay`](https://cipherramp.vercel.app/pay) |
-| **Who would use it?** | People paid or paying in ZEC who do not want the amount public on BNB Chain; wallets and shops through a small API | [Connect to it](#connect-to-it) |
-| **What is missing for real money?** | A confidential dollar on BNB Chain mainnet, which Zama plans for early 2027, and a proof in place of trust in the desk | [Path to production](#path-to-production) |
+| **Who would use it?** | People paid or paying in ZEC who do not want the amount public on BNB Chain. A wallet or shop could connect through a small API; none has yet | [Connect to it](#connect-to-it) |
+| **What is missing for real money?** | Zama's mainnet on BNB Chain, planned for the first quarter of 2027, a confidential dollar issued on it (none is listed yet), and a proof in place of trust in the desk | [Path to production](#path-to-production) |
 
 [Check a real order](#check-a-real-order-yourself) · [What you still have to trust](#what-you-still-have-to-trust) ·
-[Measurements](docs/MEASUREMENTS.md) · [Design](docs/DESIGN.md) · [Log of everything that was run](docs/PROGRESS.md)
+[Measurements](docs/MEASUREMENTS.md) · [Design](docs/DESIGN.md) · [Log of everything that was run](docs/PROGRESS.md),
+also before this repository was published on 25 December 2026
 
 ## The problem
 
@@ -70,7 +72,9 @@ anyone can check them.
 
 ## Check a real order yourself
 
-Needs Node 22.18 or later and pnpm 10.3. No key, no wallet, nothing is sent. It reads the two public testnets.
+Without installing anything: [the recorded run](https://cipherramp.vercel.app/recorded) has a button that checks its order from
+your browser, and the `evidence` job of [our CI](https://github.com/kiencx/cipherramp/actions/workflows/ci.yml) runs the command
+below on every live file. On your own machine it needs Node 22.18 or later and pnpm 10.3. No key, no wallet, nothing is sent. It reads the two public testnets.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -123,7 +127,7 @@ The contract cannot see Zcash. The website says the same, in the same words.
 2. **The desk sees your order.** Amount, receiving address, the Zcash payment and your IP address. The amount is
    hidden from the public, not from the desk. Zama’s relayer, a public BNB Chain node and the website’s host see your
    IP address as well, next to the addresses your browser asks about.
-3. **Timing can pair the two transactions.** The release follows the third Zcash block by about a minute, so it comes
+3. **Timing can pair the two transactions.** The release follows the third Zcash block within seconds, so it comes
    a few minutes after the payment. On a quiet testnet an observer can guess which Zcash transaction paid which order.
    Neither one shows an amount.
 4. **In the one-button run our server pays itself.** It is a real shielded payment between two separate wallets, and it
@@ -212,8 +216,7 @@ JSON; all fields are in [`protocol/api.ts`](protocol/api.ts).
    is `CR1:` and the order id in hex. Then poll until `SETTLED`.
 
 The desk releases at most 20 orders an hour. It takes three runs of a kind a day from one visitor. From outside wallets it takes
-two orders at once and then one an hour. From the desk's next release that is four, then one every half hour, and an order
-that nobody pays gives its place back when it can no longer be paid. When it is full, the site says when the next slot opens and offers a recorded run.
+four orders at once and then one every half hour, and an order that nobody pays gives its place back when it can no longer be paid. When it is full, the site says when the next slot opens and offers a recorded run.
 
 ## Use the balance from your own wallet
 

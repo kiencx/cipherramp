@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { isOver } from '@cipherramp/protocol/api';
 import { randomZat, type RunSession, type Snapshot } from '../lib/run-session';
+import { usd, zec } from '../lib/format';
 import { fromSession, noticeFor, receiptOf, SLOW_RESERVE_MS, tapeLines } from '../lib/slip';
 import { type Scenario, SCENARIOS } from '../mock/scenarios';
 import { desk, settled, until } from './support/desk';
@@ -58,7 +59,9 @@ describe('a run that works', () => {
     const text = JSON.stringify(other, (_, v) => (typeof v === 'bigint' ? String(v) : v));
     expect(other.view!.signedQuote).toBeUndefined();
     const q = x.signed!.quote;
-    for (const secret of [String(q.payout), String(q.zatoshi), q.memo, q.salt]) expect(text).not.toContain(secret);
+    for (const secret of [q.memo, q.salt, zec(q.zatoshi), usd(q.payout)]) expect(text).not.toContain(secret);
+    // As a value of its own: five digits also turn up by chance inside a time or a hash.
+    for (const n of [q.payout, q.zatoshi]) expect(text).not.toMatch(new RegExp(`(?<![0-9a-fA-Fx])${n}(?![0-9a-fA-F])`));
     expect(fromSession(other)).toMatchObject({ kind: 'watched', over: true });
     expect(fromSession(other).quote).toBeUndefined();
   });

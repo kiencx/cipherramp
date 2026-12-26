@@ -227,7 +227,7 @@ export function Slip({ model: m, notice, now, openReader, mock = false, head, re
     blocks.push(b('Three confirmations', tape.doneAt, (
       <>
         {tape.doneAt && pay?.txid ? <Stamp text={`${tape.need} OF ${tape.need}`} href={zcashTx(pay.txid)} where="Zcash explorer" tilt={-3} said={!tape.checked} /> : null}
-        <p>Zcash testnet blocks arrive about every 25 seconds, sometimes after more than a minute. The desk waits for {tape.need} because a fresh block can still be replaced.</p>
+        <p>Zcash testnet aims at a block every 25 seconds; in our measured runs three confirmations took 90 to 182 seconds. The desk waits for {tape.need} because a fresh block can still be replaced.</p>
         {tape.lines.length || !notice?.end ? (
         <ol className="tape" aria-label="Zcash blocks">
           {tape.lines.map((l) => (
@@ -407,6 +407,7 @@ export function Slip({ model: m, notice, now, openReader, mock = false, head, re
     if (notice) return notice.text.replace(/, in \d\d:\d\d/, '');
     if (rec) return '';
     if (m.request?.state === 'height-asked') return 'Locked and checked. Looking up how much time is left to pay.';
+    if (m.request?.seen) return 'A payment for this order was seen. It is in no block yet. If you have paid, do not pay again.';
     if (m.request) return m.request.state === 'open' ? 'Locked and checked. Your payment request is ready.' : 'Do not pay now.';
     if (m.over && self) return 'Done. The order was released.';
     if (m.over) return own ? `Done. The dollars arrived at your address and your browser ${m.arrival?.what === 'receipt' ? 'read the receipt' : 'decrypted the balance'}.` : 'Done. The order was released.';
@@ -416,7 +417,7 @@ export function Slip({ model: m, notice, now, openReader, mock = false, head, re
     if (lock) return lock.finalAt ? 'Locked. Checking the lock.' : 'Locking the dollars.';
     if (q) return 'The desk signed a quote.';
     return m.queue ? 'Waiting in the queue.' : 'Started.';
-  }, [notice?.text, rec, m.over, m.arrival?.what, own, m.request?.state, release?.finalAt, Boolean(release), tape?.confirmations, pay?.txid, Boolean(pay), lock?.finalAt, Boolean(lock), Boolean(q), Boolean(m.queue)]);
+  }, [notice?.text, rec, m.over, m.arrival?.what, own, m.request?.state, m.request?.seen, release?.finalAt, Boolean(release), tape?.confirmations, pay?.txid, Boolean(pay), lock?.finalAt, Boolean(lock), Boolean(q), Boolean(m.queue)]);
 
   const count = blocks.length;
   const before = useRef(count);

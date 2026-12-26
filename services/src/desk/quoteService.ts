@@ -48,6 +48,12 @@ export class QuoteRefused extends Error {
   }
 }
 
+/** Why the desk makes no order for these addresses, or null. The contract refuses some of them, the others would pay the desk itself. */
+export function unfit(info: DeskInfo, desk: Address, recipient: Address, checker: Address): string | null {
+  if ([info.owner, info.reserver, info.settler, info.quoteSigner, desk, info.token].some((a) => isAddressEqual(a, recipient))) return 'the recipient is one of the desk addresses';
+  return isAddressEqual(checker, info.token) ? 'the checker is the token' : null;
+}
+
 export class QuoteService {
   readonly #d: QuoteServiceDeps;
   readonly #outbox: Outbox;
@@ -111,10 +117,8 @@ export class QuoteService {
   #assertOpen(info: DeskInfo, { recipient, checker }: QuoteRequest): void {
     if (info.paused) throw new Error('the desk is paused');
     if (info.openOrders >= info.maxOpenOrders) throw new Error('the desk has too many open orders');
-    for (const a of [info.owner, info.reserver, info.settler, info.quoteSigner, this.#d.chain.desk, info.token]) {
-      if (isAddressEqual(a, recipient)) throw new QuoteRefused('the recipient is one of the desk addresses');
-    }
-    if (isAddressEqual(checker, info.token)) throw new QuoteRefused('the checker is the token');
+    const no = unfit(info, this.#d.chain.desk, recipient, checker);
+    if (no) throw new QuoteRefused(no);
   }
 
   /**

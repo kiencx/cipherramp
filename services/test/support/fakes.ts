@@ -23,7 +23,8 @@ export class FakeDesk implements DeskChain, Fhe {
   /** Every state an order has had, with the block it began in. */
   readonly #orders = new Map<Hex, { block: bigint; order: OnchainOrder }[]>();
   readonly #values = new Map<Hex, bigint>();
-  readonly #used = new Set<Hex>();
+  /** The block in which each nullifier was used. */
+  readonly #used = new Map<Hex, bigint>();
   readonly #nonces = new Map<string, number>();
   /** The block in which each nonce was used. */
   readonly #usedAt = new Map<string, bigint[]>();
@@ -88,11 +89,18 @@ export class FakeDesk implements DeskChain, Fhe {
   change(id: Hex, patch: Partial<OnchainOrder>): void {
     this.#orders.set(id, [...(this.#orders.get(id) ?? []), { block: this.block, order: { ...this.#now(id)!, ...patch } }]);
   }
-  useNullifier(n: Hex): void {
-    this.#used.add(n);
+  /** As if it had been used for a long time, or in the newest block, which is not final yet. */
+  useNullifier(n: Hex, block = 0n): void {
+    this.#used.set(n, block);
   }
-  async paymentUsed(n: Hex): Promise<boolean> {
-    return this.#used.has(n);
+  /** Takes back what `useNullifier` did, as a replaced block would. */
+  forgetNullifier(n: Hex): void {
+    this.#used.delete(n);
+  }
+  async paymentUsed(n: Hex, final = false): Promise<boolean> {
+    if (final) this.block++;
+    const at = this.#used.get(n);
+    return at !== undefined && (!final || at <= this.block - this.finality);
   }
   async isBlocked(a: Address): Promise<boolean> {
     return this.unreadable || this.blocked.has(a.toLowerCase());
@@ -181,7 +189,7 @@ export class FakeDesk implements DeskChain, Fhe {
       this.free -= got;
       this.change(id, { status: 'Reserved', recipient, checker, expiry, drip, quoteHash, locked: this.#handle(got), paid: ZERO_HANDLE });
     } else if (call.fn === 'settle') {
-      this.#used.add(call.args[1]);
+      this.#used.set(call.args[1], this.block);
       const hour = Math.floor(this.time / 3600);
       this.#hours.set(hour, (this.#hours.get(hour) ?? 0) + 1);
       const locked = this.#values.get(this.#now(id)!.locked)!;

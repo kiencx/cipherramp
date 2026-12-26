@@ -23,10 +23,11 @@ export interface Fhe {
 }
 
 /** The first encryption downloads Zama's key and took up to half a minute; the SDK itself has no limit for either. */
-const ENCRYPT_MS = 120_000;
+export const ENCRYPT_MS = 120_000;
 const DECRYPT_MS = 60_000;
 
-export function zamaFhe(account: LocalAccount, rpcUrl: string, simulated: boolean): Fhe {
+/** The SDK, and an encryption without a time limit. Encrypting needs the address of the account and never its key; decrypting needs the key. */
+export function zamaEncrypt(account: LocalAccount | Address, rpcUrl: string, simulated: boolean) {
   const transport = http(rpcUrl, { timeout: 60_000 });
   const chain = simulated
     ? { ...zamaBscTestnet, network: rpcUrl, executorAddress: HOST.executor.address }
@@ -40,11 +41,21 @@ export function zamaFhe(account: LocalAccount, rpcUrl: string, simulated: boolea
       relayers: { [chain.id]: simulated ? cleartext() : node() },
     }),
   );
+  const userAddress = typeof account === 'string' ? account : account.address;
   return {
-    async encrypt(value, contractAddress) {
-      const r = await within(ENCRYPT_MS, 'an encryption', sdk.encrypt({ values: [{ value, type: 'euint64' }], contractAddress, userAddress: account.address }));
+    sdk,
+    async encrypt(value: bigint, contractAddress: Address): Promise<Encrypted> {
+      const r = await sdk.encrypt({ values: [{ value, type: 'euint64' }], contractAddress, userAddress });
       return { handle: r.encryptedValues[0] as Hex, proof: r.inputProof as Hex };
     },
+  };
+}
+
+/** Encrypting on the thread that calls keeps it from everything else for seconds: a process that answers others uses `encryptThread`. */
+export function zamaFhe(account: LocalAccount, rpcUrl: string, simulated: boolean): Fhe {
+  const { sdk, encrypt } = zamaEncrypt(account, rpcUrl, simulated);
+  return {
+    encrypt: (value, contract) => within(ENCRYPT_MS, 'an encryption', encrypt(value, contract)),
     async decrypt(encryptedValue, contractAddress) {
       // Without the signal the SDK goes on asking Zama for an hour after we stopped waiting.
       const values = (await within(DECRYPT_MS, 'a decryption', sdk.decryption.decryptValues([{ encryptedValue, contractAddress }], { signal: AbortSignal.timeout(DECRYPT_MS + 1000) }))) as Record<string, unknown>;

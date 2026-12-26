@@ -1332,3 +1332,39 @@ The outside evaluation expects a judge to ask what an encrypted dollar balance i
 - `cr-burst.service` and `cr-burst.timer` deleted from the machine; the three services run.
 - **Review (Fable, fresh, read-only, only these changes): CHANGES REQUIRED, wording only.** All counts agree with the journal and the chain. Required: the sentence on the memory was wrong ("both hours on the low one"), and the run missing during the reboot was not named. Both corrected above, with its optional points: the 19 s, the runs without a receipt, `measure.ts` reads only the text above the report's table and names a report whose rows failed.
 - **Second look: PASS** (26 Dec). Its two small points, the hours before the reboot and that no such run came after it, are in.
+
+### Second security review, fixed (26 Dec 2026)
+
+An independent review of the code found no way for an outsider to take money, to be paid the wrong amount or to be paid twice. It found two ways to keep the desk busy at no cost, and several places where one wrong answer of a server, or a process that has been taken over, was believed too easily. All are fixed in the code. **Nothing of this is deployed yet, no transaction was sent.**
+
+**What changed, services**
+- **A payment that never gets into a block holds nothing for ever.** 100 blocks after the last allowed height, with a complete scan, the order expires. The watcher first asks the public Zcash server about that transaction: no answer means wait, a block in time means an alarm and no expiry.
+- **A run that can never become an order is refused with 400 before it takes a token of the shared bucket.** Every quote that is refused later counts for the visitor.
+- **What the newest block of BNB Chain says is written down only when a final block says so too:** settled, expired, payment used, and a nonce above our own records.
+- **The watcher asks its own wallet for the payment before it signs a release,** computes the hash of the quote itself, and signs a replacement only of a transaction that its own key had signed.
+- The first gas price has the limit that replacements had. A badly encoded error text of the Zcash server no longer ends the process. "This hour is used up", read in the first minute of an hour, is asked again. A release that was given up and mined after all is shown with its transaction. `verify` names more fields that it does not read.
+- **A stranger with the link of an own-wallet order sees the reservation until the release is on chain,** in no field anything about the payment. What is left of it is in DESIGN-G2 10.1.
+- **`cr-api` encrypts on a thread of its own** (`services/src/bsc/encrypt-thread.ts`). It gets the address of the reserver and no key; one encryption at a time; a thread that dies or hangs is replaced.
+
+**What changed, website:** `/pay` keeps the payment request until the payment is in a block. Once one was seen the request is folded, below a warning (DESIGN-G2 4.1 says why).
+
+**The longest time in which the process answers nobody,** `scripts/measure-encrypt.ts`: Zama's real library, the desk's public address, no key, nothing sent. Three encryptions at once, after a first one:
+
+| Where | On the thread that answers (before) | On its own thread | Three are done after | Peak memory of the process |
+|---|---|---|---|---|
+| Stand-in machine (container with 2 CPUs of the Mac, arm64, Node 22.23.4, the limits of `cr-api.service`), two runs each, and one more on its own thread while other tests ran | 7.86 s and 7.61 s | 0.01 to 0.02 s | before 12.7 and 11.2 s; now 15.6 to 15.9 s | before 240 and 247 MB; now 269 to 321 MB |
+| Mac, 11 cores, Node 22.24.0, one run each | 2.54 s | 0.02 s | before 6.1 s; now 10.7 s | before 418 MB; now 500 MB |
+
+The rented machine was not measured; there the soak saw 19 s. The third of three visitors waits a few seconds longer than before.
+
+**Tests:** unit 645 of 645 (600 before; 36 in `hostile.test.ts`, 9 in `encrypt-thread.test.ts`), simulation 10 of 10, types clean, also of `deploy/`. Each fix was undone once in a copy, 39 changes in all, and each time the tests failed. Three of them first went unnoticed; the tests were made stricter. Four old tests read the public view to learn the state of an own-wallet order; they now read the database or use the secret.
+Website: 297 of 298; the one that fails compares a sentence of `sections.tsx`, which is being edited at the same time, with DESIGN-G2 3.4. Browser tests 142 of 142; in the run before that one the development server of Next.js crashed (an error inside Turbopack), and the last 5 tests failed for want of it.
+
+**Not done:** a payment that is never mined was not made on the real Zcash testnet; the new `cr-api` ran as a whole only in the simulation, and its encryption alone under the limits of its systemd unit; no independent review yet.
+
+### Review and release of the fixes (26 Dec 2026)
+
+- **Review (Fable, fresh, read-only, all changes of the two sections above and the new wording): PASS.** No way found to let a paid order expire, to release twice, or to release without a fitting payment; 32 of its 34 undo-mutations made a test fail. Of its five optional points, done: two reads at the newest block are now of a final one (2 new tests, both red before), the amount test also looks for the decimal forms, DESIGN-G2 names the rare case in which `/status` still moves, "had never held BNB before". Left: when BNB testnet asks more than 1 gwei, new orders are still taken while paid ones wait (it asks 0.1).
+- **Tests after that:** unit 647/647, types clean, browser tests 142/142 (before the last change of two reads and texts).
+- **On the machine since 03:47 UTC:** release `20261226T034633Z-2e4d3e9d`, switched with no run under way, databases copied first. All three services ready; the button came back after about 55 s, when the first encryption had loaded Zama's key. The new admission rule is live with it: four own-wallet orders at once, then one per 30 minutes; one-button runs 7, then one per 14 minutes.
+- **Three orders at once, on the live desk (03:48:21 UTC):** 79 questions to `/api/status` through the public site in the 48 s after the start: all answered, median 0.19 s, longest 0.50 s (19 s without an answer in the soak). The third encryption was done after 27 s. Memory of `cr-api` at most 276 MB of its 1200.

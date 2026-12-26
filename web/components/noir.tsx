@@ -16,7 +16,7 @@ export const HandedContext = createContext<{
 function said(o: Outcome): string | null {
   if (o.kind === 'declined') return 'You declined in Noir Wallet. Nothing was sent.';
   if (o.kind === 'mainnet') return 'Noir Wallet is not on Zcash testnet. Turn on Testnet Mode under Settings, Developer Settings. Nothing was sent.';
-  if (o.kind === 'closed') return 'When the wallet was connected, this order could not be paid safely any more: too few blocks were left, or the height or the desk could not be read. This click sent nothing.';
+  if (o.kind === 'closed') return 'When the wallet was connected, this order could not be paid safely any more: too few blocks were left, a payment for it had been seen, or the height or the desk could not be read. This click sent nothing.';
   if (o.kind === 'pending') return 'Noir Wallet still shows an earlier request of this site. Decline it there, then try again. This click sent nothing.';
   if (o.kind === 'already') return 'This order was handed to the wallet from another tab, or removed there, or this browser could not note it down. This click sent nothing.';
   if (o.kind === 'failed') return `Noir Wallet could not do this: ${o.why}. This click sent nothing.`;
@@ -86,8 +86,8 @@ export function NoirButton({ noir, left }: { noir: NoirState; left: number }) {
   );
 }
 
-/** Instead of the request, once the wallet has been handed the payment. `left` is null when it must not be paid now, and 'asked' until that is known. */
-export function HandedNote({ noir, payBy, left }: { noir: NoirState; payBy: number; left: number | null | 'asked' }) {
+/** Instead of the request, once the wallet has been handed the payment. `left` is null when it must not be paid now, and 'asked' until that is known. `offer`: whether the button can come back. */
+export function HandedNote({ noir, payBy, left, offer = true }: { noir: NoirState; payBy: number; left: number | null | 'asked'; offer?: boolean }) {
   const { handed } = noir;
   if (!handed || handed.state === 'back') return null;
   if (handed.state === 'sent') {
@@ -109,7 +109,7 @@ export function HandedNote({ noir, payBy, left }: { noir: NoirState; payBy: numb
       {noir.busy ? null : (
         <>
           <p>Look under Activity in the wallet before you pay again: the payment may have been sent.</p>
-          {noir.found && typeof left === 'number' ? <p><button type="button" className="btn-line" onClick={noir.forget}>The wallet sent nothing: offer the button again</button></p> : null}
+          {offer && noir.found && typeof left === 'number' ? <p><button type="button" className="btn-line" onClick={noir.forget}>The wallet sent nothing: offer the button again</button></p> : null}
         </>
       )}
     </div>

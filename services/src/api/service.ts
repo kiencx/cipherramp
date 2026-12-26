@@ -11,14 +11,14 @@ import { PUBLISHED_CHECKERS, QUOTE_DEFAULTS } from '../core/constants.ts';
 import type { Log } from '../core/loop.ts';
 import { errorText } from '../core/util.ts';
 import type { DeskDb, Failing, OrderState } from '../desk/db.ts';
-import { QuoteRefused, type QuoteService } from '../desk/quoteService.ts';
+import { QuoteRefused, type QuoteService, unfit } from '../desk/quoteService.ts';
 import { type Job, MAX_JOB_ZAT, type PayerHealth } from '../payer/service.ts';
 import type { PayerClient } from '../payer/socket.ts';
 import type { ZcashServer } from '../zcash/types.ts';
 import { type Plan, planFor, readyAt, startEstimate } from './admission.ts';
 import { type Facts, LATE_BLOCKS, type Mined, progress, reserveBy, UNDERPAID } from './progress.ts';
 import { dayOf, type Mode, nextDay, type Run, RunStore } from './store.ts';
-import { paymentOf, runView } from './view.ts';
+import { isReleased, paymentOf, runView } from './view.ts';
 
 export const DEMO_ZAT = { min: 30_000, max: Number(MAX_JOB_ZAT) };
 export const OWN_ZAT = { min: 20_000, max: 300_000 };
@@ -233,7 +233,8 @@ export class ApiService {
       const problem = e.blocked ? 'recipient_blocked' : 'reserve_failed';
       db.write('run', () => {
         const still = this.#store.run(runId)!;
-        if (still.finishedAt === null) this.#store.update(still, { state: 'FAILED', problem, counts: e.blocked }, [{ code: problem }], now);
+        // It counts against the visitor: the request was at fault, and it has used up a run that others share.
+        if (still.finishedAt === null) this.#store.update(still, { state: 'FAILED', problem }, [{ code: problem }], now);
       });
       log('run', { runId, state: 'FAILED', problem });
     }
@@ -336,7 +337,17 @@ export class ApiService {
     if (token === null || (open.length < OPEN_OWN && token <= now)) return token;
     const place = open.length < OPEN_OWN ? token : Math.max(token, Math.min(...open.map((r) => this.#endOf(r))));
     // Whichever comes first: by itself, or from an order that nobody pays.
-    return Math.min(place, ...open.filter((r) => !r.orderId || !paymentOf(this.#d.db, r.orderId)).map((r) => this.#unpaidUntil(r)));
+    return Math.min(place, ...open.filter((r) => this.#mayGiveBack(r)).map((r) => this.#unpaidUntil(r)));
+  }
+  /**
+   * Whether, as far as anybody may know, this order can still turn out to be one that nobody paid. That it was paid is not told
+   * before its release is on chain or its last block is past; until then the time in `#startsAt` may be too early.
+   */
+  #mayGiveBack(r: Run): boolean {
+    const { db } = this.#d;
+    if (!r.orderId) return true;
+    if (isReleased(r, db.settlement(r.orderId))) return false;
+    return this.#tip!.height <= db.order(r.orderId)!.quote.payByHeight + LATE_BLOCKS || !paymentOf(db, r.orderId, null);
   }
   /** When an own-wallet order gives its token back if no payment comes, at the usual pace of Zcash. */
   #unpaidUntil(r: Run): number {
@@ -363,7 +374,8 @@ export class ApiService {
   }
   /**
    * An own-wallet order that nobody paid gives back its token and its place, once no payment can release it any more:
-   * otherwise a few visitors who only look close `/pay` for everybody.
+   * otherwise a few visitors who only look close `/pay` for everybody. One with a payment that was never mined keeps its
+   * token, for it was out for much longer than the 20 minutes that the bucket allows for; its place comes back when it expires.
    */
   #giveBack(): void {
     const { db } = this.#d;
@@ -372,7 +384,7 @@ export class ApiService {
     if (!this.#world) return; // without the contract's limit the bucket would look empty
     for (const run of this.#store.ownWithToken(now - DAY_MS)) {
       const order = run.orderId ? db.order(run.orderId) : null;
-      if (order && (paymentOf(db, order.orderId) || db.settlement(order.orderId))) continue;
+      if (order && (paymentOf(db, order.orderId, null) || db.settlement(order.orderId))) continue;
       const closed = order !== null && w !== null && now - w.atMs < STALE_MS && w.scan.complete && w.scan.height > order.quote.payByHeight + LATE_BLOCKS;
       // RESERVE_FAILED is not here: such a reservation can still be mined, and then be paid and released.
       if (closed || (run.finishedAt !== null && (order === null || order.state === 'NO_INVENTORY'))) db.write('give-back', () => this.#store.giveBack(run, this.#plan().own, this.#now()));
@@ -448,6 +460,9 @@ export class ApiService {
     const { min, max } = this.#limits(r.mode);
     const zat = Number(r.zatoshi);
     if (zat < min || zat > max) return error(400, `the amount must be between ${min} and ${max} zatoshi`);
+    // Before it takes a run from the bucket that all visitors share.
+    const no = unfit(this.#world!.v.info, this.#d.chain.desk, recipient, checker);
+    if (no) return error(400, no);
 
     const now = this.#now();
     const names = this.#store.visitorNames(ip, now);

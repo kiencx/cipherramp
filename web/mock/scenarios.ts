@@ -40,6 +40,7 @@ export const SCENARIOS = {
   'zcash-silent': 'Zcash server silent for the browser',
   'order-gone': '/pay: the lock is gone, the desk says nothing',
   'own-unpaid': '/pay: nobody pays',
+  'own-stranger': '/pay: a payment is seen and never mined',
   'own-short': '/pay: too little was paid',
   'own-short-exact': '/pay: too little, then the full amount',
   'own-late': '/pay: paid too late',

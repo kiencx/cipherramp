@@ -130,6 +130,10 @@ export const MIN_CONF = 3;
 /** A height this old says nothing about how many blocks are left. */
 export const TIP_STALE_MS = 120_000;
 
+/** Own orders: a payment was seen, and it is in no Zcash block. Anybody can send one with the number of this order, and one that
+ *  is never mined, so for this browser the order is not paid by it. */
+export const onlySeen = (v: RunView): boolean => v.mode === 'own' && v.payment !== undefined && v.payment.height === null;
+
 /** Where Zcash has the payment, against what the desk says. `behind`: that server cannot know yet. */
 function placed(p: NonNullable<RunView['payment']>, z: ZcashTx, need: number): { state: 'ok' | 'behind' } | { state: 'wrong'; why: string } {
   if (z.height !== null && z.height !== p.height) return { state: 'wrong', why: `Zcash has that transaction in block ${group(z.height)}, not where the desk says` };
@@ -409,7 +413,7 @@ export class RunSession {
       this.#watchReservation();
       if (this.#misses % 10 === 2) void this.#askChain();
     }
-    if (this.#s.mode === 'own' && this.#s.accepted && !this.#s.view?.payment) void this.#readTip();
+    if (this.#s.mode === 'own' && this.#s.accepted && (!this.#s.view?.payment || onlySeen(this.#s.view))) void this.#readTip();
     this.#schedule();
   }
   #apply(view: RunView): void {
@@ -442,7 +446,7 @@ export class RunSession {
     const s = this.#s;
     if (!s.owned || s.phase !== 'running' || !s.view) return;
     if (!s.signed && s.view.signedQuote && s.quote.state !== 'checking') await this.#readQuote(s.view.signedQuote);
-    else if (s.signed && !s.accepted && s.view.reserve?.final && ['RESERVED', 'NO_INVENTORY'].includes(s.view.state) && s.lock.state === 'waiting') await this.checkLock();
+    else if (s.signed && !s.accepted && s.view.reserve?.final && (['RESERVED', 'NO_INVENTORY'].includes(s.view.state) || (s.view.state === 'PAID' && onlySeen(s.view))) && s.lock.state === 'waiting') await this.checkLock();
     else if (s.lock.state === 'ok' && s.pay === 'no' && s.view.state === 'RESERVED') await this.#pay();
     if (this.#s.signed && this.#s.view?.settle?.final && this.#s.arrival.state === 'waiting') await this.checkArrival();
   }
@@ -453,7 +457,8 @@ export class RunSession {
     const failed = p.ok ? await checkQuote({ chain: this.#d.chain, zcashTip: this.#d.api.zcashTip }, this.#asked, p.signed) : [p.failure];
     if (life !== this.#life) return;
     // After a reload in the middle of a paid run the time left is naturally shorter. That only matters before paying.
-    const paid = Boolean(this.#s.view?.payment) || (this.#s.view && ['PAYING', 'PAID', 'CONFIRMING', 'RELEASE_QUEUED', 'SETTLING', 'SETTLED'].includes(this.#s.view.state));
+    const v = this.#s.view;
+    const paid = v !== null && !onlySeen(v) && (Boolean(v.payment) || ['PAYING', 'PAID', 'CONFIRMING', 'RELEASE_QUEUED', 'SETTLING', 'SETTLED'].includes(v.state));
     const counts = paid ? failed.filter((f) => f.field !== 'payByHeight' && f.field !== 'expiry') : failed;
     if (p.ok && counts.length === 0) {
       this.#set({ signed: p.signed, quote: { state: 'ok', failed: [] }, ...(paid ? { pay: 'asked' as const } : {}) });

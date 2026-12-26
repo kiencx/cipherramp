@@ -50,7 +50,7 @@ export const FrontMatter = () => (
     <Section title="Not the first of its kind">
       <p>
         <a href="https://github.com/Himess/zec-desk" target="_blank" rel="noreferrer">zec-desk</a> swaps shielded ZEC for confidential USDC on Ethereum Sepolia and replaces the trusted desk
-        with a zero-knowledge proof of payment. CipherRamp is narrower: BNB Chain, working on the current Zcash testnet, no EVM wallet or gas needed, and the payout is checked before
+        with a zero-knowledge proof of payment. CipherRamp is narrower: BNB Chain only, one desk at a fixed rate. It is hosted, needs no EVM wallet or gas, and shows the payout before
         payment. A proof like theirs is the next step, not something we have.
       </p>
     </Section>

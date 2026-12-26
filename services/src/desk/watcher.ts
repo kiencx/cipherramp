@@ -4,10 +4,10 @@
 // `tick()` does one pass over everything; call it again after every wallet event and every couple of seconds.
 import { type Address, type Hex, isAddressEqual, type LocalAccount } from 'viem';
 import type { Fhe } from '../bsc/fhe.ts';
-import type { Call, DeskChain } from '../bsc/chain.ts';
+import type { Call, DeskChain, OnchainStatus } from '../bsc/chain.ts';
 import { MIN_LOCK_SECONDS, ZERO_HANDLE } from '../core/constants.ts';
 import { isShieldedPool, nullifierOf, type Opening, paymentKey } from '../core/nullifier.ts';
-import { orderIdInMemo } from '../core/quote.ts';
+import { orderIdInMemo, quoteDigest } from '../core/quote.ts';
 import { errorText, within } from '../core/util.ts';
 import type { Scan, WalletTx, WatchWallet, ZcashServer } from '../zcash/types.ts';
 import type { DeskDb, Failing, Hold, OrderRow, OrderState, OutboxRow, PaymentRow, WatcherReport } from './db.ts';
@@ -18,6 +18,8 @@ const FINAL_CONFIRMATIONS = 100;
 const REPORT_EVERY_MS = 10_000;
 /** How nodes say that the sender cannot pay for its transaction. */
 export const NO_GAS = /insufficient funds|exceeds the balance|insufficient balance/i;
+/** The contract's limit is per clock hour. An answer read this soon after the turn is taken to be about the hour before. */
+const HOUR_BEGINS_S = 60;
 /** Receipts read at the same time. */
 const READERS = 4;
 /** A settlement that is on chain although we do not know for which note. */
@@ -229,7 +231,7 @@ export class Watcher {
 
   #judge(order: OrderRow, notes = this.#d.db.paymentsFor(order.orderId)) {
     const s = this.#d.db.settlement(order.orderId);
-    return judge(order, notes, s !== null, s?.note ?? null);
+    return judge(order, notes, s !== null, s?.note ?? null, this.#scan);
   }
   /** R-W5. Counts only when the wallet's last word is a completed scan. */
   #confirmed(order: OrderRow, note: PaymentRow): boolean {
@@ -288,6 +290,16 @@ export class Watcher {
     return null;
   }
 
+  /**
+   * The wallet itself has this payment in this block, for this order. cr-api writes into the same database, so a row there
+   * is not enough for a signature.
+   */
+  async #walletHas(order: OrderRow, note: PaymentRow): Promise<boolean> {
+    const tx = (await this.#d.wallet.list()).find((t) => t.txid.toLowerCase() === note.txid);
+    return tx?.status === 'confirmed' && tx.height === note.height
+      && tx.received.some((n) => isPayment(n) && n.pool === note.pool && n.index === note.index && BigInt(n.zat) === note.zat && orderIdInMemo(n.memo) === order.orderId);
+  }
+
   #skip(order: OrderRow, why: string): void {
     if (this.#saidWhy.get(order.orderId) === why) return;
     this.#saidWhy.set(order.orderId, why);
@@ -317,7 +329,9 @@ export class Watcher {
   async #cannotSettle(order: OrderRow, revert: string): Promise<void> {
     const { db, chain } = this.#d;
     if (revert === 'RateLimited') {
-      this.#limitedHour = Math.floor((await chain.latestTimestamp()) / 3600);
+      const time = await chain.latestTimestamp();
+      if (time % 3600 < HOUR_BEGINS_S) return; // asked again on the next pass
+      this.#limitedHour = Math.floor(time / 3600);
       this.#holds.delete(order.orderId);
       return this.#log('rate-limited', { orderId: order.orderId, retryAt: (this.#limitedHour + 1) * 3600 });
     }
@@ -379,11 +393,13 @@ export class Watcher {
     // can still be mined in between, and `used` with an order read as open afterwards must mean another order.
     const used = await chain.paymentUsed(nullifier);
     const onchain = await chain.order(order.orderId);
+    if (!(await this.#stays(order, onchain.status, used ? nullifier : null))) return this.#skip(order, 'the newest block says something that is not final yet');
     if (onchain.status === 'Settled') {
-      const byThis = used || (await chain.paymentUsed(nullifier));
+      const byThis = used || (await chain.paymentUsed(nullifier, true));
+      const txHash = byThis ? await this.#minedSettle(order.orderId) : null;
       db.write('already-settled', () => {
         // Settled for this note, or for one we cannot name.
-        db.link(byThis ? { ...base, txHash: null, onChain: true } : { ...UNKNOWN_NOTE, orderId: order.orderId });
+        db.link(byThis ? { ...base, txHash, onChain: true } : { ...UNKNOWN_NOTE, orderId: order.orderId });
         db.setState(order.orderId, 'SETTLE_SENT');
       });
       return this.#log('already-settled', { orderId: order.orderId });
@@ -393,7 +409,7 @@ export class Watcher {
       return this.#log('already-expired', { orderId: order.orderId });
     }
     if (onchain.status !== 'Reserved') return this.#skip(order, 'the order is not on chain');
-    if (onchain.quoteHash.toLowerCase() !== order.digest.toLowerCase()) return this.#skip(order, 'the order on chain carries another quote');
+    if (onchain.quoteHash.toLowerCase() !== quoteDigest(chain.desk, order.quote).toLowerCase()) return this.#skip(order, 'the order on chain carries another quote');
     if (used) {
       this.#save(note, { ...note, usedOnChain: true }, 'used-on-chain');
       return this.#log('payment-already-used', { orderId: order.orderId, txid: note.txid });
@@ -401,12 +417,35 @@ export class Watcher {
     const call = { fn: 'settle', args: [order.orderId, nullifier] } as const;
     const revert = await chain.dryRun(settler.address, { ...call, args: [...call.args] });
     if (revert) return this.#cannotSettle(order, revert);
+    this.#at = 'wallet';
+    const has = await this.#walletHas(order, note);
+    this.#at = 'bnb';
+    if (!has) return this.#skip(order, 'the wallet does not have this payment');
 
     const hash = await this.#send(order.orderId, { ...call, args: [...call.args] }, (txHash) => {
       db.link({ ...base, txHash, onChain: false });
       db.setState(order.orderId, 'SETTLE_SENT');
     });
     if (hash) this.#log('settle-sent', { orderId: order.orderId, tx: hash });
+  }
+
+  /**
+   * Whether a final block says so too. A block of BNB Chain can be replaced, and what is written down about an order that is
+   * over is never looked at again. Nothing to ask while the order is Reserved and its payment (`nullifier`) not used.
+   */
+  async #stays(order: OrderRow, status: OnchainStatus, nullifier: Hex | null = null): Promise<boolean> {
+    const { chain } = this.#d;
+    if (nullifier && !(await chain.paymentUsed(nullifier, true))) return false;
+    return (status === 'Reserved' && !nullifier) || (await chain.order(order.orderId, true)).status === status;
+  }
+
+  /** The settlement of ours that was mined, also one that was given up or replaced. */
+  async #minedSettle(orderId: Hex): Promise<Hex | null> {
+    const { db, chain } = this.#d;
+    for (const row of db.outbox('settler').filter((r) => r.orderId === orderId && r.action === 'settle')) {
+      for (const { hash } of [row, ...db.replaced(row.id)]) if ((await chain.receipt(hash))?.ok) return hash;
+    }
+    return null;
   }
 
   async #advanceOutbox(): Promise<void> {
@@ -417,11 +456,12 @@ export class Watcher {
     if (o.row.action === 'settle') {
       const nullifier = db.settlement(id)?.nullifier;
       // Settled by an earlier transaction of ours that was given up: did it name the same note?
-      const other = o.kind === 'done' && !o.byUs && !!nullifier && !(await this.#d.chain.paymentUsed(nullifier));
+      const other = o.kind === 'done' && !o.byUs && !!nullifier && !(await this.#d.chain.paymentUsed(nullifier, true));
       if (o.kind === 'done') {
+        const tx = o.byUs ? o.row.hash : other ? null : await this.#minedSettle(id);
         this.#outbox.close(o, () => {
           if (!other) {
-            if (o.byUs) db.setSettleTx(id, o.row.hash);
+            if (tx) db.setSettleTx(id, tx);
             return db.settledOnChain(id);
           }
           db.unlink(id);
@@ -473,6 +513,27 @@ export class Watcher {
 
   // -- Expiring (9.6) -------------------------------------------------------------------------------------------
 
+  /**
+   * Whether the public server knows no block in time for the payments that are not waited for any more. The wallet has read
+   * far past them, so this only catches a wallet that is wrong; an order is not expired on the word of one witness.
+   */
+  async #neverMined(order: OrderRow, notes: PaymentRow[]): Promise<boolean> {
+    const { db, server } = this.#d;
+    for (const n of notes) {
+      if (n.height !== null || n.usedOnChain || n.zat < order.quote.zatoshi) continue;
+      let at: number | null;
+      try {
+        at = await server.txHeight(n.txid);
+      } catch {
+        return false; // cannot check now; look again on the next pass
+      }
+      if (at === null || at > order.quote.payByHeight) continue;
+      db.alarmOnce(order.orderId, 'the public server has a payment for it in a block in time, and the wallet does not. Not expired; a person must look at the wallet of the watcher');
+      return false;
+    }
+    return true;
+  }
+
   async #expireOverdue(): Promise<void> {
     const { db, chain, settler } = this.#d;
     // RESERVE_SENT too: the quote process may have stopped after its reservation went out. The chain says whether it did.
@@ -490,10 +551,11 @@ export class Watcher {
         if (v.winner && order.state === 'RESERVE_SENT') {
           db.alarmOnce(order.orderId, 'paid, but its lock was never read. Not expired; start the quote service, which reads it');
         }
-        if (v.winner || v.waiting) continue;
+        if (v.winner || v.waiting || !(await this.#neverMined(order, notes))) continue;
         paid = notes.some((n) => n.usedOnChain && !n.orphaned);
       }
       const onchain = await chain.order(order.orderId);
+      if (!(await this.#stays(order, onchain.status))) continue;
       if (onchain.status === 'Expired') {
         db.write('already-expired', () => db.setState(order.orderId, 'EXPIRED'));
         continue;

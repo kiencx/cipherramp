@@ -1,7 +1,8 @@
 // Everything the services read from and send to chain 97. The interface is what the tests fake.
 import {
   type Account, type Address, BaseError, ContractFunctionRevertedError, createPublicClient, encodeFunctionData, type Hex, http,
-  isAddressEqual, keccak256, type LocalAccount, parseEventLogs, parseTransaction, type PublicClient, TransactionReceiptNotFoundError,
+  isAddressEqual, keccak256, type LocalAccount, parseEventLogs, parseTransaction, type PublicClient, recoverTransactionAddress, TransactionReceiptNotFoundError,
+  type TransactionSerializedLegacy,
 } from 'viem';
 import { bscTestnet } from 'viem/chains';
 import { TAKER_LIMITS } from '../core/constants.ts';
@@ -60,7 +61,8 @@ export interface DeskChain {
   /** `final`: as of the newest final block instead of the newest block; or as of the block named. */
   order(id: Hex, final?: boolean | bigint): Promise<OnchainOrder>;
   finalView(id: Hex, account: Address): Promise<FinalView>;
-  paymentUsed(nullifier: Hex): Promise<boolean>;
+  /** `final`: as of the newest final block. */
+  paymentUsed(nullifier: Hex, final?: boolean): Promise<boolean>;
   /** Whether the token refuses transfers from or to this address. An unreadable answer counts as blocked. */
   isBlocked(account: Address): Promise<boolean>;
   latestTimestamp(): Promise<number>;
@@ -77,7 +79,7 @@ export interface DeskChain {
 }
 
 export const MIN_GAS_PRICE = 100_000_000n; // 0.1 gwei, the floor on chain 97
-/** The most a replacement of a stuck transaction pays. A `reserve` of 1.1 million gas then costs 0.0011 tBNB. */
+/** The most a transaction pays, the first version and every replacement. A `reserve` of 1.1 million gas then costs 0.0011 tBNB. */
 export const MAX_GAS_PRICE = 1_000_000_000n;
 /** One question takes at most about 45 s, retries included: half of what a pass of a hosted process may take (H6). */
 export const makePublicClient = (rpcUrl: string): PublicClient =>
@@ -107,6 +109,8 @@ export async function gasPrice(client: PublicClient): Promise<bigint> {
 export async function reprice(account: LocalAccount, raw: Hex, gasPrice: bigint): Promise<{ raw: Hex; hash: Hex }> {
   const { to, data, nonce, gas, chainId, type } = parseTransaction(raw);
   if (type !== 'legacy' || !to || !data || gas === undefined || chainId !== bscTestnet.id) throw new Error('not a transaction of this desk');
+  // The bytes come from a database that another process writes too. A key signs again only what it has signed before.
+  if (!isAddressEqual(await recoverTransactionAddress({ serializedTransaction: raw as TransactionSerializedLegacy }), account.address)) throw new Error('not signed by this account before');
   const again = await account.signTransaction({ type, chainId, to, data, nonce: nonce ?? 0, gas, gasPrice });
   return { raw: again, hash: keccak256(again) };
 }
@@ -137,7 +141,8 @@ export function deskChain(client: PublicClient, desk: Address): DeskChain {
       ]);
       return { order: { ...o, status: STATUS[o.status]! }, nonce, time: Number(block.timestamp) };
     },
-    paymentUsed: (nullifier) => client.readContract({ ...base, functionName: 'paymentUsed', args: [nullifier] }),
+    paymentUsed: async (nullifier, final = false) =>
+      client.readContract({ ...base, functionName: 'paymentUsed', args: [nullifier], ...(final && { blockNumber: await finalBlock(client) }) }),
     isBlocked: async (account) => {
       try {
         const address = await read('token');
@@ -162,7 +167,8 @@ export function deskChain(client: PublicClient, desk: Address): DeskChain {
     gasPrice: () => gasPrice(client),
     async sign(account, call, nonce) {
       const data = encodeFunctionData({ abi: deskAbi, functionName: call.fn, args: call.args } as never);
-      const price = await gasPrice(client);
+      const asked = await gasPrice(client);
+      const price = asked < MAX_GAS_PRICE ? asked : MAX_GAS_PRICE; // one wrong answer of a node must not spend everything
       const estimate = await client.estimateGas({ account: account as Account, to: desk, data, type: 'legacy', gasPrice: price });
       // The estimate is the least gas that does not revert. A drip that runs out of gas does not revert, so leave room.
       const gas = (estimate * 13n) / 10n + 50_000n;

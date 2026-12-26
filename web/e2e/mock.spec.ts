@@ -442,6 +442,22 @@ test('/pay: too little arrived', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Open in a Zcash wallet' })).toBeVisible();
 });
 
+test('/pay: a payment is seen that may be somebody else’s', async ({ page }) => {
+  await noirWallet(page, { send: 'sends' });
+  await order(page, 'own-stranger', 10);
+  const pay = block(page, 'Your payment');
+  await expect(pay).toContainText('A payment for this order was seen on Zcash. It is in no block yet.');
+  await expect(pay).toContainText('do not pay again');
+  await expect(pay.getByRole('link', { name: 'Open in a Zcash wallet' })).toBeHidden();
+  await expect(page.getByRole('button', { name: NOIR })).toHaveCount(0);
+  await noSidewaysScroll(page);
+  await shot(page, 'pay-own-stranger');
+  await pay.getByText('The payment request again, only if you have not paid').click();
+  await expect(pay.getByRole('link', { name: 'Open in a Zcash wallet' })).toBeVisible();
+  await expect(page.getByRole('button', { name: NOIR })).toHaveCount(0);
+  await tapTargets(page);
+});
+
 test('/pay: a full desk says when, and does not queue', async ({ page }) => {
   await open(page, 'full-queue', '/pay');
   await expect(page.locator('form .status')).toContainText(/The desk is full right now\. Next free slot in about \d\d:\d\d\./);

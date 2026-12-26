@@ -132,8 +132,8 @@ The wait is driven by real events, not by a timer.
 4,772,313   ·                                  3 of 3   → releasing
 ```
 
-Above it, one line that is always true: "Zcash testnet blocks arrive about every 25 seconds, sometimes after
-more than a minute. The desk waits for 3 because a fresh block can still be replaced."
+Above it, one line that is always true: "Zcash testnet aims at a block every 25 seconds; in our measured runs
+three confirmations took 90 to 182 seconds. The desk waits for 3 because a fresh block can still be replaced."
 
 **Three explanation blocks**, each printed when its event happens, each with this run's real values:
 
@@ -216,7 +216,8 @@ The amount is public on neither chain.
 [ Run a real testnet payment ]
 No wallet and no ZEC needed. About 3 minutes. Our test wallet pays;
 your browser checks every step and decrypts the result.
-The dollars are a test token at a fixed demo rate.
+You buy from “the desk”: our server and a contract on BNB Chain.
+It sells Zama’s confidential test dollars at a fixed demo rate.
 
 Live · last run released 14:02 UTC after 148 s · 9 live runs left this hour
 
@@ -239,7 +240,7 @@ publishing the amount. The routes we know out of the shielded pool end in a publ
 
 **Not the first of its kind.** "[zec-desk](https://github.com/Himess/zec-desk) swaps shielded ZEC for confidential
 USDC on Ethereum Sepolia and replaces the trusted desk with a zero-knowledge proof of payment. CipherRamp is
-narrower: BNB Chain, working on the current Zcash testnet, no EVM wallet or gas needed, and the payout is checked
+narrower: BNB Chain only, one desk at a fixed rate. It is hosted, needs no EVM wallet or gas, and shows the payout
 before payment. A proof like theirs is the next step, not something we have."
 
 ### 3.3 Honest limits, exact words ("What you still have to trust")
@@ -251,7 +252,7 @@ Shown on `/`, at the end of every run, and in the README. Each line is one sente
 2. **The desk sees your order.** Amount, receiving address, the Zcash payment and your IP address. The amount is
    hidden from the public, not from the desk. Zama's relayer, a public BNB Chain node and the website's host see your
    IP address as well, next to the addresses your browser asks about.
-3. **Timing can pair the two transactions.** The release follows the third Zcash block by about a minute, so it comes
+3. **Timing can pair the two transactions.** The release follows the third Zcash block within seconds, so it comes
    a few minutes after the payment. On a quiet testnet an observer can guess which Zcash transaction paid which order.
    Neither one shows an amount.
 4. **In the one-button run our server pays itself.** It is a real shielded payment between two separate wallets,
@@ -388,6 +389,14 @@ Less, later or without the memo is not released and not refunded automatically."
 release arrives at the recipient whether or not the tab stays open. The checker key and the signed quote are kept
 in `localStorage` until the visitor removes them, so a returning visitor can decrypt the receipt. The balance
 itself can only be decrypted by the recipient's own wallet; the page says so and shows the BscScan link.
+
+**A payment that is seen and in no block** (26 December 2026). Anybody can send a payment with the number of an order, and one
+that never gets into a block, so the desk having seen one does not mean that the visitor paid. Before, the page then took the
+request away. Now, until the payment is in a block, the page says first: do not pay again if you have paid or approved a payment;
+if you have not, somebody else sent it. The request stays below that, folded, without the button for Noir Wallet. Why folded: nearly
+always the payment is the visitor's own, and a second one is lost to them, while a hidden request only costs this order, whose
+dollars go back by themselves. If this browser's wallet named that very transaction, there is no request at all. With the first
+block the request is gone, as before.
 
 Not in G2: connecting an EVM wallet on the page to decrypt the recipient's balance (first stretch item, section 10).
 
@@ -884,8 +893,9 @@ median **[g1]**). So the wallet needs at least as many notes as runs can pay wit
 | **Zama relayer down** before the lock check | "Your browser could not decrypt the lock (Zama's testnet relayer is not answering). Nothing was paid." Retry button for 60 s, then the run is abandoned | Nothing paid. New runs pause: the server cannot encrypt either |
 | Relayer down after payment | "Released on BNB Chain (link). The decryption service is not answering, so your browser cannot show the number yet." Retry button | The release is a normal transaction and does not need the relayer. The balance is there |
 | **Zcash reorganisation** within 3 confirmations | The tape strikes the block through: "That block was replaced. Counting again from the new one" | The count restarts; a vanished payment becomes `ORPHANED`, and `LATE` if it returns too late **[g1]** T-W11, synthetic only |
+| **A payment with the order's number is seen and never mined** (anybody can send one) | On `/pay`: "A payment for this order was seen on Zcash. It is in no block yet", whose it may be, and the request below it (4.1). If nothing else comes, the order is over | Locked until 100 blocks after the last allowed one, about 40 minutes, then back to the desk (10.1) |
 | Deeper reorganisation after the release | Nothing | The desk's loss, at most one payout; found by the re-check at 100 confirmations and reported |
-| BNB Chain reorganisation | Nothing: every step waits for 20 blocks | – |
+| BNB Chain reorganisation | Nothing: every step waits for 20 blocks. That an order is settled or expired, or a payment used, also counts only from a final block | – |
 | **Payer wallet empty** | Status `paused`: "our test wallet is out of test ZEC". `/pay` still works | Nothing at risk |
 | Reserver without gas | Status `paused` for both paths | Nothing at risk |
 | Settler without gas, orders paid | "Paid and confirmed. The release is delayed by a problem on our side. Your dollars stay locked for you." Alarm to the owner | Locked for the recipient; no order is expired by the watcher once paid **[g1]**; released when anyone tops the address up |
@@ -898,7 +908,7 @@ median **[g1]**). So the wallet needs at least as many notes as runs can pay wit
 | **The public Zcash server is silent for the browser** after the release | "Not checked: {reason}. What this slip says about the payment on Zcash is the word of the desk." with "Try again" | Nothing: the release is done |
 | Machine lost | Recorded mode: "The live desk is not answering" | Orders in flight wait for a restore from backup and a new settler (5.5) |
 | Forwarder secret leaked | – | Someone can call the API directly and fake visitor addresses; the global buckets still hold. Rotate the secret |
-| Stolen hot keys, or the machine taken over | – | At most 40 cUSDCMock per clock hour until `setRoles` (7.1); the payer's float (10 M zat of test ZEC); the gas on the two role addresses. The desk's received ZEC and the unreserved inventory beyond the rate are out of reach: their keys are not on the machine |
+| Stolen hot keys, or the machine taken over | – | At most 40 cUSDCMock per clock hour until `setRoles` (7.1); the payer's float (10 M zat of test ZEC); the gas on the two role addresses. The desk's received ZEC and the unreserved inventory beyond the rate are out of reach: their keys are not on the machine. The watcher signs a release only for a payment that its own wallet has, so writing to `desk.db` is not enough. But who controls `cr-api` holds the reserver and the quote signer, and can lock much for little ZEC and really pay it: then all three roles have to be changed, not the settler alone |
 
 ---
 
@@ -1042,7 +1052,7 @@ verification; the admission limits; sections 3.3 and 3.4 on the site; alerts; th
 | 6.1 `POST /runs`, 429 | With `scope: "visitor"` also `why: "open"` (one of this network's runs is not over) or `"day"`; without `why`: too many requests | The page said "used up today's 3" to somebody whose first run was still open |
 | 6.1 `RunView.received` | Payments that arrived for an own-wallet order and cannot release it, with amount and transaction. Only with the run secret, like `signedQuote` | The visitor has to be told which payment it was |
 | 8, a payment too small or too late | Neither ends an order: it stays `RESERVED` with the problem until an exact payment up to the last allowed block arrives (`judge` in `matching.ts`), or it is `EXPIRED`. The page says so, says that nobody has to pay again, and names no further payment when fewer than 4 blocks or 5 minutes are left | |
-| 6.1 `RunView` | Problem and event codes also `left`, `expired`, `payment_short`, `payment_late`, `underpaid`. `reserve.block` and `settle.block` are `"0"` until mined. Of an own-wallet order a stranger gets no event about the payment, so numbers in `events` can be missing; `seq` is still the last one | A block height leads to the payment |
+| 6.1 `RunView` | Problem and event codes also `left`, `expired`, `payment_short`, `payment_late`, `underpaid`. `reserve.block` and `settle.block` are `"0"` until mined. Of an own-wallet order a stranger gets no event about the payment, so numbers in `events` can be missing (26 December: see below) | A block height leads to the payment |
 | 7.2 derivation | For any `S`: own capacity 4 (one per 30 min) from `S` = 16, 1 (one per 60) from 5, else 0; of the room that is left three fifths are capacity and the rest refill. Gives the two columns of the table | `S` is read from the chain every 10 s |
 | 8, a reservation is given up after 90 s | After 120 s, and 30 s more for each run that was reserving at admission. Counted from admission. One reservation is sent at a time; of the runs that are ready the one whose limit ends first is next. That is the order of admission, except that a later run with fewer before it can have the earlier limit; the other one then has the time for that. One that never gets ready holds up nobody. 30 s of the 120 are for a run that took its turn while this one was not ready. A run is never ended while its own transaction is the open one: the outbox decides about that (final, or given up after 10 minutes), and 90 s are left after it to read the lock. A reservation that is signed after the limit is not sent | The turn used to go to whoever had finished encrypting first, while the limit followed admission. A run admitted first and served last had 90 s for four turns of 25 s, ended `FAILED` while it was being reserved, and its dollars stayed locked for 30 minutes |
 | 8, the browser gives a reservation up after 90 s | After 90 s without an answer from the desk. While the desk answers it decides; the browser stops only after 20 minutes, which is past everything the desk may take | The desk allows more than 90 s, and ends the run itself |
@@ -1055,6 +1065,11 @@ verification; the admission limits; sections 3.3 and 3.4 on the site; alerts; th
 | H3 | A parked reservation is not forgotten: see `docs/DESIGN.md` 9.6 | It can be mined later and would lock inventory |
 | 6.1 `/zcash/tx`, `/zcash/tip` | Each question may use two connections: the kept one, and a new one when the first fails or is silent for 3 s. Whichever answers first counts. 9 s in all, below the browser's 10 s | One of six calls of the first live run failed on a slow first connection |
 | 5.3 `cr-api` | At most 200 connections; headers within 4 s, the whole request within 5 s | A slow sender must not hold places |
+| 6.1 a stranger's view of an own-wallet order (26 December 2026) | Until the release is on BNB Chain a stranger sees only the reservation: `state` stays `RESERVED`, and `seq`, `events`, `settle`, `releaseAt` and `problem` say nothing about a payment. `seq` is that of the last event the viewer may see. Tested with two orders side by side, one paid and one not | The moment at which a payment appears leads to it on Zcash |
+| 6.1 the same, what is left | After the release the gaps in the numbers show how many events were hidden, not when. Whether an order was paid shows at the end of its pay window, because an unpaid one gives its place back then: `nextSlotAt` moves at that time, which is the same for every order. Until then `nextSlotAt` and `retryAt` count a paid own-wallet order as if it were unpaid and can be too early. One rare case still shows there: when the token refuses the recipient after the payment, the run is over at once and both times move | Holding a place until the lock's expiry would hide this too and close `/pay` for longer |
+| 6.1 `POST /runs`, 400 | Also for a recipient or checker the desk can never serve: its own addresses and the token's. Asked before a token is taken. Every quote that is refused later counts as one of the visitor's three | Such runs took a token of everybody and none of the visitor's |
+| 7.2 a payment that is never mined (26 December 2026) | From 100 blocks after the last allowed height, with a complete scan, a payment in no block is not waited for any more and the order expires. Before it does, the watcher asks the public Zcash server about that transaction: no answer means wait, and one mined in time is an alarm, not an expiry. The token of such an order is not returned; its place is | It could only be `LATE` by then. It used to hold the order, and a place, for ever |
+| 5.1 `cr-api` encrypts on a thread of its own | `bsc/encrypt-thread.ts`: one thread, one encryption at a time, 120 s each. It gets the reserver's address and never its key. One that dies or hangs is replaced, and only the call it had fails | Three orders that began together kept `cr-api` silent for 19 s |
 | 6.2 a paid run without a visible payment | `NOT_PAID` is decided with the watcher's own rule (`judge`) over all recorded payments, and only from a height up to which the watcher has judged everything | After a long outage of the chain a paid run could end `NOT_PAID` and be released later |
 | H6 | Each process touches `<alive>` at most every 10 s, after a pass; 90 s without counts as stale (`isStale`). `cr-watcher` also touches it when a question to the Zcash server or to BNB Chain inside a pass has ended, with or without an answer: each takes at most 52 s, but a pass can have several. What is asked beside the passes (the wallet guard, the receipts) does not count. One question that never ends still leaves the file to grow old. The restart itself belongs to `cr-doctor` (package 3) | |
 

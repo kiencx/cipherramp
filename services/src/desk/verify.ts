@@ -101,7 +101,7 @@ const TX = ['tx', 'block', 'gasUsed'];
 const PAYMENT = ['txid', 'pool', 'index', 'height', 'blockHash', 'zat'];
 const FIELDS: Partial<Record<string, readonly string[]>> = {
   roles: ['owner', 'reserver', 'settler', 'quoteSigner'], quote: QUOTE_FIELDS, reserve: TX, lock: ['handle', 'value'],
-  payment: PAYMENT, shortPayment: PAYMENT, opening: ['payKey'], settle: [...TX, 'nullifier', 'nullifierComputedHere'], expire: TX,
+  payment: PAYMENT, shortPayment: PAYMENT.filter((f) => f !== 'pool' && f !== 'index'), opening: ['payKey'], settle: [...TX, 'nullifier', 'nullifierComputedHere'], expire: TX,
   recipient: ['paidHandle', 'paid', 'balance', 'gasBalance'], spend: [...TX, 'sink', 'amount'], onward: [...TX, 'state', 'to', 'handle', 'left', 'received'],
 };
 /** What NOT_CHECKED.run stands for. Only an evidence file has it. */
@@ -302,7 +302,8 @@ export async function verifyEvidence(file: unknown, { client, server, deployment
 
   // `h` was this very check, run by the script that made the file.
   const strange = website || !Array.isArray(e.assertions) ? [] : e.assertions.map((a) => a?.id).filter((id) => ![...ASSERTIONS[name!], 'timings', 'h'].includes(id)).map((id) => `the assertion ${JSON.stringify(id)}`);
-  const unread = notRead(e, website ? ['schema', ...RECEIPT, 'onward'] : ['schema', 'case', 'simulated', ...ALWAYS, ...SECTIONS[name!], ...RUN]).concat(strange);
+  const told = !website && Array.isArray(e.assertions) && e.assertions.some((a) => a && Object.keys(a).some((k) => k !== 'id' && k !== 'ok')) ? ['the text beside the assertions'] : [];
+  const unread = notRead(e, website ? ['schema', ...RECEIPT, 'onward'] : ['schema', 'case', 'simulated', ...ALWAYS, ...SECTIONS[name!], ...RUN]).concat(strange, told);
   const other = unread.length ? [{ id: 'other', why: `in the file, but not looked at: ${unread.join(', ')}` }] : [];
 
   if (name === 'e2' || name === 'e3') {

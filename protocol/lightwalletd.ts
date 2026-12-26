@@ -160,7 +160,12 @@ export class Lightwalletd implements ZcashServer {
       const seen = (h: http2.IncomingHttpHeaders) => {
         if (h['grpc-status'] !== undefined) {
           status = String(h['grpc-status']);
-          note = decodeURIComponent(String(h['grpc-message'] ?? ''));
+          note = String(h['grpc-message'] ?? '');
+          try {
+            note = decodeURIComponent(note);
+          } catch {
+            // a server or proxy that does not encode it: take it as it is
+          }
         }
       };
       req.on('response', (h) => {

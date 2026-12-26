@@ -62,6 +62,7 @@ export function script(scenario: Scenario, own = false): { before: Step[]; after
   else if (scenario === 'reserve-hangs') before.push([start + 121_000, 'reserve_failed']); // the desk's limit for one that nobody is before
   else {
     before.push([start + 9_000, 'reserve_sent'], [start + 20_000, 'reserve_final']);
+    if (scenario === 'own-stranger') before.push([20_500, 'seen_mempool']); // before the browser has checked the lock
     before.push(scenario === 'zero-lock' ? [start + 60_000, 'no_inventory'] : own ? [start + 1_830_000, 'expired'] : [start + 140_000, 'abandoned']);
   }
   const after: Step[] = [[0, 'pay_accepted']];
@@ -102,7 +103,7 @@ export function script(scenario: Scenario, own = false): { before: Step[]; after
 /** An order of /pay is paid by nobody here, or by itself 90 s after its lock. */
 function ownPaidAt(run: Run, now: number): number | null {
   const at = run.createdAt + 110_000;
-  return ['own-unpaid', 'order-gone'].includes(run.scenario) || now < at ? null : at;
+  return ['own-unpaid', 'own-stranger', 'order-gone'].includes(run.scenario) || now < at ? null : at;
 }
 function events(run: Run, now: number): RunEvent[] {
   const own = run.request.mode === 'own';
@@ -137,8 +138,9 @@ function stateOf(codes: Set<string>, confirmations: number): RunState {
   return has('admitted') ? 'RESERVING' : 'QUEUED';
 }
 
-/** Of an order paid from the visitor's own wallet a stranger learns nothing about the payment: the numbers have gaps. */
-const ABOUT_THE_PAYMENT: readonly string[] = ['seen_mempool', 'mined', 'confirmation', 'orphaned', 'payment_short', 'payment_late', 'underpaid'];
+/** Of an order paid from the visitor's own wallet a stranger learns nothing about the payment (services/src/api/view.ts). */
+const RESERVATION: readonly string[] = ['queued', 'admitted', 'quoted', 'reserve_sent', 'reserve_final', 'reserve_failed', 'no_inventory', 'left', 'expired'];
+const RELEASE: readonly string[] = ['settle_sent', 'settle_final', 'done', 'drip_failed'];
 function view(run: Run, now: number, after: number, secret: boolean): RunView {
   const ev = events(run, now);
   const codes = new Set(ev.map((e) => e.code));
@@ -155,9 +157,13 @@ function view(run: Run, now: number, after: number, secret: boolean): RunView {
   const problem = last('seen_mempool', 'left', 'zcash_unreachable', 'zcash_back', 'release_delayed', 'settle_sent', 'recipient_blocked', 'reserve_failed', 'no_inventory', 'not_paid', 'abandoned', 'expired', 'payment_short', 'payment_late', 'underpaid');
   const q = run.signed.quote;
   const demo = run.request.mode === 'demo';
+  const tells = (c: string) => demo || secret || RESERVATION.includes(c) || (codes.has('settle_sent') && RELEASE.includes(c));
+  const told = ev.filter((e) => tells(e.code));
+  const state = stateOf(codes, confirmations);
+  const hidden = !demo && !secret && !codes.has('settle_sent') && (['PAID', 'CONFIRMING', 'RELEASE_QUEUED', 'SETTLING'].includes(state) || codes.has('recipient_blocked'));
   const out: RunView = {
-    runId: run.id, mode: run.request.mode, seq: ev.at(-1)?.seq ?? 0, serverTime: now, zcashTip: tip, state: stateOf(codes, confirmations),
-    events: ev.filter((e) => e.seq > after && (demo || secret || !ABOUT_THE_PAYMENT.includes(e.code))),
+    runId: run.id, mode: run.request.mode, seq: told.at(-1)?.seq ?? 0, serverTime: now, zcashTip: demo || secret ? tip : TIP, state: hidden ? 'RESERVED' : state,
+    events: told.filter((e) => e.seq > after),
   };
   if (out.state === 'QUEUED') out.queue = { position: 1, etaSeconds: Math.max(0, Math.round((run.createdAt + 20_000 - now) / 1000)) };
   if (codes.has('quoted')) Object.assign(out, { orderId: q.orderId, recipient: q.recipient, checker: q.checker });
@@ -180,7 +186,7 @@ function view(run: Run, now: number, after: number, secret: boolean): RunView {
   }
   if ((out.state === 'SETTLED' || codes.has('underpaid')) && (demo || secret)) out.opening = { payKey: run.payKey };
   if (out.state === 'RELEASE_QUEUED') out.releaseAt = (Math.floor(run.createdAt / 3_600_000) + 1) * 3_600_000;
-  if (problem && !['zcash_back', 'settle_sent', 'seen_mempool'].includes(problem) && (demo || secret || !ABOUT_THE_PAYMENT.includes(problem))) out.problem = { code: problem as ProblemCode, text: `mock: ${problem}` };
+  if (problem && !['zcash_back', 'settle_sent', 'seen_mempool'].includes(problem) && tells(problem)) out.problem = { code: problem as ProblemCode, text: `mock: ${problem}` };
   return out;
 }
 
@@ -343,7 +349,7 @@ export async function handle(request: Request, path: string[]): Promise<Response
   if (root === 'status') return json(status(settings, now));
   if (root === 'zcash' && id === 'tip') {
     // Blocks pass only where a test waits for the end of the window to pay.
-    const unpaid = settings.scenario === 'own-unpaid' ? [...world.runs.values()].findLast((r) => r.scenario === 'own-unpaid') : undefined;
+    const unpaid = ['own-unpaid', 'own-stranger'].includes(settings.scenario) ? [...world.runs.values()].findLast((r) => r.scenario === settings.scenario) : undefined;
     return json({ tip: TIP + (unpaid ? Math.floor((now - unpaid.createdAt) / 25_000) : 0) });
   }
   if (root === 'zcash' && id === 'tx') return zcashTx(action ?? '', now);

@@ -119,10 +119,12 @@ export async function apiBench(over: Partial<ApiDeps> = {}, S = 20, path?: strin
     status() {
       return api.status().body as Extract<ReturnType<ApiService['status']>['body'], { backend: 'up' }>;
     },
+    /** What the run really is, whoever may know it. */
+    state: (id: string) => (b.db.sql.prepare('SELECT state FROM runs WHERE run_id=?').get(id) as { state: string }).state,
     /** Until the run is in one of these states. */
     async until(id: string, ...states: string[]) {
-      for (let i = 0; !states.includes(t.view(id).state); i++) {
-        if (i > 400) throw new Error(`still ${t.view(id).state}`);
+      for (let i = 0; !states.includes(t.state(id)); i++) {
+        if (i > 400) throw new Error(`still ${t.state(id)}`);
         await t.go();
       }
     },

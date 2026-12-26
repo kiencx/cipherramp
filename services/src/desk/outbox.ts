@@ -101,7 +101,12 @@ export class Outbox {
   async send(orderId: Hex, call: Call, alongside: (hash: Hex) => void): Promise<Hex> {
     if (this.#db.openOutbox(this.role)) throw new Error(`${this.role} still has an open transaction`);
     // An RPC node may lag behind; our own finished transactions give a lower bound.
-    const nonce = Math.max(await this.#chain.minedNonce(this.#o.account.address), this.#db.nonceAfterOurs(this.role));
+    const { address } = this.#o.account;
+    const [mined, ours] = [await this.#chain.minedNonce(address), this.#db.nonceAfterOurs(this.role)];
+    // More than our own records show only counts once it is final: a nonce that is too high leaves a gap, and then this
+    // transaction is never mined and nothing else of this role can be sent.
+    if (mined > ours && (await this.#chain.finalView(orderId, address)).nonce < mined) throw new Error(`the nonce of the ${this.role} is not final yet`);
+    const nonce = Math.max(mined, ours);
     let { raw, hash } = await this.#chain.sign(this.#o.account, call, nonce);
     // Bytes that were given up may still wait in the network with this nonce; ours must pay enough to take their place.
     const waiting = this.#db.abandonedWith(this.role, nonce).map(priceOf);

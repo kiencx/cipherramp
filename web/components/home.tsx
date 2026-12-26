@@ -82,7 +82,7 @@ export function Home({ children }: { children?: ReactNode }) {
           <button type="button" className="btn" disabled={!live || busy || !session} onClick={start}>Run a real testnet payment</button>
         )}
         {/* True of a live run only, so not said above a replay. */}
-        {reason ? null : <p className="hero-note">No wallet and no ZEC needed. About 3 minutes. Our test wallet pays; your browser checks every step and decrypts the result. The dollars are a test token at a fixed demo rate.</p>}
+        {reason ? null : <p className="hero-note">No wallet and no ZEC needed. About 3 minutes. Our test wallet pays; your browser checks every step and decrypts the result. You buy from “the desk”: our server and a contract on BNB Chain. It sells Zama’s confidential test dollars at a fixed demo rate.</p>}
         <p className="status" role="status">
           {reason ? 'Recorded run only' : busy ? 'Your run is on the slip below' : status === 'asking' ? 'Asking the desk…' : typeof status === 'object' ? (
             <>

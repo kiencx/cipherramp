@@ -10,7 +10,7 @@ export function trustLines(limits: { maxOrder: bigint; maxSettlesPerHour: number
   return [
     ['You trust the desk for one payment.', `If the desk never releases, that payment is lost: at most ${usd(limits.maxOrder)} test dollars here. The lock removes two other risks: a desk with no funds, and a payout smaller than quoted.`],
     ['The desk sees your order.', 'Amount, receiving address, the Zcash payment and your IP address. The amount is hidden from the public, not from the desk. Zama’s relayer, a public BNB Chain node and the website’s host see your IP address as well, next to the addresses your browser asks about.'],
-    ['Timing can pair the two transactions.', 'The release follows the third Zcash block by about a minute, so it comes a few minutes after the payment. On a quiet testnet an observer can guess which Zcash transaction paid which order. Neither one shows an amount.'],
+    ['Timing can pair the two transactions.', 'The release follows the third Zcash block within seconds, so it comes a few minutes after the payment. On a quiet testnet an observer can guess which Zcash transaction paid which order. Neither one shows an amount.'],
     ['In the one-button run our server pays itself.', 'It is a real shielded payment between two separate wallets, and it shows the machinery, not a customer. Use “pay to my own address” to be the customer.'],
     ['Keys made in this tab die with it.', 'Close the tab and the demo balance is unreachable. It is test money.'],
     ['Test money, demo rate.', `cUSDCMock is Zama’s test token. The rate, ${RATE / 1_000_000n} per ZEC, is a fixed number, shown and signed before payment. Both networks are testnets.`],
