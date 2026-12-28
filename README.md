@@ -260,7 +260,8 @@ four orders at once and then one every half hour, and an order that nobody pays 
 ## Use the balance from your own wallet
 
 The dollars are Zama's ERC-7984 test token, `0xbD875FBC6048461f703691793049Da082CeF9e78`. A wallet may not show them, because the
-balance is a ciphertext. With [`@zama-fhe/sdk`](https://www.npmjs.com/package/@zama-fhe/sdk) and the key of the address:
+balance is a ciphertext. The site has a page for it, `/balance`: connect the browser wallet that holds the address, sign one message to read
+the balance, and send some of it on. It asks for no approval and no operator right. To do the same in code, with [`@zama-fhe/sdk`](https://www.npmjs.com/package/@zama-fhe/sdk) and the key of the address:
 
 ```ts
 // sdk: new ZamaSDK(createConfig({ ... })) for BNB testnet, as in services/src/bsc/fhe.ts; client and wallet are viem's
@@ -274,7 +275,7 @@ await wallet.writeContract({
 ```
 
 The website makes these calls after a one-button run, and our scripts do ([`scripts/g1.ts`](scripts/g1.ts)), with keys made on the spot.
-We have not tried them with a browser wallet such as MetaMask. The payment uses about 582,000 gas; the 0.0002 tBNB that comes with an order
+We have not tried them, or the page, with a browser wallet such as MetaMask; its tests use a stand-in for the wallet. The payment uses about 582,000 gas; the 0.0002 tBNB that comes with an order
 covers that at more than twice the usual gas price of 0.1 gwei.
 
 ## Run it

@@ -12,7 +12,8 @@ pnpm build && node scripts/check-build.mjs
 
 **The mock** (`mock/`) plays every state of the design's sections 2 and 8. It needs `CIPHERRAMP_MOCK=1` and the
 development server; `next build` and `next start` stop with an error when the flag is set. Every page and slip then says
-MOCK, and its hashes start with `deadbeef`.
+MOCK, and its hashes start with `deadbeef`. For `/balance` it is also the token and Zama (`mock/ledger.ts`), and it offers no real wallet: the tests put a
+stand-in into the page (`e2e/wallet.ts`).
 
 **The recorded run** is `public/recorded/run.json`, written by `../scripts/record-run.ts` from one run through the public site and never
 edited by hand. It holds one key on purpose: the checker key of that test order, with which "Verify it yourself" decrypts the two amounts
@@ -41,7 +42,8 @@ near the machine; the region is set in `vercel.json` (`hkg1`) and on the project
 ## Zama's SDK in a real browser
 
 `pnpm e2e:fhe` makes a build of its own (`.next-check`) with one page more. It encrypts a transfer with Zama's relayer and lets chain
-97 estimate it from the address of the recorded run. It signs and sends nothing. `scripts/check-build.mjs` refuses a build with that page.
+97 estimate it from the address of the recorded run. It then does what `/balance` does, with a stand-in for the wallet that signs with the published checker key:
+one signature, one real amount decrypted, another address's balance refused. It sends nothing. `scripts/check-build.mjs` refuses a build with that page.
 
 ## With the real back end
 

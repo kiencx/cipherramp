@@ -198,6 +198,7 @@ labelled "decrypted when recorded", and the stranger refusal stays live.
 | `/run/[id]` | The same slip, addressable. With the run secret in this browser: full view. Without: public view (no amounts), which is what anyone given the link sees |
 | `/recorded` | Recorded mode (2.4), also reachable directly |
 | `/pay` | Second path (section 4) |
+| `/balance` | The recipient's encrypted balance, read and sent on with their own browser wallet (4.3) |
 | `/status` | Health of each dependency, budget left this hour and today, public balances of the role addresses and the desk's gas, count and median time of finished runs, the last 20 runs with links. No secret, no visitor data |
 
 No docs page: the README on GitHub is the documentation, linked from the footer.
@@ -403,7 +404,8 @@ always the payment is the visitor's own, and a second one is lost to them, while
 dollars go back by themselves. If this browser's wallet named that very transaction, there is no request at all. With the first
 block the request is gone, as before.
 
-Not in G2: connecting an EVM wallet on the page to decrypt the recipient's balance (first stretch item, section 10).
+Decrypting the recipient's balance with their own EVM wallet was not in G2. It was the first stretch item of section 10, and has been a page of its own since
+28 December: 4.3.
 
 ### 4.2 Noir Wallet: one cheap test decides
 
@@ -427,6 +429,39 @@ address, is seen by the watcher with the memo intact. No web page is involved.
 - **Fail or not done by 27 Dec:** no button. `/pay` and the README say in one sentence what was tried, on which
   date, and what answered 503. The ZIP-321 link and QR remain the wallet-neutral route. The adapter is then not a
   dependency of the project at all.
+
+### 4.3 `/balance`: the recipient's own browser wallet
+
+Added on 28 December. Whoever paid from `/pay` has dollars at an address whose key only their wallet has. This page reads that
+balance and sends some of it on. Code: `web/lib/wallet.ts` (the wallet), `web/lib/holding.ts` (what happens when),
+`web/components/balance.tsx` (the words; `web/COPY-REVIEW.md` 15).
+
+- **What a wallet is asked.** Nothing before a click. Wallets are found by EIP-6963, or as `window.ethereum` when none announces
+  itself. Seven methods, all through one function that refuses every other: accounts (2), chain id, switch and add chain 97, one kind
+  of signature, one kind of transaction. The signature must be Zama's permit for the token alone, for one day (the least it can name;
+  the SDK's default is 30), by the connected account. The transaction must be `confidentialTransfer` of the token on chain 97 with no
+  tBNB. No approval and no operator right.
+- **Right before each signature and each transaction** the wallet is asked again for its chain and account. Another one stops it.
+- **Another account, another network, a disconnect:** the number goes in the same moment, and every answer that comes later is dropped.
+  The permit lives in the memory of the tab and is forgotten with it. So is the reader itself, also one whose code was still loading.
+- **No signature without a click.** Zama's SDK asks for a new permit by itself when the old one has ended. The page lets that through only
+  while a click that says so is at work; at any other moment it stops and says that the balance has to be shown again.
+- **A balance that was not read is never 0.** The page tells apart: signature declined, Zama or a public server silent, address not on the
+  access list, and a handle of zero, which means that the address never held the token. That last one needs no signature.
+- **"Sent" is said only of an amount that was read.** The token moves an encrypted 0 when a balance is too small, and the transaction still
+  succeeds. After the transaction is final the browser waits for a balance handle that differs from the one before, and decrypts it with
+  the amount in the transfer's event. What cannot be read is called not confirmed.
+- **No second transfer by accident.** From the moment the wallet gets a transfer until it is settled there is no form. After a wallet that
+  gives no clear answer, a reload, or a transaction that does not become final, the visitor first says that they have looked in the wallet. For the reload
+  the tab keeps one mark in `sessionStorage`, without address, amount or transaction; `localStorage` is not used. If the browser
+  does not keep the mark, nothing is sent.
+- **Before the wallet opens** the gas is estimated, and compared at 1.3 times the estimate with the tBNB of the address, as in 3.6.
+- The link on the slip of a paid order carries nothing: no address, no amount, no order.
+
+Against the mock and on the local simulation no real wallet is offered. **Tested with stand-ins only** (no real wallet has been tried): `web/test/support/wallet.ts` and `web/e2e/wallet.ts` play the wallet,
+`web/mock/ledger.ts` plays the token and Zama. Real, and only reading: `pnpm e2e:fhe` runs the page's own session with a stand-in that signs with the
+published checker key, decrypts an amount the token really moved, is refused another address's balance, and has chain 97 estimate a transfer encrypted
+that way. Two `@network` tests read chain 97 through the page.
 
 ---
 
@@ -693,6 +728,7 @@ and the failure codes of section 8. Elapsed time is computed from `serverTime`, 
 | `clientRunId`, chosen amount, signed quote, run id | same | yes, they are the request |
 | Decrypted values | memory only | never |
 | FHE transport keys and decryption permits | the SDK's `MemoryStorage` | permits go to Zama's relayer |
+| `/balance`: "this tab handed a transfer to a wallet", as the single character `1` | `sessionStorage`, until the transfer is settled or the visitor has looked | never |
 
 ### 6.5 The checks in the browser
 
@@ -1024,8 +1060,8 @@ in package 0: `next` 16.5.3, `react` and `react-dom` 19.3.1, `tailwindcss` and `
 0.2.13 from its `/noir-wallet` and `/core` entry points; button on `/pay`; unit test with a fake provider; one
 real payment by the owner.
 
-**Stretch, in this order, only when everything above is done:** connect an EVM wallet on `/pay` to decrypt the
-recipient's balance; the "last 20 runs" list with median times on `/`; a random extra delay per release to blur
+**Stretch, in this order, only when everything above is done:** connect an EVM wallet to decrypt the
+recipient's balance (built on 28 December as `/balance`, 4.3); the "last 20 runs" list with median times on `/`; a random extra delay per release to blur
 the timing link.
 
 **Cut first, in this order, if time runs short:**

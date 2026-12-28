@@ -27,3 +27,5 @@ export const bscAddress = (a: string) => `https://testnet.bscscan.com/address/${
 export const zcashTx = (txid: string) => `https://testnet.zecblock.com/tx/${txid}`;
 /** Fewer blocks than this are not enough for the wallet's two windows, its proof and a block. */
 export const NOIR_BLOCKS = 10;
+/** For how long a signature on /balance lets this tab read, in days. The least Zama's permit can name; the SDK's own default is 30. */
+export const PERMIT_DAYS = 1;

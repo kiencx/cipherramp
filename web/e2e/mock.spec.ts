@@ -1,7 +1,9 @@
 // The live page against the mock API: the main path and the states of docs/DESIGN-G2.md sections 2 and 8.
 import { expect, type Page, test } from '@playwright/test';
 import { COOKIE, type Scenario } from '../mock/scenarios';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { noSidewaysScroll, picture, RECORDED_LABEL, tapTargets, watch } from './support';
+import { putWallet, type StandInWallet, walletCalls, walletDoes } from './wallet';
 
 const RUN = 'Run a real testnet payment';
 async function open(page: Page, scenario: Scenario, path = '/', speed = 20) {
@@ -235,6 +237,9 @@ test('/pay: request, reload, payment, receipt', async ({ page }) => {
   await expect(pay).toHaveCount(0);
   await expect(block(page, 'Pay with it')).toHaveCount(0);
   await expect(block(page, 'Using this balance')).toContainText('This page has no key for that address, so it cannot show or move them.');
+  await tapTargets(page);
+  // The way to /balance, with nothing about the order in the address.
+  await expect(block(page, 'Using this balance').getByRole('link', { name: 'See and use this balance with your wallet' })).toHaveAttribute('href', '/balance');
   await noSidewaysScroll(page);
   await shot(page, 'pay-done');
   await page.getByRole('button', { name: 'Remove this order and start another' }).click();
@@ -423,6 +428,10 @@ for (const [scenario, text] of [
     await order(page, scenario, scenario === 'own-unpaid' ? 60 : 20);
     await expect(page.locator('.slip')).toContainText(text, { timeout: 60_000 });
     await expect(page.getByRole('link', { name: 'Open in a Zcash wallet' })).toHaveCount(0);
+    // Released, so the dollars are there even when the receipt cannot be read; in the other states nothing was released.
+    const link = page.getByRole('link', { name: 'See and use this balance with your wallet' });
+    await expect(link).toHaveCount(scenario === 'own-relayer-down' ? 1 : 0);
+    if (scenario === 'own-relayer-down') expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await noSidewaysScroll(page);
     await shot(page, `pay-${scenario}`);
   });
@@ -581,4 +590,244 @@ test('/status: up, down and the desk’s report', async ({ page }) => {
   await tapTargets(page);
   await noSidewaysScroll(page);
   await shot(page, 'status');
+});
+
+// ---- /balance. The wallet is a stand-in (e2e/wallet.ts), chain 97 and Zama are the mock's ledger. No real wallet was used.
+const SHOW = 'Show my balance';
+const SEND = 'Encrypt and send';
+const fresh = () => privateKeyToAccount(generatePrivateKey()).address;
+const balance = (page: Page) => page.locator('[data-balance]');
+const outcome = (page: Page) => page.locator('[data-send]');
+async function connected(page: Page, scenario: Scenario = 'happy', how: Partial<StandInWallet> = {}, speed = 20): Promise<string> {
+  const account = how.account ?? fresh();
+  await putWallet(page, { account, ...how });
+  await open(page, scenario, '/balance', speed);
+  await page.getByRole('button', { name: `Connect ${how.name ?? 'Stand-in'}` }).click();
+  await expect(page.getByRole('button', { name: `Copy address ${account}` })).toBeVisible();
+  return account;
+}
+async function shown(page: Page, scenario: Scenario = 'happy', how: Partial<StandInWallet> = {}, speed = 20): Promise<string> {
+  const account = await connected(page, scenario, how, speed);
+  await page.getByRole('button', { name: SHOW }).click();
+  await expect(balance(page).locator('mark')).toHaveText('0.3105');
+  return account;
+}
+async function fill(page: Page, to = fresh(), amount = '0.05'): Promise<string> {
+  await page.getByLabel('BNB Chain address that receives it').fill(to);
+  await page.getByLabel('Amount in cUSDCMock').fill(amount);
+  return to;
+}
+async function looksRight(page: Page, name: string) {
+  await tapTargets(page);
+  await noSidewaysScroll(page);
+  await shot(page, `balance-${name}`);
+}
+
+test('/balance: from the wallet to a transfer whose amount was read, and nothing else is asked of the wallet', async ({ page }) => {
+  const errors = watch(page);
+  const account = fresh();
+  await putWallet(page, { account });
+  await open(page, 'happy', '/balance');
+  const connect = page.getByRole('button', { name: 'Connect Stand-in' });
+  await expect(connect).toBeVisible();
+  expect(await walletCalls(page)).toEqual([]); // nothing by itself
+  await expect(page.getByText('This is a testnet. Anyone can make these test dollars')).toBeVisible();
+  await looksRight(page, 'start');
+  await connect.click();
+  await expect(page.getByText('sign a message')).toBeVisible();
+  expect(await walletCalls(page, 'eth_signTypedData_v4')).toEqual([]);
+  await looksRight(page, 'connected');
+  await page.getByRole('button', { name: SHOW }).click();
+  await expect(balance(page).locator('mark')).toHaveText('0.3105');
+  await expect(balance(page)).toContainText('0.0002 tBNB for gas');
+  const to = await fill(page);
+  await looksRight(page, 'read');
+  await page.getByRole('button', { name: SEND }).dblclick();
+  await expect(outcome(page)).toContainText('Sent 0.05 cUSDCMock', { timeout: 30_000 });
+  await expect(outcome(page)).toContainText('Gas: 0.0000581914 tBNB');
+  await expect(outcome(page).getByRole('button', { name: `Copy address ${to}` })).toBeVisible();
+  await expect(balance(page).locator('mark')).toHaveText('0.2605');
+  await expect(page.getByLabel('Amount in cUSDCMock')).toHaveValue('');
+  await looksRight(page, 'sent');
+  const sent = await walletCalls(page, 'eth_sendTransaction');
+  expect(sent).toHaveLength(1);
+  expect(sent[0]!.params).toEqual([{ from: account, to: '0xbD875FBC6048461f703691793049Da082CeF9e78', data: expect.stringMatching(/^0x[0-9a-f]+$/), value: '0x0', chainId: '0x61', gas: '0xb8b78', gasPrice: '0x7270e00' }]);
+  expect([...new Set((await walletCalls(page)).map((c) => c.method))].sort()).toEqual(['eth_accounts', 'eth_chainId', 'eth_requestAccounts', 'eth_sendTransaction', 'eth_signTypedData_v4']);
+  expect(await walletCalls(page, 'eth_signTypedData_v4')).toHaveLength(1);
+  expect(page.url()).toBe('http://127.0.0.1:3210/balance');
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+  expect(errors).toEqual([]);
+});
+
+test('/balance: no wallet, a wallet of the old kind, and two wallets', async ({ page, context }) => {
+  await open(page, 'happy', '/balance');
+  await expect(page.locator('[data-no-wallet]')).toContainText('No wallet was found in this browser.');
+  await expect(page.locator('main button')).toHaveCount(0); // no dead button
+  await looksRight(page, 'no-wallet');
+  const old = await context.newPage();
+  await connected(old, 'happy', { announces: false, name: 'Browser wallet' });
+  await old.close();
+  const two = await context.newPage();
+  const [a, b] = [fresh(), fresh()];
+  await putWallet(two, { name: 'Wallet A', account: a });
+  await putWallet(two, { name: 'Wallet B', account: b });
+  await two.goto('/balance');
+  await expect(two.getByRole('button', { name: /^Connect / })).toHaveText(['Connect Wallet A', 'Connect Wallet B']);
+  await looksRight(two, 'two-wallets');
+  await two.getByRole('button', { name: 'Connect Wallet B' }).click();
+  await expect(two.getByRole('button', { name: `Copy address ${b}` })).toBeVisible();
+  expect((await walletCalls(two)).filter((c) => c.wallet === 'Wallet A')).toEqual([]);
+});
+
+test('/balance: a no at each question, and the way back', async ({ page, context }) => {
+  await putWallet(page, { account: fresh(), connect: 'declines' });
+  await open(page, 'happy', '/balance');
+  await page.getByRole('button', { name: 'Connect Stand-in' }).click();
+  await expect(page.locator('.order [role="alert"]')).toHaveText('You declined in your wallet. This page knows none of your addresses.');
+  await expect(page.getByRole('button', { name: 'Connect Stand-in' })).toBeEnabled();
+  const sign = await context.newPage();
+  await connected(sign, 'happy', { sign: 'declines' });
+  await sign.getByRole('button', { name: SHOW }).click();
+  await expect(sign.locator('.status')).toHaveText('You declined the signature, so nothing was decrypted. The balance is not known. That does not mean it is 0.');
+  await expect(balance(sign)).toHaveCount(0);
+  await expect(sign.getByRole('button', { name: 'Try again' })).toBeEnabled();
+  await expect(sign.getByText('Your wallet will ask you to sign a message.')).toBeVisible(); // said again before the next question
+  await looksRight(sign, 'sign-declined');
+  await sign.close();
+  const send = await context.newPage();
+  await shown(send, 'happy', { send: 'declines' });
+  await fill(send);
+  await send.getByRole('button', { name: SEND }).click();
+  await expect(outcome(send)).toHaveText('You declined in your wallet. Nothing was sent.');
+  await expect(send.getByLabel('Amount in cUSDCMock')).toHaveValue('0.05'); // what was typed is still there
+  await expect(send.getByRole('button', { name: SEND })).toBeEnabled();
+});
+
+test('/balance: another network, one button, also when the wallet does not know chain 97', async ({ page }) => {
+  await connected(page, 'happy', { chain: '0x1', knows: ['0x1'] });
+  await expect(page.getByText('another one, chain 1')).toBeVisible();
+  await expect(page.getByRole('button', { name: SHOW })).toHaveCount(0);
+  await looksRight(page, 'wrong-network');
+  await page.getByRole('button', { name: 'Switch to BNB Smart Chain testnet' }).click();
+  await expect(page.getByRole('button', { name: SHOW })).toBeVisible();
+  expect((await walletCalls(page)).map((c) => c.method)).toEqual(expect.arrayContaining(['wallet_switchEthereumChain', 'wallet_addEthereumChain']));
+  await page.getByRole('button', { name: SHOW }).click();
+  await expect(balance(page).locator('mark')).toHaveText('0.3105');
+  await walletDoes(page, 'move', '0x1');
+  await expect(balance(page)).toHaveCount(0);
+  await expect(page.locator('.order [role="alert"]')).toContainText('The account or the network of your wallet changed');
+});
+
+test('/balance: another account: the number is gone in the same moment, and a transfer under way is stopped', async ({ page }) => {
+  await shown(page);
+  await fill(page);
+  await page.getByRole('button', { name: SEND }).click();
+  await expect(outcome(page)).toContainText(/encrypts the amount|Looking whether/);
+  const other = fresh();
+  await walletDoes(page, 'select', other);
+  await expect(page.getByRole('button', { name: `Copy address ${other}` })).toBeVisible();
+  await expect(page.getByText('0.3105')).toHaveCount(0);
+  await expect(page.locator('.order [role="alert"]')).toContainText('nothing was sent');
+  await looksRight(page, 'account-changed');
+  await page.waitForTimeout(1_500); // longer than the encryption of the mock
+  expect(await walletCalls(page, 'eth_sendTransaction')).toEqual([]);
+  await walletDoes(page, 'select', '');
+  await expect(page.getByRole('button', { name: 'Connect Stand-in' })).toBeVisible();
+});
+
+for (const [scenario, text] of [
+  ['hold-zama-down', 'Zama’s network or a public server did not answer. The balance is not known. That does not mean it is 0.'],
+  ['hold-no-right', 'On BNB Chain this address is not on the access list of its balance value, so it was not decrypted. The balance is not known. That does not mean it is 0.'],
+] as [Scenario, string][]) {
+  test(`/balance: ${scenario}`, async ({ page }) => {
+    await connected(page, scenario);
+    await page.getByRole('button', { name: SHOW }).click();
+    await expect(page.locator('.status')).toHaveText(text);
+    await expect(balance(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: SEND })).toHaveCount(0);
+    await looksRight(page, scenario);
+  });
+}
+
+test('/balance: an address that never held the token is told so, without a signature', async ({ page }) => {
+  await connected(page, 'hold-never');
+  await page.getByRole('button', { name: SHOW }).click();
+  await expect(balance(page)).toContainText('This address has never held this token.');
+  await expect(balance(page).locator('mark')).toHaveCount(0);
+  expect(await walletCalls(page, 'eth_signTypedData_v4')).toEqual([]);
+  await looksRight(page, 'never');
+});
+
+test('/balance: the form refuses what cannot be sent, by keyboard', async ({ page }) => {
+  const me = await shown(page);
+  const [to, amount] = [page.getByLabel('BNB Chain address that receives it'), page.getByLabel('Amount in cUSDCMock')];
+  await amount.focus();
+  await page.keyboard.press('Enter');
+  await expect(to).toBeFocused();
+  await expect(page.locator('form [role="alert"]')).toHaveText(['Enter an address.', 'Enter an amount.']);
+  for (const [a, why] of [[me, 'This is the address you send from.'], [`0x${'0'.repeat(40)}`, 'Nobody has the zero address.'], ['0xbD875FBC6048461f703691793049Da082CeF9e78', 'the token’s own contract'], ['0x12', 'A BNB Chain address is 0x and 40 characters']] as const) {
+    await to.fill(a);
+    await expect(page.locator('form [role="alert"]').first()).toContainText(why);
+  }
+  await to.fill(fresh());
+  for (const [n, why] of [['0', 'more than 0'], ['-1', 'as a number with a point'], ['1e3', 'as a number with a point'], ['0,05', 'as a number with a point'], ['0.0000001', '6 decimals'], ['0.310501', 'more than the balance of 0.3105']] as const) {
+    await amount.fill(n);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('form [role="alert"]')).toContainText(why);
+    await expect(amount).toBeFocused();
+  }
+  await looksRight(page, 'form-errors');
+  expect(await walletCalls(page, 'eth_sendTransaction')).toEqual([]);
+});
+
+for (const [scenario, text, name] of [
+  ['hold-no-gas', 'There is too little tBNB for the gas. It may need up to 0.00007566 tBNB, and this address has 0.00001. Nothing was sent.', null],
+  ['hold-refused', 'The token would refuse this transfer. Nothing was sent.', null],
+  ['hold-reverts', 'The transaction failed on BNB Chain. No dollars moved; the gas was used.', null],
+  ['hold-zero', 'No dollars were sent. The transaction went through, but the token moved an encrypted 0 instead of 0.05.', null],
+  ['hold-unread', 'The transaction is final, but how much it moved is not confirmed.', 'Read it again'],
+  ['hold-lost', 'Not final after three minutes.', 'Look for it again'],
+] as [Scenario, string, string | null][]) {
+  test(`/balance: ${scenario}`, async ({ page }) => {
+    await shown(page, scenario, {}, 40);
+    await fill(page);
+    await page.getByRole('button', { name: SEND }).click();
+    await expect(outcome(page)).toContainText(text, { timeout: 30_000 });
+    await expect(outcome(page)).not.toContainText('Sent 0.05');
+    if (name) {
+      await expect(page.getByRole('button', { name })).toBeVisible();
+      await expect(page.getByRole('button', { name: SEND })).toHaveCount(0); // no second transfer is offered
+    }
+    expect((await walletCalls(page, 'eth_sendTransaction')).length).toBe(['hold-no-gas', 'hold-refused'].includes(scenario) ? 0 : 1);
+    await looksRight(page, scenario);
+  });
+}
+
+test('/balance: the wallet does not answer, then a reload: nothing is sent by itself, and the visitor looks first', async ({ page }) => {
+  await shown(page, 'happy', { send: 'waits' });
+  await fill(page);
+  await page.getByRole('button', { name: SEND }).click();
+  await expect(page.getByText('The transfer is in your wallet.')).toBeVisible();
+  await expect(page.getByRole('button', { name: SEND })).toHaveCount(0);
+  await looksRight(page, 'wallet-asks');
+  await page.reload();
+  await expect(page.getByText('This tab has handed a transfer to your wallet before.')).toBeVisible();
+  await page.getByRole('button', { name: 'Connect Stand-in' }).click();
+  await page.getByRole('button', { name: SHOW }).click();
+  await expect(balance(page).locator('mark')).toHaveText('0.3105');
+  await expect(page.getByRole('button', { name: SEND })).toHaveCount(0);
+  await looksRight(page, 'after-reload');
+  await page.getByRole('button', { name: 'I have looked in my wallet' }).click();
+  await page.getByRole('button', { name: SHOW }).click(); // the balance is read again before anything can be sent
+  await expect(page.getByRole('button', { name: SEND })).toBeVisible();
+  expect(await walletCalls(page, 'eth_sendTransaction')).toEqual([]);
+});
+
+test('/balance: an answer that does not say what became of it', async ({ page }) => {
+  await shown(page, 'happy', { send: 'breaks' });
+  await fill(page);
+  await page.getByRole('button', { name: SEND }).click();
+  await expect(outcome(page)).toContainText('Your wallet gave no clear answer. It said: Internal error. The transfer may have been sent.');
+  await expect(page.getByRole('button', { name: SEND })).toHaveCount(0);
+  await looksRight(page, 'unknown');
 });

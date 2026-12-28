@@ -9,6 +9,7 @@ import { DEMO_ZAT, DESK, LIMITS, OWN_ZAT, PAY_TO, RATE, TOKEN } from '../lib/con
 import type { CreateRun, EventCode, ProblemCode, RunEvent, RunState, RunView } from '@cipherramp/protocol/api';
 import { nullifierOf } from '@cipherramp/protocol/nullifier';
 import { memoFor, payoutFor, type Quote, quoteDigest, quoteToJson, type SignedQuote, typedQuote } from '@cipherramp/protocol/quote';
+import { hold } from './ledger';
 import { COOKIE, type MockSettings, parseSettings, type Scenario } from './scenarios';
 
 const TIP = 4_772_310;
@@ -244,6 +245,8 @@ function status({ scenario }: MockSettings, now: number): FullStatus {
 async function chain(path: string[], request: Request, now: number, scenario: Scenario): Promise<Response> {
   const runs = [...world.runs.values()];
   const [what, id] = path;
+  const held = hold(what ?? '', id, () => request.json(), now, scenario);
+  if (held) return json(await held);
   if (what === 'info') return json({ token: scenario === 'other-token' ? OTHER_TOKEN : TOKEN, quoteSigner: privateKeyToAccount(world.signer).address, maxOrder: String(LIMITS.maxOrder), gasDrip: String(LIMITS.gasDrip) });
   if (what === 'now') return json({ now: Math.floor(now / 1000) });
   if (what === 'order') {

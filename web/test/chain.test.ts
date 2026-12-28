@@ -1,7 +1,7 @@
 // The browser's readers when the public servers of BNB Chain disagree or are down. The servers are played by `fetch`.
 import { type Hex, toEventSelector } from 'viem';
 import { afterEach, expect, it, vi } from 'vitest';
-import { deskReader } from '../lib/chain';
+import { deskReader, holderChain } from '../lib/chain';
 import { TOKEN } from '../lib/config';
 import { RPC_URLS } from '../lib/endpoints';
 import { answering } from '../lib/fhe';
@@ -83,3 +83,38 @@ it('Zama’s SDK gets the first server that answers', async () => {
   expect(await answering(['http://127.0.0.1:1'])).toBe('http://127.0.0.1:1');
   expect(asked).toEqual([]);
 });
+
+// What /balance reads.
+const handle = `0x${'cd'.repeat(32)}`;
+/** Every server says the same; `estimate`: its answer to eth_estimateGas. */
+function one(estimate: object = { result: '0x8e170' }, more: Record<string, object> = {}) {
+  const asked: { method: string; params: unknown[] }[] = [];
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const { id, method, params } = JSON.parse(input instanceof Request ? await input.text() : String(init!.body));
+    asked.push({ method, params });
+    const says: Record<string, object> = {
+      eth_chainId: { result: '0x61' }, eth_blockNumber: { result: '0x100' }, eth_call: { result: handle }, eth_getBalance: { result: '0x7' }, eth_gasPrice: { result: '0x5f5e100' }, eth_estimateGas: estimate, ...more,
+    };
+    return Response.json({ jsonrpc: '2.0', id, ...says[method] });
+  });
+  return asked;
+}
+const someone = `0x${'1'.repeat(40)}` as Hex;
+it('the balance after a transfer is read five blocks below the newest, and never from a server that is behind the transfer', async () => {
+  const asked = one();
+  expect(await holderChain().holding(someone, 251n)).toEqual({ handle, wei: 7n });
+  expect(asked.filter((a) => a.method !== 'eth_blockNumber' && a.method !== 'eth_chainId').map((a) => [a.method, a.params.at(-1)])).toEqual(expect.arrayContaining([['eth_call', '0xfb'], ['eth_getBalance', '0xfb']]));
+  await expect(holderChain().holding(someone, 252n)).rejects.toThrow('behind');
+});
+it('a server that fails is no balance of zero', async () => {
+  one(undefined, { eth_call: { error: { code: -32000, message: 'header not found' } } });
+  await expect(holderChain().holding(someone)).rejects.toThrow();
+});
+it('the cost of a transfer; a revert is a refusal of the token, any other error is not', async () => {
+  one();
+  expect(await holderChain().cost(someone, '0x12')).toEqual({ gas: 582_000n, price: 100_000_000n, wei: 7n });
+  one({ error: { code: 3, message: 'execution reverted' } });
+  expect(await holderChain().cost(someone, '0x12')).toBe('refused');
+  one({ error: { code: -32005, message: 'limit exceeded' } });
+  await expect(holderChain().cost(someone, '0x12')).rejects.toThrow();
+}, 20_000);

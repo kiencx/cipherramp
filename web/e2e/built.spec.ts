@@ -1,8 +1,10 @@
 // The production build with no back end: recorded mode, headers, and that the mock is not there.
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { formatUnits } from 'viem';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { RPC_URLS } from '../lib/endpoints';
 import { COOKIE } from '../mock/scenarios';
+import { putWallet, walletCalls } from './wallet';
 import { noSidewaysScroll, picture, RECORDED_LABEL, recorded, tapTargets, watch } from './support';
 
 const usd = formatUnits(BigInt(recorded.quote.payout), 6);
@@ -51,7 +53,7 @@ test('the page is readable without scripts and without styles', async ({ browser
 test('headers on every page, no mock, no FHE code at first', async ({ page, request }) => {
   await page.context().addCookies([{ name: COOKIE, value: encodeURIComponent('happy|20'), url: 'http://127.0.0.1:3211' }]);
   const nonces = new Set<string>();
-  for (const path of ['/', '/recorded', '/pay', '/status', `/run/${'a'.repeat(32)}`, '/nothing-here']) {
+  for (const path of ['/', '/recorded', '/pay', '/balance', '/status', `/run/${'a'.repeat(32)}`, '/nothing-here']) {
     const h = (await request.get(path)).headers();
     const csp = h['content-security-policy']!;
     nonces.add(/'nonce-([^']+)'/.exec(csp)![1]!);
@@ -59,7 +61,7 @@ test('headers on every page, no mock, no FHE code at first', async ({ page, requ
     expect(csp).not.toContain("'unsafe-eval'");
     expect([h['cross-origin-opener-policy'], h['cross-origin-embedder-policy'], h['x-content-type-options']]).toEqual(['same-origin', 'credentialless', 'nosniff']);
   }
-  expect(nonces.size).toBe(6);
+  expect(nonces.size).toBe(7);
   expect((await request.get('/api/status')).status()).toBe(503); // no machine is set
   for (const path of ['/api/mock/info', '/api/runs', '/api/status?x=1', '/fhe-check']) expect((await request.get(path)).status(), path).toBe(404);
   expect((await request.post('/api/runs', { data: '{}', headers: { 'content-type': 'text/plain' } })).status()).toBe(400);
@@ -181,4 +183,55 @@ test('/pay without a desk takes no order and says so', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Lock the dollars' })).toBeDisabled();
   await tapTargets(page);
   await noSidewaysScroll(page);
+});
+
+/** How much script the page has loaded so far. Zama's code alone is several megabytes. */
+const scripts = (page: Page): Promise<number> =>
+  page.evaluate(() => (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).filter((r) => r.name.endsWith('.js')).reduce((n, r) => n + r.decodedBodySize, 0));
+test('/balance without a wallet says what is needed, and loads nothing of Zama’s', async ({ page }) => {
+  const errors = watch(page);
+  const asked = new Set<string>();
+  page.on('request', (r) => asked.add(new URL(r.url()).origin));
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Your balance' }).click(); // in the footer of every page
+  await expect(page.locator('[data-no-wallet]')).toContainText('No wallet was found in this browser.');
+  await expect(page.locator('main button')).toHaveCount(0);
+  await page.waitForLoadState('networkidle');
+  expect([...asked]).toEqual(['http://127.0.0.1:3211']);
+  expect(await scripts(page)).toBeLessThan(900_000);
+  await tapTargets(page);
+  await noSidewaysScroll(page);
+  expect(errors).toEqual([]);
+});
+
+// The real chain 97 and Zama's real code, with a stand-in for the wallet that holds no key. The address is the one the recorded run paid.
+test('/balance reads a real balance as a ciphertext and asks for the right to read this token only, for one day @network', async ({ page }) => {
+  await putWallet(page, { account: recorded.quote.recipient, sign: 'declines' });
+  await page.goto('/balance');
+  await page.getByRole('button', { name: 'Connect Stand-in' }).click();
+  await expect(page.getByRole('button', { name: 'Show my balance' })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const before = await scripts(page);
+  expect(before).toBeLessThan(900_000); // Zama's code comes only with the next click
+  await page.getByRole('button', { name: 'Show my balance' }).click();
+  await expect(page.locator('.status')).toContainText('You declined the signature, so nothing was decrypted.', { timeout: 80_000 });
+  const after = await scripts(page);
+  console.log(`/balance: ${before} bytes of script before the click, ${after} after it`);
+  expect(after).toBeGreaterThan(before + 500_000); // so that this way of counting sees it
+  const calls = await walletCalls(page, 'eth_signTypedData_v4');
+  expect(calls).toHaveLength(1);
+  const typed = JSON.parse(calls[0]!.params![1]) as { domain: Record<string, unknown>; primaryType: string; message: Record<string, unknown> };
+  expect([calls[0]!.params![0], typed.primaryType, Number(typed.domain.chainId), typed.message.contractAddresses, typed.message.durationDays]).toEqual([
+    recorded.quote.recipient, 'UserDecryptRequestVerification', 97, ['0xbD875FBC6048461f703691793049Da082CeF9e78'], '1',
+  ]);
+  expect(await walletCalls(page, 'eth_sendTransaction')).toEqual([]);
+});
+
+test('/balance: an address that never held the token, read from the real chain @network', async ({ page }) => {
+  await putWallet(page, { account: privateKeyToAccount(generatePrivateKey()).address });
+  await page.goto('/balance');
+  await page.getByRole('button', { name: 'Connect Stand-in' }).click();
+  await page.getByRole('button', { name: 'Show my balance' }).click();
+  await expect(page.locator('[data-balance]')).toContainText('This address has never held this token.', { timeout: 60_000 });
+  await expect(page.locator('[data-balance]')).toContainText('It has 0 tBNB.');
 });

@@ -1,5 +1,5 @@
 // Chain 97, read by the browser itself through public RPCs. Never through this site's API.
-import { type Address, BlockNotFoundError, createPublicClient, decodeEventLog, fallback, type Hex, http, isAddressEqual, parseEventLogs, type PublicClient, TransactionReceiptNotFoundError } from 'viem';
+import { type Address, BaseError, BlockNotFoundError, createPublicClient, decodeEventLog, ExecutionRevertedError, fallback, type Hex, http, isAddressEqual, parseEventLogs, type PublicClient, TransactionReceiptNotFoundError } from 'viem';
 import { bscTestnet } from 'viem/chains';
 import { DESK, TOKEN } from './config';
 import { RPC_URLS } from './endpoints';
@@ -113,5 +113,38 @@ export function deskReader(only?: PublicClient): DeskReader {
     now: async () => Number((await client.getBlock({ blockTag: 'latest' })).timestamp),
     balanceHandle: (account) => client.readContract({ address: TOKEN, abi: tokenAbi, functionName: 'confidentialBalanceOf', args: [account] }),
     gas: (address) => client.getBalance({ address }),
+  };
+}
+
+/** What /balance reads besides `DeskReader.receipt`, for an address whose key is in the visitor's own wallet. */
+export interface HolderChain {
+  /** The balance as a ciphertext, and the tBNB. `since`: as of a block that is not older than this one. Throws when no server can say. */
+  holding(account: Address, since?: bigint): Promise<{ handle: Hex; wei: bigint }>;
+  /** What a call of the token would cost its sender, and what they have. 'refused': the token would revert it. */
+  cost(from: Address, data: Hex): Promise<{ gas: bigint; price: bigint; wei: bigint } | 'refused'>;
+}
+export function holderChain(client: PublicClient = publicClient()): HolderChain {
+  return {
+    async holding(account, since) {
+      let at = {};
+      if (since !== undefined) {
+        // A few blocks below the newest, so that the server that answers next has it too.
+        const settled = (await client.getBlockNumber({ cacheTime: 0 })) - 5n;
+        if (settled < since) throw new Error('that server is behind');
+        at = { blockNumber: settled };
+      }
+      const [handle, wei] = await Promise.all([
+        client.readContract({ address: TOKEN, abi: tokenAbi, functionName: 'confidentialBalanceOf', args: [account], ...at }), client.getBalance({ address: account, ...at }),
+      ]);
+      return { handle, wei };
+    },
+    async cost(from, data) {
+      const reverted = (e: unknown) => {
+        if (e instanceof BaseError && e.walk((x) => x instanceof ExecutionRevertedError)) return null;
+        throw e;
+      };
+      const [gas, price, wei] = await Promise.all([client.estimateGas({ account: from, to: TOKEN, data }).catch(reverted), client.getGasPrice(), client.getBalance({ address: from })]);
+      return gas === null ? 'refused' : { gas, price, wei };
+    },
   };
 }

@@ -1,7 +1,7 @@
 // User decryption and encryption in the browser through Zama's SDK. Everything heavy is loaded with import(), after the first paint;
 // nothing here may be imported by a page statically except these small functions.
-import type { Address, Hex, LocalAccount, PublicClient } from 'viem';
-import { TOKEN } from './config';
+import type { Address, Hex, LocalAccount, PublicClient, Transport } from 'viem';
+import { PERMIT_DAYS, TOKEN } from './config';
 import { RPC_URLS } from './endpoints';
 import { SIM } from './sim';
 import { tokenAbi } from '@cipherramp/protocol/abi';
@@ -52,21 +52,27 @@ export function wallet(key: Hex): Promise<Wallet> {
   return w;
 }
 async function build(key: Hex): Promise<Wallet> {
-  const [{ cleartext, MemoryStorage, ZamaSDK }, { bscTestnet: zamaChain }, { web }, { createConfig }, viem, { privateKeyToAccount }, { bscTestnet }] = await load();
+  const code = await load();
+  const account = code[5].privateKeyToAccount(key);
+  return { ...(await assemble(code, account)), account };
+}
+/** `elsewhere`: the key is not here, and its signatures come through this transport. */
+async function assemble(code: Awaited<ReturnType<typeof load>>, account: LocalAccount | Address, elsewhere?: Transport): Promise<Pick<Wallet, 'sdk' | 'client'>> {
+  const [{ cleartext, MemoryStorage, ZamaSDK }, { bscTestnet: zamaChain }, { web }, { createConfig }, viem, , { bscTestnet }] = code;
   const network = await answering(RPC_URLS);
   const transport = viem.fallback([network, ...RPC_URLS.filter((u) => u !== network)].map((u) => viem.http(u, { timeout: 30_000 })));
   const chain = { ...zamaChain, network, ...(SIM ? { executorAddress: HOST.executor.address } : {}) };
-  const account = privateKeyToAccount(key);
   const client = viem.createPublicClient({ chain: bscTestnet, transport }) as PublicClient;
   const sdk = new ZamaSDK(
     createConfig({
-      chains: [chain], publicClient: client, walletClient: viem.createWalletClient({ account, chain: bscTestnet, transport }),
+      chains: [chain], publicClient: client, walletClient: viem.createWalletClient({ account, chain: bscTestnet, transport: elsewhere ?? transport }),
       storage: new MemoryStorage(), // permits and transport keys stay in memory
+      ...(elsewhere ? { permitTTL: PERMIT_DAYS, transportKeyPairTTL: PERMIT_DAYS * 86_400 } : {}),
       // On the local fork there is no Zama network: the SDK then reads the fork's own store, after the same access checks.
       relayers: { [chain.id]: SIM ? cleartext() : web() },
     } as Parameters<typeof createConfig>[0]),
   );
-  return { sdk, client, account };
+  return { sdk, client };
 }
 export const openReader: OpenReader = async (key) => {
   const { sdk } = await wallet(key);
@@ -137,6 +143,33 @@ export async function senderOf(client: PublicClient, account: LocalAccount, encr
 export const openSender: OpenSender = async (key) => {
   const { sdk, client, account } = await wallet(key);
   return senderOf(client, account, encryptWith(sdk));
+};
+
+/** Reading and encrypting for an address whose key is in the visitor's own wallet (/balance). */
+export interface Holder {
+  /** Asks the wallet for the one signature that lets this tab read, unless it has it already. */
+  permit(): Promise<void>;
+  /** In the order asked. Throws like `Reader.decrypt`: never a guess. */
+  decrypt(handles: readonly Hex[]): Promise<bigint[]>;
+  encrypt: Encrypt;
+}
+export type AskWallet = (a: { method: string; params?: unknown }) => Promise<unknown>;
+export type OpenHolder = (account: Address, wallet: AskWallet) => Promise<Holder>;
+export const openHolder: OpenHolder = async (account, wallet) => {
+  const code = await load();
+  const { sdk } = await assemble(code, account, code[4].custom({ request: wallet }, { retryCount: 0 })); // a wallet is never asked again by itself
+  return {
+    permit: () => sdk.permits.grantPermit([TOKEN]),
+    async decrypt(handles) {
+      const values = (await sdk.decryption.decryptValues(handles.map((encryptedValue) => ({ encryptedValue, contractAddress: TOKEN })))) as Record<string, unknown>;
+      return handles.map((h) => {
+        const v = values[h];
+        if (typeof v !== 'bigint') throw new Error('the decryption returned no value');
+        return v;
+      });
+    },
+    encrypt: encryptWith(sdk),
+  };
 };
 
 /** The key has no right to the value, as against a server that is down. */

@@ -3,11 +3,12 @@
 import { ZERO_HANDLE } from '@cipherramp/protocol/constants';
 import { type Address, type Hex, parseEther } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import type { DeskReader, OnchainOrder, Receipt } from '../lib/chain';
+import type { DeskReader, HolderChain, OnchainOrder, Receipt } from '../lib/chain';
 import { group } from '../lib/format';
-import type { OpenReader, OpenSender } from '../lib/fhe';
+import type { OpenHolder, OpenReader, OpenSender } from '../lib/fhe';
 import type { Health } from '../lib/health';
-import { DESK } from '../lib/config';
+import { DESK, PERMIT_DAYS, TOKEN } from '../lib/config';
+import { type FoundWallet, isStandIn } from '../lib/wallet';
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 const asker = (fetcher: Fetch) => async (path: string, body?: unknown) => {
@@ -15,7 +16,7 @@ const asker = (fetcher: Fetch) => async (path: string, body?: unknown) => {
   if (!r.ok) throw new Error('the mock did not answer');
   return r.json();
 };
-export function mockWorld(fetcher: Fetch = (url, init) => fetch(url, init)): { chain: DeskReader; openReader: OpenReader; openSender: OpenSender; health: Health } {
+export function mockWorld(fetcher: Fetch = (url, init) => fetch(url, init)): { chain: DeskReader; openReader: OpenReader; openSender: OpenSender; health: Health; holding: { holder: HolderChain; open: OpenHolder; usable: (w: FoundWallet) => boolean } } {
   const ask = asker(fetcher);
   const chain: DeskReader = {
     async info() {
@@ -74,5 +75,37 @@ export function mockWorld(fetcher: Fetch = (url, init) => fetch(url, init)): { c
       return { ...a, gas: names.map(([name, use], i) => ({ name, use, address: DESK, wei: parseEther(a.gas[i]) })) };
     },
   };
-  return { chain, openReader, openSender, health };
+  const holder: HolderChain = {
+    async holding(a) {
+      const j = await ask(`hold-ing/${a}`);
+      return { handle: j.handle, wei: BigInt(j.wei) };
+    },
+    async cost(from, data) {
+      const j = await ask('hold-cost', { from, data });
+      return j === 'refused' ? j : { gas: BigInt(j.gas), price: BigInt(j.price), wei: BigInt(j.wei) };
+    },
+  };
+  /** Zama's part: the same message to sign as the SDK's, and then the mock's ledger. */
+  const open: OpenHolder = async (account, wallet) => {
+    let signed = false;
+    return {
+      async permit() {
+        if (signed) return;
+        const message = { publicKey: '0xdeadbeef', contractAddresses: [TOKEN], startTimestamp: String(Math.floor(Date.now() / 1000)), durationDays: String(PERMIT_DAYS), extraData: '0x00' };
+        const typed = { domain: { name: 'Decryption', version: '1', chainId: 97, verifyingContract: DESK }, primaryType: 'UserDecryptRequestVerification', types: {}, message };
+        await wallet({ method: 'eth_signTypedData_v4', params: [account, JSON.stringify(typed)] });
+        signed = true;
+      },
+      async decrypt(handles) {
+        const j = await ask('hold-decrypt', { account, handles });
+        if (j.error) throw Object.assign(new Error(j.error), { name: j.error });
+        return (j.values as string[]).map(BigInt);
+      },
+      async encrypt(amount, _, from) {
+        await new Promise((r) => setTimeout(r, 400));
+        return ask('hold-encrypt', { amount: String(amount), from });
+      },
+    };
+  };
+  return { chain, openReader, openSender, health, holding: { holder, open, usable: isStandIn } };
 }

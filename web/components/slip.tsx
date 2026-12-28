@@ -324,12 +324,20 @@ export function Slip({ model: m, notice, now, openReader, mock = false, head, re
       <p>{arrival.handle ? <>The {arrival.what} on BNB Chain is <Copy value={arrival.handle} what="ciphertext handle" />.</> : `The ${arrival.what} is not read yet.`}</p>
     )));
   }
-  if (m.visitorPays && own && arrival?.read === 'ok') {
-    blocks.push(b('Using this balance', null, (
+  // Released is enough: the receipt may not be readable yet, and the dollars are there.
+  if (m.visitorPays && own && arrival && (arrival.read === 'ok' || (arrival.read === 'no' && release?.checked))) {
+    const link = <p><a className="tall" href="/balance">See and use this balance with your wallet</a></p>;
+    blocks.push(b('Using this balance', null, arrival.read === 'ok' ? (
       <>
         <p>The dollars are at your address now{arrival.gas ? <>, with {bnb(arrival.gas)} tBNB for gas</> : null}. This page has no key for that address, so it cannot show or move them.</p>
         <p>Your wallet may not show them: an ERC-7984 balance is a ciphertext. To read or send them, an app asks your wallet to sign.</p>
-        <p>To see such a payment without code, use the <a href="/">one-button run</a>: its last step pays someone.</p>
+        {link}
+        <p>There you connect the wallet that holds the address above. To see such a payment without a wallet, use the <a href="/">one-button run</a>: its last step pays someone.</p>
+      </>
+    ) : (
+      <>
+        {link}
+        <p>There you connect the wallet that holds the address above.</p>
       </>
     )));
   }
