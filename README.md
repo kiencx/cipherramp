@@ -8,7 +8,7 @@ on neither chain, and you check that the dollars are locked for you before you p
 Runs on two public testnets: Zcash testnet and BNB Smart Chain testnet (chain 97). Test money only.
 
 > **Status, 28 December 2026.** Try it: **https://cipherramp.vercel.app**, one button, about three minutes, no
-> wallet needed. Or watch the [video, 2:14](https://youtu.be/kH_IQxIDjNs): one such run, and one order paid from Noir Wallet. The contract is live, and twenty-three real orders are recorded in this repository, nineteen of them
+> wallet needed. Or watch the [video, 2:14](https://youtu.be/kH_IQxIDjNs): one such run, and one order paid from Noir Wallet. The contract is live, and twenty-five real orders are recorded in this repository, twenty-one of them
 > paid and released, four of these from Noir Wallet. It is a testnet prototype: a test dollar, a fixed demo rate, and a desk you trust for one payment.
 > Why testnet: Zama plans its mainnet on BNB Chain for the first quarter of 2027, and on 25 December 2026 listed no encrypted dollar there.
 
@@ -20,7 +20,7 @@ Runs on two public testnets: Zcash testnet and BNB Smart Chain testnet (chain 97
 |---|---|---|
 | **Does the whole ZEC flow work?** | Yes, on both testnets: signed quote, encrypted lock, shielded payment, three confirmations, release | [Press the button](https://cipherramp.vercel.app), or [check an order without a key](#check-a-real-order-yourself) |
 | **What does it give someone who holds ZEC?** | They fund or pay any BNB Chain address and the amount stays off both public ledgers | The [shielded payment](https://testnet.zecblock.com/tx/c6cfd9f6d444428bac0cb149aed81701d8a03989ce8562d1a9ed88ced8387fd8) and the [release](https://testnet.bscscan.com/tx/0xfa82f6e4ddf83d972f63d27a245cd9a18be8169f4e47faec48c16506a04179f7) of one order: neither shows it |
-| **What does it give BNB Chain?** | An address that holds confidential dollars and gas, and can transact at once without having held BNB before | [A new address pays someone](https://testnet.bscscan.com/tx/0x79e4250229507b9da57e926a161fecc598373c503adf372d014b0ae8d6403096), amount encrypted, with the gas that came with its dollars |
+| **What does it give BNB Chain?** | An address that holds confidential dollars and gas, and can use other apps at once without having held BNB before. Shown on testnet, with test dollars that anyone can make | A new address [pays into the treasury](https://testnet.bscscan.com/tx/0x6c2c0fd72f59435c0bfb25402bcaed7d016f37022a8950060f483b83275086f3) of a council in Conclave and [votes](https://testnet.bscscan.com/tx/0x4c4e8c3644c9ae76aab4525c46e9794edcee779d195591b23d7dd1cda242ea37), another [deposits in veilline](https://testnet.bscscan.com/tx/0xd2eac18bd6efcd99c0db90161d3ee2692ec1ed561b889240dcf5e7f89c477173), each with only the gas of its order: [details](#where-the-dollars-can-be-spent) |
 | **Is it easy, and safe to use?** | One button without a wallet. With Noir Wallet, one button fills in address, amount and memo. You decrypt the lock before you pay | [`/pay`](https://cipherramp.vercel.app/pay) |
 | **Who would use it?** | People paid or paying in ZEC who do not want the amount public on BNB Chain. A wallet or shop could connect through a small API; none has yet | [Connect to it](#connect-to-it) |
 | **What is missing for real money?** | Zama's mainnet on BNB Chain, planned for the first quarter of 2027, a confidential dollar issued on it (none is listed yet), and a proof in place of trust in the desk | [Path to production](#path-to-production) |
@@ -35,13 +35,23 @@ Someone holds shielded ZEC and wants to fund or pay an address on BNB Chain. The
 today. Those we know end in an ordinary transfer of USDT or BNB: the amount and the new balance are public forever, and an
 address that received only a token also needs BNB before it can move anything. If a public amount is fine for you, use one of them.
 
+| Route | Amount public on Zcash? | Amount public on BNB Chain? | Money | Whom the payer must trust | Does the recipient need gas? |
+|---|---|---|---|---|---|
+| [Payee Only](https://github.com/duongnq2798/payee-only/blob/6b02cd12/README.md) | [Yes](https://blockchair.com/zcash/transaction/31e3d074dd6d9ec6513cc9759b336784b1d4c5f2ed9a7dc4daeb7d070f2e1c90): the output is transparent, the sender is not shown | [Yes](https://github.com/duongnq2798/payee-only/blob/6b02cd12/README.md?plain=1#L201) | **Real**, mainnet | [NEAR Intents](https://github.com/duongnq2798/payee-only/blob/6b02cd12/README.md?plain=1#L237) for the swap, then [contracts without an owner](https://github.com/duongnq2798/payee-only/blob/6b02cd12/README.md?plain=1#L61) | Not to be paid, [anyone can settle](https://github.com/duongnq2798/payee-only/blob/6b02cd12/README.md?plain=1#L51). To send the USDT on, BNB |
+| [Payhatch](https://github.com/promise-paula/payhatch/blob/feedd5f4/README.md) | [Yes](https://blockchair.com/zcash/transaction/192ca4884ecefe0381201a6280e5848d4fedf8d42a21053a5cd1de6e29c1e4e3), in the same way | [Yes](https://github.com/promise-paula/payhatch/blob/feedd5f4/README.md?plain=1#L151) | **Real**, mainnet | [NEAR Intents](https://github.com/promise-paula/payhatch/blob/feedd5f4/README.md?plain=1#L119) for the swap | Not to be paid. To send the USDT on, BNB |
+| [Underpass](https://github.com/linoxbt/Underpass/blob/d30cb3d1/README.md) | [Yes](https://blockchair.com/zcash/transaction/143ef9444e042c359d12637469abd510e8adc07f95971c6255e255960713a8b0), in the same way | [Yes](https://github.com/linoxbt/Underpass/blob/d30cb3d1/README.md?plain=1#L152) | **Real**, mainnet | [NEAR Intents](https://github.com/linoxbt/Underpass/blob/d30cb3d1/README.md?plain=1#L136) for the swap; its pool route also uses [0xbow's approval and relayer](https://github.com/linoxbt/Underpass/blob/d30cb3d1/README.md?plain=1#L155) | Not to be paid. It can [pay in BNB](https://github.com/linoxbt/Underpass/blob/d30cb3d1/README.md?plain=1#L140), which is gas; to send USDT on, BNB |
+| CipherRamp | [No](https://testnet.zecblock.com/tx/c6cfd9f6d444428bac0cb149aed81701d8a03989ce8562d1a9ed88ced8387fd8) | [No](https://testnet.bscscan.com/tx/0xfa82f6e4ddf83d972f63d27a245cd9a18be8169f4e47faec48c16506a04179f7) | **Test only**, two testnets | [Our desk](#what-you-still-have-to-trust), for the whole payment, and Zama's network for the encryption | No, gas comes with the dollars |
+
+We read the first three on 28 December 2026 and have run none of them. "Yes" on Zcash is what a public explorer shows of one payment that
+each of them names. **They do today what CipherRamp cannot: deliver real money.** What CipherRamp shows is the hidden amount, on test networks. [zec-desk](#not-the-first-of-its-kind) hides amounts as well, on Ethereum Sepolia.
+
 CipherRamp ends in a [confidential token](https://docs.zama.org) (ERC-7984) instead. ZEC holders keep the privacy of the
 amount when they leave the shielded pool.
 
 **For BNB Chain** every order ends at an address that can transact at once: it holds dollars and gas. Nothing crosses a bridge:
 the desk keeps the ZEC and pays from dollars it already has on BNB Chain. The dollars are the ERC-7984 test token in Zama's
-registry for this chain, not one of our own, so an app for that token could take them. We have shown a confidential payment
-from the new address, not yet the use in another app. **For ZEC** it is a reason to spend from the
+registry for this chain, not one of our own, so apps for that token can take them. On 28 December 2026 we did that in two apps of
+other teams, Conclave and veilline: [where the dollars can be spent](#where-the-dollars-can-be-spent). **For ZEC** it is a reason to spend from the
 shielded pool: pay or fund someone on BNB Chain without telling everyone how much.
 
 ## How an order works
@@ -122,9 +132,31 @@ Medians of the orders made by script, on one day and from one laptop: nine for t
 | Gas the desk sends to the recipient | 0.0002 tBNB (0.0005 in the orders measured) |
 | Gas you need | none |
 
+## Where the dollars can be spent
+
+Two brand-new addresses, each with nothing but the dollars and the gas of one CipherRamp order, used an app of another team on BNB
+testnet. We made both runs ourselves, on 28 December 2026. Those teams do not work with CipherRamp.
+
+| App | What the new address did | Its gas, of the 0.0002 tBNB that came with the order | Order and record |
+|---|---|---|---|
+| [Conclave](https://github.com/SannyDermawan/Conclave), by SannyDermawan: a treasury that a council votes on | [Paid 0.15 into the treasury](https://testnet.bscscan.com/tx/0x6c2c0fd72f59435c0bfb25402bcaed7d016f37022a8950060f483b83275086f3), [proposed to pay 0.05 to a third address](https://testnet.bscscan.com/tx/0x14d1601e194116c36dcb7ef4edab399529fdd2f7385f86782546de39be63d5c9), [voted](https://testnet.bscscan.com/tx/0x4c4e8c3644c9ae76aab4525c46e9794edcee779d195591b23d7dd1cda242ea37) and [closed the vote](https://testnet.bscscan.com/tx/0x4518ff69b6fb961d9bf47bc62acd3599637b544cc1363a1a3dc278a7893fb99c). Then [the treasury paid](https://testnet.bscscan.com/tx/0xb9159106f8fe70b96a16c332570857ca325bd63b155e4f3efc1f23f0618533d0) | 0.000171 tBNB, 86% | [release](https://testnet.bscscan.com/tx/0xb52dba1b0b04e6fdfe0ebca2e67c500317efabd3cba0e77994d5d105a5d26048) · [file](evidence/g4-2026-12-28T07-09-26Z-spend-conclave.json) |
+| [veilline](https://github.com/PhiBao/veilline), by PhiBao: a pool for confidential dollars | [Opened an account](https://testnet.bscscan.com/tx/0x4e5fd47b6c68343f47818badf2f87cb9b7570d0402298a424f98a5af0632958b), [allowed the pool to take dollars](https://testnet.bscscan.com/tx/0x623c166af9f0d72f9f69e3b6b7a9124f09ca5acb0b81cc56157e665881a28014) and [deposited 0.15](https://testnet.bscscan.com/tx/0xd2eac18bd6efcd99c0db90161d3ee2692ec1ed561b889240dcf5e7f89c477173) | 0.000127 tBNB, 64% | [release](https://testnet.bscscan.com/tx/0x555d66a696de03addbcabcafcede24f1b9c81308cd9bffb134a9f5693b4794c4) · [file](evidence/g4-2026-12-28T07-05-16Z-spend-veilline.json) |
+
+```bash
+pnpm verify:spend evidence/g4-2026-12-28T07-09-26Z-spend-conclave.json
+```
+
+This checks, without a key, that every transaction succeeded and was sent by whom the file says to the contract it names, that the address
+had made no transaction before, and that its BNB came from the order alone. It lists what it cannot check: the amounts above are
+encrypted on chain, so they are our word, and if the node has forgotten the old blocks it says so.
+
+What this shows is a way, not a value: anyone can make these test dollars. In Conclave the second signer and the address that was paid are
+ours too, and the second signer paid for creating the council, for its own vote and for the payout.
+
 ## What you still have to trust
 
-The contract cannot see Zcash. The website says the same, in the same words.
+The contract cannot see Zcash. The website says the same, in the same words. The four that matter most come first; that all of this is test
+money at a demo rate is number 6, and what Zama's network could do is number 7.
 
 1. **You trust the desk for one payment.** If the desk never releases, that payment is lost: at most 2 test dollars here.
    The lock removes two other risks: a desk with no funds, and a payout smaller than quoted.
@@ -136,6 +168,9 @@ The contract cannot see Zcash. The website says the same, in the same words.
    Neither one shows an amount.
 4. **In the one-button run our server pays itself.** It is a real shielded payment between two separate wallets, and it
    shows the machinery, not a customer. Use “pay to my own address” to be the customer.
+
+### Seven more limits
+
 5. **Keys made in this tab die with it.** Close the tab and the demo balance is unreachable. It is test money.
 6. **Test money, demo rate.** cUSDCMock is Zama’s test token. The rate, 621 per ZEC, is a fixed number, shown and signed
    before payment. Both networks are testnets.

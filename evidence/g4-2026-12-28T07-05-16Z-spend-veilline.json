@@ -1,0 +1,157 @@
+{
+  "schema": "cipherramp/receipt/1",
+  "chainId": 97,
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "quote": {
+    "orderId": "0x842020bb09aa49b5643eaf4e48735905eff0a11a4b546aa4d72542b8fc4efa73",
+    "recipient": "0xE9F729f91C19128bA73Af9250523D84670411013",
+    "checker": "0x5F868Eb3590e5dd3c01F826009238eaFEA8C85e0",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "324894",
+    "zatoshi": "52318",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:842020bb09aa49b5643eaf4e48735905eff0a11a4b546aa4d72542b8fc4efa73",
+    "payByHeight": 4793462,
+    "minConf": 3,
+    "expiry": 1798443165,
+    "drip": "200000000000000",
+    "salt": "0xd44f8ef474dfc7cad4e33486523e408f30fb194e50353107b73fec5f923ffd83"
+  },
+  "signature": "0x29cc092bd6217fceff1848eed270ef20cf4c16542a22dbf69208788984a7c07360f4986a58aafa575eb5ddcaedbc19306eede1167bb987f80f441e135313973c1c",
+  "reserve": {
+    "tx": "0xd16c33fe1e1aa643454a6e55cf008784f46df69877168fea685d961f448f1c19",
+    "block": "151066762"
+  },
+  "lock": {
+    "handle": "0x414923834bf24ffa45c6153957c962e50b5b40f203ff00000000000000610500",
+    "value": "324894"
+  },
+  "payment": {
+    "txid": "d6791a955439a919f22169979452bc5481696ef20b386b850b7f700f0d30fd47",
+    "pool": "ironwood",
+    "index": 1,
+    "height": 4793446,
+    "blockHash": "000deac72fe24c336152ddac540655dec52ba79ff79670b23f81f95686573e84",
+    "confirmations": 3
+  },
+  "opening": {
+    "payKey": "0xa92946d9b486d8df2c77928f0cf6daec80d9729fd72870abd3c0078f50428fbe"
+  },
+  "settle": {
+    "tx": "0x555d66a696de03addbcabcafcede24f1b9c81308cd9bffb134a9f5693b4794c4",
+    "block": "151066872",
+    "nullifier": "0xd8914c80235b6101a246de454b72bdc312bbc05152c55eadcabc34a4801e4900",
+    "nullifierComputedHere": "0xd8914c80235b6101a246de454b72bdc312bbc05152c55eadcabc34a4801e4900"
+  },
+  "recipient": {
+    "balanceHandle": "0xfff799a1403f89d32e03929d65c752d8ef6b74ca77ff00000000000000610500",
+    "balance": "324894",
+    "gasBalance": "200000000000000"
+  },
+  "elsewhere": {
+    "schema": "cipherramp/spend/1",
+    "simulated": false,
+    "note": "Testnet only. Anyone can make these test dollars, so this shows a way and not a value. The team of the other app does not work with CipherRamp. The helper wallet and the third address are ours.",
+    "app": {
+      "id": "veilline",
+      "name": "veilline",
+      "by": "PhiBao",
+      "repo": "https://github.com/PhiBao/veilline",
+      "source": "https://github.com/PhiBao/veilline/blob/4626ed89d1fb9a18cf30e429014102e699e7f299/packages/contracts/contracts/VeillinePoolV2.sol",
+      "readOn": "2026-12-28",
+      "contract": "0xBa3d68460d1ebBfA7e236Aca1A7Cd0bfE398b436"
+    },
+    "startedAt": "2026-12-28T07:02:43.465Z",
+    "finishedAt": "2026-12-28T07:05:16.233Z",
+    "order": {
+      "orderId": "0x842020bb09aa49b5643eaf4e48735905eff0a11a4b546aa4d72542b8fc4efa73",
+      "release": "0x555d66a696de03addbcabcafcede24f1b9c81308cd9bffb134a9f5693b4794c4"
+    },
+    "parties": {
+      "new": "0xE9F729f91C19128bA73Af9250523D84670411013"
+    },
+    "fresh": {
+      "block": "151066903",
+      "nonce": 0,
+      "gas": "200000000000000",
+      "dollars": "324894",
+      "before": {
+        "block": "151066871",
+        "gas": "0",
+        "nonce": 0,
+        "handle": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "amounts": {
+      "deposit": "150000"
+    },
+    "ciphertexts": {
+      "moved": "0xaa2a50d2a3a75ddde9190aa68affcd2d80161700f6ff00000000000000610500"
+    },
+    "steps": [
+      {
+        "id": "open",
+        "what": "opens an account in the pool",
+        "by": "new",
+        "tx": "0x4e5fd47b6c68343f47818badf2f87cb9b7570d0402298a424f98a5af0632958b",
+        "from": "0xE9F729f91C19128bA73Af9250523D84670411013",
+        "to": "0xBa3d68460d1ebBfA7e236Aca1A7Cd0bfE398b436",
+        "nonce": 0,
+        "block": "151066916",
+        "gasUsed": "485336",
+        "gasPrice": "100000000",
+        "fee": "48533600000000",
+        "gasPaidFrom": "the gas that came with the order"
+      },
+      {
+        "id": "operator",
+        "what": "allows the pool to take dollars, for a limited time",
+        "by": "new",
+        "tx": "0x623c166af9f0d72f9f69e3b6b7a9124f09ca5acb0b81cc56157e665881a28014",
+        "from": "0xE9F729f91C19128bA73Af9250523D84670411013",
+        "to": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+        "nonce": 1,
+        "block": "151066944",
+        "gasUsed": "51210",
+        "gasPrice": "100000000",
+        "fee": "5121000000000",
+        "gasPaidFrom": "the gas that came with the order"
+      },
+      {
+        "id": "deposit",
+        "what": "deposits part of its dollars in the pool",
+        "by": "new",
+        "tx": "0xd2eac18bd6efcd99c0db90161d3ee2692ec1ed561b889240dcf5e7f89c477173",
+        "from": "0xE9F729f91C19128bA73Af9250523D84670411013",
+        "to": "0xBa3d68460d1ebBfA7e236Aca1A7Cd0bfE398b436",
+        "nonce": 2,
+        "block": "151067016",
+        "gasUsed": "738311",
+        "gasPrice": "100000000",
+        "fee": "73831100000000",
+        "gasPaidFrom": "the gas that came with the order"
+      }
+    ],
+    "gas": {
+      "withTheOrder": "200000000000000",
+      "usedByNew": "127485700000000",
+      "leftOfNew": "72514300000000",
+      "usedByHelper": "0",
+      "words": "the new address used 0.0001274857 of 0.0002 tBNB"
+    },
+    "checks": [
+      {
+        "id": "deposit",
+        "ok": true,
+        "found": "the pool has 150000 on the account of the new address, 150000 was sent",
+        "how": "its deposit in the pool, decrypted with its own key"
+      },
+      {
+        "id": "rest",
+        "ok": true,
+        "found": "the new address holds 174894 of the 324894 it got",
+        "how": "its balance, decrypted with its own key"
+      }
+    ]
+  }
+}

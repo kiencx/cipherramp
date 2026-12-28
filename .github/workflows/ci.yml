@@ -4,7 +4,7 @@
 #   contracts  forge build, format, ABI file, unit, fuzz and invariant tests; no RPC
 #   fork       the contract against the real cUSDCMock on a fork of chain 97. Only reads chain 97; three attempts, because
 #              the public RPC limits its rate
-#   evidence   `pnpm verify` on every live file of evidence/: reads chain 97 and the Zcash testnet
+#   evidence   `pnpm verify`, or `verify:spend`, on every live file of evidence/: reads chain 97 and the Zcash testnet
 #   zwallet    builds the Zcash wallet for x86-64 Linux from the pinned zingolib and its patch
 #   slow       only when started by hand: the services on a local fork, and the website in a real browser
 name: CI
@@ -108,7 +108,9 @@ jobs:
             case $f in *-sim*) continue ;; esac
             files=$((files + 1)); ok=0
             for attempt in 1 2 3; do
-              if pnpm -s verify "$f"; then ok=1; break; fi
+              # A g4 file also says what the address did in another team's app; verify:spend checks that and the order.
+              case $f in evidence/g4-*) tool=verify:spend ;; *) tool=verify ;; esac
+              if pnpm -s $tool "$f"; then ok=1; break; fi
               sleep $((attempt * 10))
             done
             [ $ok = 1 ] || { echo "::error title=verify::$f"; failed=1; }

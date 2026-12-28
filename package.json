@@ -17,6 +17,7 @@
     "desk:owner": "node scripts/owner.ts",
     "exceptions": "node services/src/cli/exceptions.ts",
     "verify": "node services/src/cli/verify.ts",
+    "verify:spend": "node scripts/verify-spend.ts",
     "measure": "node --no-warnings scripts/measure.ts"
   },
   "dependencies": {

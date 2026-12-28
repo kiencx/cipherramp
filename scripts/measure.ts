@@ -21,10 +21,12 @@ interface Live {
 const dir = join(REPO, 'evidence');
 const names = readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
 const runs = names.filter((f) => f.startsWith('g1-')).map((f) => ({ f, j: JSON.parse(readFileSync(join(dir, f), 'utf8')) as Live })).filter(({ j }) => j.simulated === false);
-const receipts = names.filter((f) => f.endsWith('-receipt.json'));
+/** The orders whose dollars were then used in an app of another team; the receipt is the outer part of the file. */
+const spends = names.filter((f) => /^g4-.*-spend-\w+\.json$/.test(f));
+const receipts = [...names.filter((f) => f.endsWith('-receipt.json')), ...spends];
 /** Receipts hold no times and no gas, only what was agreed. By name: `-local-web-` is the website on the laptop, `-server-` the desk on its machine, `-hosted-web-` the public website. */
 const [laptop, server, hosted] = ['-local-web-', '-server-', '-hosted-web-'].map((where) => receipts.filter((f) => f.includes(where))) as [string[], string[], string[]];
-if (laptop.length + server.length + hosted.length !== receipts.length) throw new Error('a receipt whose name does not say where it was made');
+if (laptop.length + server.length + hosted.length + spends.length !== receipts.length) throw new Error('a receipt whose name does not say where it was made');
 const receiptDrips = receipts.map((f) => (JSON.parse(readFileSync(join(dir, f), 'utf8')) as Pick<Live, 'quote'>).quote.drip);
 if (runs.some(({ j }) => !j.assertions.every((a) => a.ok))) throw new Error('a run whose assertions do not all hold is no measurement');
 
@@ -77,7 +79,7 @@ const soaks = readdirSync(dir).filter((f) => /^g2-soak-.*\.md$/.test(f)).sort().
   return `| [${f}](../evidence/${f}) | ${short(from)} to ${short(to)} UTC, ${hours} h | ${result} | ${states} | ${mid} s | ${longest} s |`;
 });
 /** Counted by hand from the desk's public events, not from evidence/: how much more happened than has a file here. */
-const DESK = { block: 151_027_584, when: '28 December 2026, 02:08 UTC', reserved: 124, released: 103, expired: 21, inOutage: 12 };
+const DESK = { block: 151_067_645, when: '28 December 2026, 07:09 UTC', reserved: 126, released: 105, expired: 21, inOutage: 12 };
 const [ended, planned] = [runs.length + receipts.length, runs.length - paid.length];
 if (DESK.released + DESK.expired !== DESK.reserved) throw new Error('the count of the desk does not add up');
 
@@ -88,7 +90,7 @@ samples are small. All times and gas below are of runs on 22 December 2026 from 
 
 ## Orders on the live testnets
 
-${runs.length + receipts.length} orders: ${runs.length} by script (milestone G1), ${laptop.length} through the website on a laptop, ${server.length} on the desk's own server and ${hosted.length} through the public website (G2). ${paid.length + receipts.length} were paid and released. The other ${planned} were meant to end without a release.
+${runs.length + receipts.length} orders: ${runs.length} by script (milestone G1), ${laptop.length} through the website on a laptop, ${server.length} on the desk's own server and ${hosted.length} through the public website (G2)${spends.length ? `, and ${spends.length} whose dollars were then used in an app of another team` : ''}. ${paid.length + receipts.length} were paid and released. The other ${planned} were meant to end without a release.
 
 | Case | Orders | What it shows |
 |---|---|---|
@@ -97,7 +99,7 @@ ${runs.length + receipts.length} orders: ${runs.length} by script (milestone G1)
 | e3 | ${count('e3')} | Nobody pays: the lock returns to the desk after its expiry |
 | e4 | ${count('e4')} | The watcher is killed while the payment waits: it is released once |
 | e5 | ${count('e5')} | A payment that is too small releases nothing; the right one after it does |
-| website | ${laptop.length} | One-button runs in a real browser; in one of them \`cr-api\` was killed after the payment |${server.length ? `\n| server | ${server.length} | The desk on its rented machine, since 23 December; the visitor there is a program with the website's code |` : ''}${hosted.length ? `\n| public website | ${hosted.length} | Runs through cipherramp.vercel.app, against the desk on its machine, in a real browser or, for the site's recorded run, by \`scripts/record-run.ts\` with the website's code; ${hosted.filter((f) => f.includes('own-wallet')).length} of them paid from a wallet that is not the desk's |` : ''}
+| website | ${laptop.length} | One-button runs in a real browser; in one of them \`cr-api\` was killed after the payment |${server.length ? `\n| server | ${server.length} | The desk on its rented machine, since 23 December; the visitor there is a program with the website's code |` : ''}${hosted.length ? `\n| public website | ${hosted.length} | Runs through cipherramp.vercel.app, against the desk on its machine, in a real browser or, for the site's recorded run, by \`scripts/record-run.ts\` with the website's code; ${hosted.filter((f) => f.includes('own-wallet')).length} of them paid from a wallet that is not the desk's |` : ''}${spends.length ? `\n| app of another team | ${spends.length} | Runs through cipherramp.vercel.app by \`scripts/spend-elsewhere.ts\`; the new address then used its dollars in that app with the gas of its order |` : ''}
 
 ### What is not in these files
 
@@ -139,7 +141,7 @@ first transfers: ${carried.map((c) => `${c.tbnb} tBNB in ${c.orders} orders, ${(
 
 ${[...runs.map(({ f }) => f), ...receipts].map((f) => `- \`evidence/${f}\``).join('\n')}
 
-Each can be checked without a key: \`pnpm verify evidence/<file>\`.
+Each can be checked without a key: \`pnpm verify evidence/<file>\`.${spends.length ? ' For the `g4` files, `pnpm verify:spend evidence/<file>` also checks what the address did afterwards.' : ''}
 `;
 if (process.argv.includes('--check')) {
   const same = readFileSync(join(REPO, 'docs/MEASUREMENTS.md'), 'utf8') === text;

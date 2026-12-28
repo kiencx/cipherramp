@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { bscTx } from '../lib/config';
 import { trustLines } from '../lib/limits';
+import { SPENT, SPENT_APPS, type Spent } from '../lib/spent';
 import { SightTable } from './sight';
 
 /** A title in the left margin (above, on a phone) and its text in the slip's column. */
@@ -29,12 +31,38 @@ const Claims = () => (
   </ol>
 );
 
+/** Nothing at all while no such run was made. `runs` is for the tests. */
+export const SpentElsewhere = ({ runs = SPENT }: { runs?: readonly Spent[] }) =>
+  runs.length === 0 ? null : (
+    <Section title="Where the dollars can be spent">
+      <p>In apps of other teams that take the same test token. We made these runs ourselves; those teams do not work with CipherRamp.</p>
+      <ol className="claims">
+        {runs.map((r) => {
+          const app = SPENT_APPS[r.app];
+          return (
+            <li key={r.evidence}>
+              <strong>{app.name}</strong>, <a href={app.repo} target="_blank" rel="noreferrer">by {app.by}</a>. On {r.date} a brand-new address, with only the{' '}
+              <a href={bscTx(r.release)} target="_blank" rel="noreferrer">dollars and gas of one order</a>, {app.did}
+              <div className="flex flex-wrap items-center gap-x-4">
+                <span>Transactions: </span>
+                {r.steps.map((s) => <a key={s.tx} className="tall" href={bscTx(s.tx)} target="_blank" rel="noreferrer">{app.words[s.id]}</a>)}
+                <a className="tall" href={`https://github.com/kiencx/cipherramp/blob/main/evidence/${r.evidence}`} target="_blank" rel="noreferrer">Record of the run</a>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <p>This is a testnet, and anyone can make these test dollars. The runs show that the way works, not that the dollars have a value.</p>
+    </Section>
+  );
+
 export const FrontMatter = () => (
   <>
     <Section title="Three things this run shows"><Claims /></Section>
     <Section title="Who is it for">
       <p>Someone who holds ZEC and needs to fund or pay an address on BNB Chain without publishing the amount. The routes we know out of the shielded pool end in a public token transfer.</p>
     </Section>
+    <SpentElsewhere />
     <Section title="Who can see what" wide>
       <SightTable />
       <p>

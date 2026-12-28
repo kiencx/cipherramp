@@ -1,7 +1,7 @@
 # CipherRamp: design for milestone G2 (public website and one-button live run)
 
 Written 22 Dec 2026 by the planner (Fable 5.2). Audience: the two implementers and the independent reviewer of G2.
-Read `AGENTS.md`, `docs/PLAN.md` (internal, not in this repository), `docs/DESIGN.md` (G1, still binding for contract, quote, nullifier and watcher
+Read `AGENTS.md`, `docs/PLAN.md` (both internal, not in this repository), `docs/DESIGN.md` (G1, still binding for contract, quote, nullifier and watcher
 rules) and `docs/PROGRESS.md` first. This file adds everything G2 needs and changes nothing in the contract.
 
 **G2 in one sentence:** a judge with no wallet, no ZEC and no explanation opens a public page on a phone, presses one
@@ -237,6 +237,11 @@ Below the fold, in this order:
 
 **Who is it for** (one paragraph): "Someone who holds ZEC and needs to fund or pay an address on BNB Chain without
 publishing the amount. The routes we know out of the shielded pool end in a public token transfer."
+
+**Where the dollars can be spent** (added on 28 December, two runs; not shown when the list in `web/lib/spent.ts` is empty). One item
+for each run in which the address of an order used an app of another team: the app, whose it is, what the address did, the
+transactions, the day, the evidence file. It says that this is a testnet, that anyone can make these dollars, and that the
+other teams do not work with us. An entry is added only after such a run. The words are in `web/COPY-REVIEW.md`, part 14.
 
 **Not the first of its kind.** "[zec-desk](https://github.com/Himess/zec-desk) swaps shielded ZEC for confidential
 USDC on Ethereum Sepolia and replaces the trusted desk with a zero-knowledge proof of payment. CipherRamp is

@@ -1,7 +1,7 @@
 # CipherRamp: technical design for milestone G1
 
 Written 22 Dec 2026 by the planner (Fable 5.2). Audience: the implementer and the independent reviewer of G1.
-Read `AGENTS.md` and `docs/PLAN.md` (internal, not in this repository) first. This file is self-contained for everything G1 needs.
+Read `AGENTS.md` and `docs/PLAN.md` (both internal, not in this repository) first. This file is self-contained for everything G1 needs.
 
 **G1 in one sentence:** one command takes a real shielded test-ZEC payment through to a decrypted confidential
 balance on BNB Smart Chain testnet (chain 97), with the rules below enforced and tested.

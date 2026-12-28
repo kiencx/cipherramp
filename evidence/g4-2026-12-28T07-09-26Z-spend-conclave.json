@@ -1,0 +1,243 @@
+{
+  "schema": "cipherramp/receipt/1",
+  "chainId": 97,
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "quote": {
+    "orderId": "0xea02daef597b420be9ddb39ca5f501b46fd6983949cfad419ded017c5cabecd0",
+    "recipient": "0x5ed9e82C23561DD8B08Acd9CCF8617a041179b29",
+    "checker": "0xD727850dd0007340B6c4d9F89828C1947236B05E",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "191845",
+    "zatoshi": "30893",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:ea02daef597b420be9ddb39ca5f501b46fd6983949cfad419ded017c5cabecd0",
+    "payByHeight": 4793529,
+    "minConf": 3,
+    "expiry": 1798443335,
+    "drip": "200000000000000",
+    "salt": "0x92b48e34f126bd377d6fdac00a55e545c4e50ef58cb13980f6fa1bb8c5d4d08d"
+  },
+  "signature": "0x5b5691568b2bee7db3e18783dee505e7cc17724fe2f470ddae472bc8b42f0c9345dfef5e2e022bc39665c5300e7c8592a8d5c33fc7d802ce663d28bcbac80f3b1c",
+  "reserve": {
+    "tx": "0x544bef568702af5ff08c36f10590c624cf8cd6cdd0cc8887c1bec59fb0eb60f9",
+    "block": "151067139"
+  },
+  "lock": {
+    "handle": "0x64f388c2c8b3c0aad3b4647208f7820aa55e5435bbff00000000000000610500",
+    "value": "191845"
+  },
+  "payment": {
+    "txid": "5c6362548194fb902c58e4cace7fc2fe52f10bd3fc4a6edd9d893de466bb605f",
+    "pool": "ironwood",
+    "index": 0,
+    "height": 4793512,
+    "blockHash": "000e6936df7eb621dd4320aa3d062c052a592076a666e1f8f81346cd2dff5ea2",
+    "confirmations": 3
+  },
+  "opening": {
+    "payKey": "0xd19098f594a63f4645d20cc4f586b9706e948b8d62960313cbb710d55834416e"
+  },
+  "settle": {
+    "tx": "0xb52dba1b0b04e6fdfe0ebca2e67c500317efabd3cba0e77994d5d105a5d26048",
+    "block": "151067262",
+    "nullifier": "0x47bcc2b5cd02712a2774f4d9741a5650d23bfa41b702e850f500881bbc5be4a7",
+    "nullifierComputedHere": "0x47bcc2b5cd02712a2774f4d9741a5650d23bfa41b702e850f500881bbc5be4a7"
+  },
+  "recipient": {
+    "balanceHandle": "0xeca928c0d71fc3eb8dd4175d5a571b04c2b2a3bbefff00000000000000610500",
+    "balance": "191845",
+    "gasBalance": "200000000000000"
+  },
+  "elsewhere": {
+    "schema": "cipherramp/spend/1",
+    "simulated": false,
+    "note": "Testnet only. Anyone can make these test dollars, so this shows a way and not a value. The team of the other app does not work with CipherRamp. The helper wallet and the third address are ours.",
+    "app": {
+      "id": "conclave",
+      "name": "Conclave",
+      "by": "SannyDermawan",
+      "repo": "https://github.com/SannyDermawan/Conclave",
+      "source": "https://github.com/SannyDermawan/Conclave/blob/24c0dce0bc56ae5c23de2fb41f8b3d738d707d50/contracts/contracts/Conclave.sol",
+      "readOn": "2026-12-28",
+      "contract": "0xc694C672a1d4cFC3EEeaA23979f75B1941a369DF"
+    },
+    "startedAt": "2026-12-28T07:05:31.929Z",
+    "finishedAt": "2026-12-28T07:09:26.713Z",
+    "order": {
+      "orderId": "0xea02daef597b420be9ddb39ca5f501b46fd6983949cfad419ded017c5cabecd0",
+      "release": "0xb52dba1b0b04e6fdfe0ebca2e67c500317efabd3cba0e77994d5d105a5d26048"
+    },
+    "parties": {
+      "new": "0x5ed9e82C23561DD8B08Acd9CCF8617a041179b29",
+      "helper": "0x5307FCdD4696fC4c33e0677560A1Ad90e3d5a21D",
+      "payee": "0x6e94a2cE995cB65212D11715021aF9f335AaEF5C"
+    },
+    "fresh": {
+      "block": "151067294",
+      "nonce": 0,
+      "gas": "200000000000000",
+      "dollars": "191845",
+      "before": {
+        "block": "151067261",
+        "gas": "0",
+        "nonce": 0,
+        "handle": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "council": "0x73C487CaDBa429ADBF677A2883F61D84870Acd7D",
+    "proposal": "1",
+    "amounts": {
+      "fund": "150000",
+      "pay": "50000"
+    },
+    "ciphertexts": {
+      "moved": "0x8462ac4b948d0ab2a755561f8bf06c87392e66637fff00000000000000610500",
+      "paid": "0xd83c1e725fbff0d01b45eb2b02971de68278d880e1ff00000000000000610500"
+    },
+    "steps": [
+      {
+        "id": "create",
+        "what": "creates a council of two signers, the new address and the helper, where both must approve",
+        "by": "helper",
+        "tx": "0x5879e60e2da5d1b1c238bfd631a3e28497efc95a8e737766835da8dcebe5c625",
+        "from": "0x5307FCdD4696fC4c33e0677560A1Ad90e3d5a21D",
+        "to": "0xc694C672a1d4cFC3EEeaA23979f75B1941a369DF",
+        "nonce": 0,
+        "block": "151067309",
+        "gasUsed": "1992388",
+        "gasPrice": "100000000",
+        "fee": "199238800000000",
+        "gasPaidFrom": "the helper wallet, which is ours"
+      },
+      {
+        "id": "fund",
+        "what": "pays part of its dollars into the treasury of the council",
+        "by": "new",
+        "tx": "0x6c2c0fd72f59435c0bfb25402bcaed7d016f37022a8950060f483b83275086f3",
+        "from": "0x5ed9e82C23561DD8B08Acd9CCF8617a041179b29",
+        "to": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+        "nonce": 0,
+        "block": "151067362",
+        "gasUsed": "581902",
+        "gasPrice": "100000000",
+        "fee": "58190200000000",
+        "gasPaidFrom": "the gas that came with the order"
+      },
+      {
+        "id": "propose",
+        "what": "proposes to pay part of the treasury to a third address",
+        "by": "new",
+        "tx": "0x14d1601e194116c36dcb7ef4edab399529fdd2f7385f86782546de39be63d5c9",
+        "from": "0x5ed9e82C23561DD8B08Acd9CCF8617a041179b29",
+        "to": "0x73C487CaDBa429ADBF677A2883F61D84870Acd7D",
+        "nonce": 1,
+        "block": "151067404",
+        "gasUsed": "514157",
+        "gasPrice": "100000000",
+        "fee": "51415700000000",
+        "gasPaidFrom": "the gas that came with the order"
+      },
+      {
+        "id": "vote",
+        "what": "votes yes, encrypted",
+        "by": "new",
+        "tx": "0x4c4e8c3644c9ae76aab4525c46e9794edcee779d195591b23d7dd1cda242ea37",
+        "from": "0x5ed9e82C23561DD8B08Acd9CCF8617a041179b29",
+        "to": "0x73C487CaDBa429ADBF677A2883F61D84870Acd7D",
+        "nonce": 2,
+        "block": "151067448",
+        "gasUsed": "446511",
+        "gasPrice": "100000000",
+        "fee": "44651100000000",
+        "gasPaidFrom": "the gas that came with the order"
+      },
+      {
+        "id": "helper-vote",
+        "what": "votes yes, encrypted",
+        "by": "helper",
+        "tx": "0x7d9237bbdd1e9232897d56214ad184e02b68ab96da3786f9dac7d36090ef040c",
+        "from": "0x5307FCdD4696fC4c33e0677560A1Ad90e3d5a21D",
+        "to": "0x73C487CaDBa429ADBF677A2883F61D84870Acd7D",
+        "nonce": 1,
+        "block": "151067484",
+        "gasUsed": "446491",
+        "gasPrice": "100000000",
+        "fee": "44649100000000",
+        "gasPaidFrom": "the helper wallet, which is ours"
+      },
+      {
+        "id": "close",
+        "what": "closes the vote",
+        "by": "new",
+        "tx": "0x4518ff69b6fb961d9bf47bc62acd3599637b544cc1363a1a3dc278a7893fb99c",
+        "from": "0x5ed9e82C23561DD8B08Acd9CCF8617a041179b29",
+        "to": "0x73C487CaDBa429ADBF677A2883F61D84870Acd7D",
+        "nonce": 3,
+        "block": "151067511",
+        "gasUsed": "167633",
+        "gasPrice": "100000000",
+        "fee": "16763300000000",
+        "gasPaidFrom": "the gas that came with the order"
+      },
+      {
+        "id": "finalize",
+        "what": "hands in the result that Zama signed, and the treasury pays",
+        "by": "helper",
+        "tx": "0xb9159106f8fe70b96a16c332570857ca325bd63b155e4f3efc1f23f0618533d0",
+        "from": "0x5307FCdD4696fC4c33e0677560A1Ad90e3d5a21D",
+        "to": "0x73C487CaDBa429ADBF677A2883F61D84870Acd7D",
+        "nonce": 2,
+        "block": "151067554",
+        "gasUsed": "856364",
+        "gasPrice": "100000000",
+        "fee": "85636400000000",
+        "gasPaidFrom": "the helper wallet, which is ours"
+      },
+      {
+        "id": "share",
+        "what": "asks for the right to read what is left in the treasury",
+        "by": "helper",
+        "tx": "0x6ae3ec3f0a85f3d87cc6967f22069adbd9806a3270c0377b109a3a5e6afd92d9",
+        "from": "0x5307FCdD4696fC4c33e0677560A1Ad90e3d5a21D",
+        "to": "0x73C487CaDBa429ADBF677A2883F61D84870Acd7D",
+        "nonce": 3,
+        "block": "151067579",
+        "gasUsed": "87412",
+        "gasPrice": "100000000",
+        "fee": "8741200000000",
+        "gasPaidFrom": "the helper wallet, which is ours"
+      }
+    ],
+    "closedBy": {
+      "by": "new",
+      "why": "after it the new address keeps 14.3% of the gas that came with its order"
+    },
+    "gas": {
+      "withTheOrder": "200000000000000",
+      "usedByNew": "171020300000000",
+      "leftOfNew": "28979700000000",
+      "usedByHelper": "338265500000000",
+      "words": "the new address used 0.0001710203 of 0.0002 tBNB"
+    },
+    "checks": [
+      {
+        "id": "payee",
+        "ok": true,
+        "found": "the third address holds 50000, 50000 was proposed",
+        "how": "its balance, decrypted with its own key"
+      },
+      {
+        "id": "treasury",
+        "ok": true,
+        "found": "the treasury holds 100000, 150000 came in and 50000 went out",
+        "how": "its balance, decrypted with the key of the helper, a signer to whom the council gave the right to read it"
+      },
+      {
+        "id": "rest",
+        "ok": true,
+        "found": "the new address holds 41845 of the 191845 it got",
+        "how": "its balance, decrypted with its own key"
+      }
+    ]
+  }
+}

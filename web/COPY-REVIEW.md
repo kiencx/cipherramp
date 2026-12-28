@@ -194,3 +194,14 @@ reason the API gave to the click. New reasons of `cr-api`, for a watcher that do
 
 `LOCAL SIMULATION: a fork of BNB testnet, a made-up Zcash network, no Zama relayer. Explorer links lead nowhere.` above every page, and `[SIMULATION]` in the title. There the slip's
 words about Zama's network and the explorers are not true, which is why the line cannot be closed.
+
+## 14. "Where the dollars can be spent", on the front page (added and shown since 28 December 2026)
+
+Shown only when `web/lib/spent.ts` has an entry; it has two, both runs of 28 December 2026. `web/test/spent.test.ts` compares every entry with its file in `evidence/`.
+
+- `Where the dollars can be spent` · `In apps of other teams that take the same test token. We made these runs ourselves; those teams do not work with CipherRamp.` True because both contracts answer `token()` with the token of the desk (`node scripts/spend-elsewhere.ts --app … --check`), and the helper wallet and the paid address are ours.
+- `{app}, by {account on GitHub}. On {day} a brand-new address, with only the dollars and gas of one order, {what it did} Transactions: {links} Record of the run` Brand-new, and only from one order: `pnpm verify:spend` checks that the address had no transaction, no BNB and no such dollars before the release, and that none came from elsewhere. If the node it asks has forgotten those blocks, it says which of these it could not check.
+- Conclave: `paid part of its dollars into the treasury of a council of two signers, proposed a payment from it and voted for it, encrypted. The other signer and the address that was paid are ours.` The amounts and the votes are ciphertexts; that there was a vote, and who voted, is public.
+- veilline: `opened an account in its pool and deposited part of its dollars there.`
+- Links: `council made`, `paid in`, `proposed`, `voted`, `second vote`, `vote closed`, `treasury paid`, `right to read` · `account opened`, `pool allowed`, `deposited`
+- `This is a testnet, and anyone can make these test dollars. The runs show that the way works, not that the dollars have a value.` The token lets anyone mint.
