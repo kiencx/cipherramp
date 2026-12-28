@@ -1380,3 +1380,9 @@ Website: 297 of 298; the one that fails compares a sentence of `sections.tsx`, w
 - The desk's public events up to block 151,027,584: 124 reserved, 103 released, 21 expired, none open.
 - Video, third draft: 2 min 14 s, both real runs, each with its own labelled clock. On YouTube since 28 December, unlisted: https://youtu.be/kH_IQxIDjNs. Review (Fable, fresh, read-only): the files here passed; in the video the filmed Noir order ran over into the slip of the other run, whose words "never held BNB before" are not true of the Noir order's address. The scenes are now in another order.
 - One web test failed once in a full run beside others (`own.test.ts`, somebody else's payment before the lock check). In the mock desk that payment came 0.5 s after the lock, which is 8 ms at the test's speed: a question to the desk that fell between the two saw the lock without the payment. Not reproduced in 5 runs at once; the mock now shows both together. The site's code is unchanged.
+
+### Submitted (28 Dec 2026)
+
+- HackQuest, BNB Privacy Hackathon, track Shielded Labs x NoirWallet: https://www.hackquest.io/projects/CipherRamp. Page completeness 100. Read back after the last edit: description whole, video, X, site and repository links, four pictures, contract on BNB testnet.
+- X thread, four posts, the video in the first: https://x.com/Kiencx999/status/2137394753838952450.
+- Checked the same day: every link in the entry that a script may open answers 200, both cited BNB transactions succeeded, the site is live and its three services run. BscScan pages were not opened by script.
