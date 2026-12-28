@@ -8,7 +8,7 @@ on neither chain, and you check that the dollars are locked for you before you p
 Runs on two public testnets: Zcash testnet and BNB Smart Chain testnet (chain 97). Test money only.
 
 > **Status, 28 December 2026.** Try it: **https://cipherramp.vercel.app**, one button, about three minutes, no
-> wallet needed. The contract is live, and twenty-three real orders are recorded in this repository, nineteen of them
+> wallet needed. Or watch the [video, 2:14](https://youtu.be/kH_IQxIDjNs): one such run, and one order paid from Noir Wallet. The contract is live, and twenty-three real orders are recorded in this repository, nineteen of them
 > paid and released, four of these from Noir Wallet. It is a testnet prototype: a test dollar, a fixed demo rate, and a desk you trust for one payment.
 > Why testnet: Zama plans its mainnet on BNB Chain for the first quarter of 2027, and on 25 December 2026 listed no encrypted dollar there.
 
