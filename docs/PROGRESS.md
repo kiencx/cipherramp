@@ -1454,3 +1454,5 @@ Done on the live website by a Codex session that worked the owner's mouse, with 
 - **Not as expected, and no fault:** the switch to chain 97 showed no question, because MetaMask knew that network already. Adding the network was therefore not tried.
 
 **Checked on chain afterwards, from here:** both transactions succeeded; the transfer came from A, went to the token with 0 tBNB, names B, and used 581,890 gas at 0.12 gwei (MetaMask made it an EIP-1559 transaction). A has sent exactly one transaction and has 0.0001301732 tBNB; B has sent none. `pnpm verify` accepts the receipt. **Not checked from here:** the amounts, which only A and B can read. **Not tried:** other wallets, a phone, a person from outside.
+
+**HackQuest, the same evening, with the owner's yes:** five orders from Noir Wallet, 26 recorded orders and 22 paid, and one new line about `/balance` with the MetaMask transfer. Read back on the public page; nothing else was changed, and the entry is still submitted.
