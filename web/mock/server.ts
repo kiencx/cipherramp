@@ -62,7 +62,7 @@ export function script(scenario: Scenario, own = false): { before: Step[]; after
   else if (scenario === 'reserve-hangs') before.push([start + 121_000, 'reserve_failed']); // the desk's limit for one that nobody is before
   else {
     before.push([start + 9_000, 'reserve_sent'], [start + 20_000, 'reserve_final']);
-    if (scenario === 'own-stranger') before.push([20_500, 'seen_mempool']); // before the browser has checked the lock
+    if (scenario === 'own-stranger') before.push([20_000, 'seen_mempool']); // together with the lock, so before the browser has checked it
     before.push(scenario === 'zero-lock' ? [start + 60_000, 'no_inventory'] : own ? [start + 1_830_000, 'expired'] : [start + 140_000, 'abandoned']);
   }
   const after: Step[] = [[0, 'pay_accepted']];

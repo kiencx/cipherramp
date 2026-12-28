@@ -1368,3 +1368,15 @@ Website: 297 of 298; the one that fails compares a sentence of `sections.tsx`, w
 - **Tests after that:** unit 647/647, types clean, browser tests 142/142 (before the last change of two reads and texts).
 - **On the machine since 03:47 UTC:** release `20261226T034633Z-2e4d3e9d`, switched with no run under way, databases copied first. All three services ready; the button came back after about 55 s, when the first encryption had loaded Zama's key. The new admission rule is live with it: four own-wallet orders at once, then one per 30 minutes; one-button runs 7, then one per 14 minutes.
 - **Three orders at once, on the live desk (03:48:21 UTC):** 79 questions to `/api/status` through the public site in the 48 s after the start: all answered, median 0.19 s, longest 0.50 s (19 s without an answer in the soak). The third encryption was done after 27 s. Memory of `cr-api` at most 276 MB of its 1200.
+  All three SETTLED, after 145, 223 and 235 s (`cr-tool client`: runs 3, good 3).
+- **Public repository:** `c43ab0b` pushed after the machine and the website had the fixes; CI green in 3 min 58 s.
+- **Filmed run (03:51 UTC, public site, one button, 1920 × 948):** arrival after 137 s, then a payment of 0.05, a refused stranger and a receipt that `pnpm verify` accepts. The browser logged one answer 408 during it. It is not from `cr-api`, which closes a late connection without an answer; which server gave it was not recorded, and the run was not affected.
+
+### Noir Wallet on film (26 and 28 Dec 2026)
+
+- The owner recorded one order from the form to the release: Noir 2.3.0, Zcash testnet, 0.0002 test ZEC to `0xf6D4…445c`, an address made for this. Pay button at 48 s after the lock was asked for, confirmed at 57 s, sent at 67 s, released 144 s after the start by the slip. Receipt: `evidence/g2-2026-12-28T01-59-12Z-…`.
+- Two tries before it, on 26 December, to the same address: one paid and released (`evidence/g2-2026-12-26T04-16-52Z-…`), its film not used; one locked at 14:36 UTC and never paid, expired. So the address of the filmed order had held dollars before; the video does not say otherwise.
+- `pnpm verify` accepts both receipts and that of the one-button run filmed on 26 December (`evidence/g2-2026-12-26T03-53-55Z-…`). Now 23 recorded orders, 19 paid.
+- The desk's public events up to block 151,027,584: 124 reserved, 103 released, 21 expired, none open.
+- Video, third draft: 2 min 14 s, both real runs, each with its own labelled clock. Not uploaded. Review (Fable, fresh, read-only): the files here passed; in the video the filmed Noir order ran over into the slip of the other run, whose words "never held BNB before" are not true of the Noir order's address. The scenes are now in another order.
+- One web test failed once in a full run beside others (`own.test.ts`, somebody else's payment before the lock check). In the mock desk that payment came 0.5 s after the lock, which is 8 ms at the test's speed: a question to the desk that fell between the two saw the lock without the payment. Not reproduced in 5 runs at once; the mock now shows both together. The site's code is unchanged.

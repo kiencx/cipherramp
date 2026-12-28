@@ -5,7 +5,7 @@ samples are small. All times and gas below are of runs on 22 December 2026 from 
 
 ## Orders on the live testnets
 
-20 orders: 9 by script (milestone G1), 2 through the website on a laptop, 1 on the desk's own server and 8 through the public website (G2). 16 were paid and released. The other 4 were meant to end without a release.
+23 orders: 9 by script (milestone G1), 2 through the website on a laptop, 1 on the desk's own server and 11 through the public website (G2). 19 were paid and released. The other 4 were meant to end without a release.
 
 | Case | Orders | What it shows |
 |---|---|---|
@@ -16,14 +16,14 @@ samples are small. All times and gas below are of runs on 22 December 2026 from 
 | e5 | 1 | A payment that is too small releases nothing; the right one after it does |
 | website | 2 | One-button runs in a real browser; in one of them `cr-api` was killed after the payment |
 | server | 1 | The desk on its rented machine, since 23 December; the visitor there is a program with the website's code |
-| public website | 8 | Runs through cipherramp.vercel.app, against the desk on its machine, in a real browser or, for the site's recorded run, by `scripts/record-run.ts` with the website's code; 3 of them paid from a wallet that is not the desk's |
+| public website | 11 | Runs through cipherramp.vercel.app, against the desk on its machine, in a real browser or, for the site's recorded run, by `scripts/record-run.ts` with the website's code; 5 of them paid from a wallet that is not the desk's |
 
 ### What is not in these files
 
-These are the 20 orders that have a file here, not all orders of the desk. Up to block 150,643,903 (26 December 2026, 02:05 UTC)
-its public events show 117 reserved orders: 97 released and 20 expired. 4 of the expired ones are cases e2 and e3 above. 12 were
+These are the 23 orders that have a file here, not all orders of the desk. Up to block 151,027,584 (28 December 2026, 02:08 UTC)
+its public events show 124 reserved orders: 103 released and 21 expired. 4 of the expired ones are cases e2 and e3 above. 12 were
 reserved on 24 December from 09:42 UTC on, while Zama's testnet did not decrypt new values in time, so nobody paid them. The other
-4 ended unpaid too. Most orders without a file were made by the tests that let the server run for up to 24 hours, with faults made on purpose.
+5 ended unpaid too. Most orders without a file were made by the tests that let the server run for up to 24 hours, with faults made on purpose.
 The reports of those that have ended count every run, also the failed ones:
 
 | Report | Time | Result | Runs | Median to release | Longest |
@@ -59,7 +59,7 @@ in this table, because their receipts hold no times.
 | A confidential transfer by the recipient | 2 | 581,896 | 581,878 to 581,914 | 0.0000582 |
 
 The payer needs no BNB. For an order the desk pays `reserve` and `settle`, and on top of that it sends the recipient gas for its
-first transfers: 0.0005 tBNB in 7 orders, 4.0 times the gas of the two calls; 0.0002 tBNB in 9 orders, 1.6 times the gas of the two calls.
+first transfers: 0.0005 tBNB in 7 orders, 4.0 times the gas of the two calls; 0.0002 tBNB in 12 orders, 1.6 times the gas of the two calls.
 
 ## Files
 
@@ -83,5 +83,8 @@ first transfers: 0.0005 tBNB in 7 orders, 4.0 times the gas of the two calls; 0.
 - `evidence/g2-2026-12-25T07-47-41Z-hosted-web-receipt.json`
 - `evidence/g2-2026-12-25T09-09-55Z-hosted-web-receipt.json`
 - `evidence/g2-2026-12-25T09-25-47Z-hosted-web-receipt.json`
+- `evidence/g2-2026-12-26T03-53-55Z-hosted-web-receipt.json`
+- `evidence/g2-2026-12-26T04-16-52Z-hosted-web-own-wallet-noir-receipt.json`
+- `evidence/g2-2026-12-28T01-59-12Z-hosted-web-own-wallet-noir-receipt.json`
 
 Each can be checked without a key: `pnpm verify evidence/<file>`.
