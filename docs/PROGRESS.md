@@ -1441,3 +1441,16 @@ The 56 new tests under `scripts/test/` drive the real code against a chain, cont
 **Not checked:** MetaMask or any other real wallet; a transfer sent from this page on the real chain; a phone.
 
 **Checked again before publishing (28 Dec 2026, another Opus 5.6 session that did not build it):** read all of the new code and every changed file, and found nothing to change. Run again by it: website types clean, unit 419 of 419, browser 182 of 182; root types clean, unit 707 of 707, `pnpm measure --check` clean; `pnpm e2e:fhe` 2 of 2 (one signature, 0.277996 decrypted, the other address refused, 593,475 gas estimated). Then pushed and put on the website. A real wallet has still not been tried.
+
+### `/balance` with a real MetaMask (28 Dec 2026)
+
+Done on the live website by a Codex session that worked the owner's mouse, with the owner's yes for these steps; the owner unlocked the wallets. Chrome 159.0.8154.113, MetaMask 13.61.1, Noir Wallet 2.3.1, two new accounts made for this test. Its report and pictures stay outside this repository, because the pictures show other tabs of the browser.
+
+- **The order:** 0.0002 test ZEC from Noir Wallet to account A, `0x3B8ad78f718e2B675732636BaEc295f2AeCC8f8A`. Shielded payment `2dad75e30fa36c2376ed61698c7a085a3e27d152faeba5ea10a3a45df802da76`, release `0xfc4f0b5064a3a0df4edc4713e8b5f415801419fb793d07f989ca7dcd60dbcba1`. Receipt: `evidence/g2-2026-12-28T13-35-36Z-hosted-web-own-wallet-noir-receipt.json`. The link on the receipt opened `/balance`.
+- **Reading:** MetaMask asked nothing before the click. On Sepolia the page offered only the switch. The signature showed `UserDecryptRequestVerification`, the token as the only contract, one day, no fee. Declined: no number. Signed: 0.1242 cUSDCMock and 0.0002 tBNB, 6 to 14 seconds later.
+- **Another account:** A's number went at once; B was told that it never held the token, without a signature; back on A the wallet had to sign again.
+- **Sending:** MetaMask showed one `confidentialTransfer` to the token on BNB testnet. Declined: "Nothing was sent." Confirmed once: `0x29ce01755829b31b9c3c2e0f6e7098a3ac8cc449ed6561ddc2e67c08f794c532`, final, "Sent 0.05 cUSDCMock", 0.0742 left. B, `0xc146094883Dc9aE3B881Ab93FA6d4d16f3F93F52`, then read 0.05.
+- **Reload while MetaMask was asking** about another 0.01: the page sent nothing, said that it had handed a transfer to the wallet, and asked the visitor to look there first. That request was declined.
+- **Not as expected, and no fault:** the switch to chain 97 showed no question, because MetaMask knew that network already. Adding the network was therefore not tried.
+
+**Checked on chain afterwards, from here:** both transactions succeeded; the transfer came from A, went to the token with 0 tBNB, names B, and used 581,890 gas at 0.12 gwei (MetaMask made it an EIP-1559 transaction). A has sent exactly one transaction and has 0.0001301732 tBNB; B has sent none. `pnpm verify` accepts the receipt. **Not checked from here:** the amounts, which only A and B can read. **Not tried:** other wallets, a phone, a person from outside.

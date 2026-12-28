@@ -1,0 +1,50 @@
+{
+  "schema": "cipherramp/receipt/1",
+  "chainId": 97,
+  "desk": "0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3",
+  "quote": {
+    "orderId": "0x3a875cbdb0ffc573c84bdefb7b377e70fc5ae70e241a49ae0344db9af81f529b",
+    "recipient": "0x3B8ad78f718e2B675732636BaEc295f2AeCC8f8A",
+    "checker": "0x8389b52d7fd3F0D3E5fc4aCD59b24ebf21149616",
+    "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "payout": "124200",
+    "zatoshi": "20000",
+    "payTo": "utest1ma7xnnd0faza8w9y37x8p8z6qayu2ecl7nwjgsrdw3cgjmpnvdlzpjvwsvj3zwx48cthgg9u5j7a3h7j5dhvzud3uy7cumfwdce8082s",
+    "memo": "CR1:3a875cbdb0ffc573c84bdefb7b377e70fc5ae70e241a49ae0344db9af81f529b",
+    "payByHeight": 4795197,
+    "minConf": 3,
+    "expiry": 1798466424,
+    "drip": "200000000000000",
+    "salt": "0x66f767379cc38e5c6749dfc4bfcb27ffaf9a2fbde62a3ecc2e9d953e3025f144"
+  },
+  "signature": "0xaf5f41d2d9a5418e193d453f4d6ea58e82cd95f9b974388f0cf0919f921570552d284fba080dcbed82d97616dbc83a7de91c55551bd22a4ca76b14703e1a14001c",
+  "reserve": {
+    "tx": "0xdd18372fc96c75d2f9db1aca7c518446fbc8462287208d56b0ae6361e10c7878",
+    "block": "151118342"
+  },
+  "lock": {
+    "handle": "0x54b19d7d595194f7384e7fb7395cca297bb96226c6ff00000000000000610500",
+    "value": "124200"
+  },
+  "payment": {
+    "txid": "2dad75e30fa36c2376ed61698c7a085a3e27d152faeba5ea10a3a45df802da76",
+    "pool": "ironwood",
+    "index": 0,
+    "height": 4795168,
+    "blockHash": "000028861e916a49611873bd81003c32cac330bef12cd98f0c09e256eb0ef29d",
+    "confirmations": 3
+  },
+  "opening": {
+    "payKey": "0x0443285feb7da4430f808d2cbe49b3451959d672cabe4b28dc95fe2171422538"
+  },
+  "settle": {
+    "tx": "0xfc4f0b5064a3a0df4edc4713e8b5f415801419fb793d07f989ca7dcd60dbcba1",
+    "block": "151119011",
+    "nullifier": "0xfd18c7434e87322f370314e9b351a853cc94b0d6b5ea0c7c8bdb0edabbda7d45",
+    "nullifierComputedHere": "0xfd18c7434e87322f370314e9b351a853cc94b0d6b5ea0c7c8bdb0edabbda7d45"
+  },
+  "recipient": {
+    "paidHandle": "0xe770ca88fd6899604eebf95fef12440a915dd89466ff00000000000000610500",
+    "paid": "124200"
+  }
+}

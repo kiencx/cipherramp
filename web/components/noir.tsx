@@ -121,7 +121,7 @@ export function NoirSetup() {
   return (
     <details className="setup">
       <summary>Paying with Noir Wallet: set it up first</summary>
-      <p>Four orders were paid this way with version 2.3.0, from 25 to 28 December 2026. Use a wallet made for tests.</p>
+      <p>Five orders were paid this way with versions 2.3.0 and 2.3.1, from 25 to 28 December 2026. Use a wallet made for tests.</p>
       <ol>
         <li>In the wallet, turn on Testnet Mode under Settings, Developer Settings.</li>
         <li>Set the Zcash testnet server to <code>https://zcash-testnet.chainsafe.dev</code>. The wallet’s own testnet server was not answering on 24 December 2026.</li>

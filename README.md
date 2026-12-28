@@ -8,8 +8,8 @@ on neither chain, and you check that the dollars are locked for you before you p
 Runs on two public testnets: Zcash testnet and BNB Smart Chain testnet (chain 97). Test money only.
 
 > **Status, 28 December 2026.** Try it: **https://cipherramp.vercel.app**, one button, about three minutes, no
-> wallet needed. Or watch the [video, 2:14](https://youtu.be/kH_IQxIDjNs): one such run, and one order paid from Noir Wallet. The contract is live, and twenty-five real orders are recorded in this repository, twenty-one of them
-> paid and released, four of these from Noir Wallet. It is a testnet prototype: a test dollar, a fixed demo rate, and a desk you trust for one payment.
+> wallet needed. Or watch the [video, 2:14](https://youtu.be/kH_IQxIDjNs): one such run, and one order paid from Noir Wallet. The contract is live, and twenty-six real orders are recorded in this repository, twenty-two of them
+> paid and released, five of these from Noir Wallet. It is a testnet prototype: a test dollar, a fixed demo rate, and a desk you trust for one payment.
 > Why testnet: Zama plans its mainnet on BNB Chain for the first quarter of 2027, and on 25 December 2026 listed no encrypted dollar there.
 
 [![The front page: one button starts a real testnet payment](docs/img/front.png)](https://cipherramp.vercel.app)
@@ -104,7 +104,7 @@ The same order in block explorers: [reservation](https://testnet.bscscan.com/tx/
 [release](https://testnet.bscscan.com/tx/0x4361821aab13209f9daac59a448100aaa0f49077b05e71e69839babaab8909f4) ·
 [the new address spends](https://testnet.bscscan.com/tx/0xa4345aa2e64f8d502a46195fb6bc5331ce8d736269147ab60366820e89eec491)
 
-Four orders paid from Noir Wallet with the button on `/pay`, on 25, 26 and 28 December 2026. Each has a receipt that `pnpm verify` accepts.
+Five orders paid from Noir Wallet with the button on `/pay`, on 25, 26 and 28 December 2026. Each has a receipt that `pnpm verify` accepts.
 Which wallet paid is our word: nothing public names it.
 
 <img src="docs/img/noir.png" width="720" alt="Order D: the page has handed the payment to Noir Wallet, which shows amount, recipient, memo and Zcash Testnet before the owner confirms">
@@ -115,6 +115,7 @@ Which wallet paid is our word: nothing public names it.
 | [Order B](evidence/g2-2026-12-25T02-57-35Z-hosted-web-own-wallet-noir-receipt.json) | [`345f972a…`](https://testnet.zecblock.com/tx/345f972a0638316f45fe3917bdb1610f9039d069ce696bca65fdb184515091c3) | [`0x5781fe47…`](https://testnet.bscscan.com/tx/0x5781fe4735af1e407b5533ae99255afd26eea9bc918ce86df7e335bed81dfc4a) |
 | [Order C](evidence/g2-2026-12-26T04-16-52Z-hosted-web-own-wallet-noir-receipt.json) | [`9e4701c5…`](https://testnet.zecblock.com/tx/9e4701c5a66bafaeef445bffedcb2b62d969be741b9a581fe62ad4c3e362dec8) | [`0x252321ce…`](https://testnet.bscscan.com/tx/0x252321ce09d1f69ce40cd65615184653dc05e6c54f29560f00119cd19701dff9) |
 | [Order D](evidence/g2-2026-12-28T01-59-12Z-hosted-web-own-wallet-noir-receipt.json), in the picture | [`63d80207…`](https://testnet.zecblock.com/tx/63d802076b84308c2a1e4bd75d8fe3f1f2ca91dd61ab9454bd1f4141dd42bb78) | [`0x72375757…`](https://testnet.bscscan.com/tx/0x723757579814df448cda1ba0ed5097c8b10ff03ad7125711378730b50b16f4cf) |
+| [Order E](evidence/g2-2026-12-28T13-35-36Z-hosted-web-own-wallet-noir-receipt.json), to a MetaMask address that [then sent some of it on](https://testnet.bscscan.com/tx/0x29ce01755829b31b9c3c2e0f6e7098a3ac8cc449ed6561ddc2e67c08f794c532) | [`2dad75e3…`](https://testnet.zecblock.com/tx/2dad75e30fa36c2376ed61698c7a085a3e27d152faeba5ea10a3a45df802da76) | [`0xfc4f0b50…`](https://testnet.bscscan.com/tx/0xfc4f0b5064a3a0df4edc4713e8b5f415801419fb793d07f989ca7dcd60dbcba1) |
 
 Contract: [`0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3`](https://testnet.bscscan.com/address/0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3),
 [source verified on Sourcify](https://repo.sourcify.dev/97/0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3).
@@ -202,9 +203,9 @@ More that matters to a careful reader:
 - **Pausing the desk does not stop releases**, so that paid orders still complete. Only replacing the keys stops a thief.
 - **Anyone can name anyone's address.** That address then gets test tokens and a public mark that this desk funded it.
 - **No outsider has paid an order yet.** On the live testnets, orders were paid by our own headless wallet and, from 25 to 28 December 2026,
-  four by us with Noir Wallet 2.3.0 and the button on `/pay`, which uses the adapter published by the wallet's team. The button
+  five by us with Noir Wallet (four with version 2.3.0, one with 2.3.1) and the button on `/pay`, which uses the adapter published by the wallet's team. The button
   shows only where that extension is installed; anybody else gets the address, amount, memo and a standard payment link (ZIP-321).
-  That version needed two settings, which `/pay` explains: Sidebar off, and `https://zcash-testnet.chainsafe.dev` as testnet
+  Version 2.3.0 needed two settings, which `/pay` explains: Sidebar off, and `https://zcash-testnet.chainsafe.dev` as testnet
   server, because the wallet's own one was down. Not tried: other versions, other browsers than Chrome, a hardware wallet.
 - **One package without a licence:** that adapter (`@rhea-finance/zcash-wallet-adapter`) states none yet. We install it from npm
   and do not copy its source, but the built site serves a small part of it on `/pay`.
@@ -275,7 +276,8 @@ await wallet.writeContract({
 ```
 
 The website makes these calls after a one-button run, and our scripts do ([`scripts/g1.ts`](scripts/g1.ts)), with keys made on the spot.
-We have not tried them, or the page, with a browser wallet such as MetaMask; its tests use a stand-in for the wallet. The payment uses about 582,000 gas; the 0.0002 tBNB that comes with an order
+We tried the page once with a real wallet, MetaMask 13.61.1 in Chrome, on 28 December 2026: it read the 0.1242 that order E above had paid, [sent 0.05 on](https://testnet.bscscan.com/tx/0x29ce01755829b31b9c3c2e0f6e7098a3ac8cc449ed6561ddc2e67c08f794c532), and the second
+address read 0.05. The amounts are our word; the transaction is public. Other wallets were not tried, and the page's own tests use a stand-in. The payment uses about 582,000 gas; the 0.0002 tBNB that comes with an order
 covers that at more than twice the usual gas price of 0.1 gwei.
 
 ## Run it

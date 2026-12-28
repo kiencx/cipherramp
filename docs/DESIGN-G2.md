@@ -458,7 +458,7 @@ balance and sends some of it on. Code: `web/lib/wallet.ts` (the wallet), `web/li
 - **Before the wallet opens** the gas is estimated, and compared at 1.3 times the estimate with the tBNB of the address, as in 3.6.
 - The link on the slip of a paid order carries nothing: no address, no amount, no order.
 
-Against the mock and on the local simulation no real wallet is offered. **Tested with stand-ins only** (no real wallet has been tried): `web/test/support/wallet.ts` and `web/e2e/wallet.ts` play the wallet,
+Against the mock and on the local simulation no real wallet is offered. **The tests use stand-ins only** (one real wallet, MetaMask 13.61.1, was tried once by hand on 28 December, see `docs/PROGRESS.md`): `web/test/support/wallet.ts` and `web/e2e/wallet.ts` play the wallet,
 `web/mock/ledger.ts` plays the token and Zama. Real, and only reading: `pnpm e2e:fhe` runs the page's own session with a stand-in that signs with the
 published checker key, decrypts an amount the token really moved, is refused another address's balance, and has chain 97 estimate a transfer encrypted
 that way. Two `@network` tests read chain 97 through the page.
