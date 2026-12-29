@@ -30,7 +30,7 @@ function Verify() {
   };
   const next = busy ? CHECKS[results?.length ?? 0] : undefined;
   return (
-    <div className="verify">
+    <div className="verify" id="verify">
       <h3>Verify it yourself</h3>
       <p>
         Your browser reads chain 97 through a public server, now, and compares it with <a href={RECORDED_FILE}>the recorded file</a>. Then it asks Zama’s network to decrypt the two amounts

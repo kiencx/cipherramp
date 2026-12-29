@@ -107,6 +107,24 @@ function Handed({ holding: h, session }: { holding: Holding; session: HoldingSes
   );
 }
 
+/** For a visitor without a wallet: what the page did in our own try with one. Numbers and transactions of order E in the README. */
+const Example = () => (
+  <section className="stop" data-example>
+    <h2>Example, not your balance</h2>
+    <p>On 28 December 2026 we used this page with a real browser wallet, on an address that one order had paid.</p>
+    <dl className="rows">
+      <div><dt>Received</dt><dd><b className="num">0.1242</b> cUSDCMock</dd></div>
+      <div><dt>Sent on</dt><dd><b className="num">0.05</b></dd></div>
+      <div><dt>Left</dt><dd><b className="num">0.0742</b></dd></div>
+    </dl>
+    <p className="pair">
+      <Out className="tall" href={bscTx('0xfc4f0b5064a3a0df4edc4713e8b5f415801419fb793d07f989ca7dcd60dbcba1')}>The release</Out>
+      <Out className="tall" href={bscTx('0x29ce01755829b31b9c3c2e0f6e7098a3ac8cc449ed6561ddc2e67c08f794c532')}>The transfer</Out>
+    </p>
+    <p className="fine">Open the two transactions: they show who, when and to whom, but no amount. The amounts here are our word.</p>
+  </section>
+);
+
 function SendForm({ holding: h, session }: { holding: Holding; session: HoldingSession }) {
   const [to, setTo] = useState('');
   const [amount, setAmount] = useState('');
@@ -213,10 +231,13 @@ function Choose({ wallets, busy, onConnect }: { wallets: readonly FoundWallet[] 
   if (!wallets) return <p role="status">Looking for a wallet in this browser…</p>;
   if (!wallets.length) {
     return (
+      <>
       <div className="stop" data-no-wallet>
         <p><strong>No wallet was found in this browser.</strong></p>
         <p>This page needs a wallet extension for BNB Chain that holds the address your dollars were released to. Install it or turn it on in this browser, then reload the page.</p>
       </div>
+      <Example />
+      </>
     );
   }
   return (

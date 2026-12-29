@@ -63,6 +63,17 @@
   .status { margin-top: 14px; font: 600 14px/1.5 var(--mono); }
   .hero-links { margin-top: 6px; display: flex; flex-direction: column; font-size: 15px; }
   .hero-links a { padding-block: 10px; }
+  .glance { margin-top: 24px; border: 2px solid var(--ink); }
+  .glance table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .glance :is(th, td) { padding: 9px 8px; text-align: left; vertical-align: baseline; border-bottom: 1px dashed var(--ink); }
+  .glance :is(th, td):first-child { padding-left: var(--pad); }
+  .glance thead :is(th, td) { font: 600 16px/1.3 var(--serif); border-bottom: 2px solid var(--ink); }
+  .glance tbody th { font-weight: 400; }
+  .glance td { overflow-wrap: anywhere; }
+  .glance td .nowrap { white-space: normal; }
+  .glance .bar { max-width: 100%; }
+  .glance .pair { column-gap: 20px; row-gap: 0; }
+  .glance figcaption { padding: 10px var(--pad) 12px; font-size: 13px; line-height: 1.5; }
   .slip-place { scroll-margin-top: calc(var(--labels) + 12px); margin-top: 24px; }
 
   /* The slip: straight paper edges, a torn end. */
@@ -138,7 +149,7 @@
   .reason .btn-line { margin-top: 8px; display: block; }
   .replay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-block: 16px; }
   .replay:empty { display: none; }
-  .verify { margin-bottom: 24px; }
+  .verify { margin-bottom: 24px; scroll-margin-top: calc(var(--labels) + 12px); }
   .verify > * + * { margin-top: 10px; }
   .verify li { padding: 10px 0; border-bottom: 1px dashed var(--ink); }
   .verify li span { display: block; }
@@ -155,6 +166,9 @@
   .claims li + li { margin-top: 14px; }
   .claims li::marker, .trust li::marker { font: 600 14px var(--mono); }
   .trust li + li { margin-top: 10px; }
+  .more > summary { min-height: 44px; padding-block: 10px; font-weight: 600; cursor: pointer; }
+  .more > * + * { margin-top: 12px; }
+  .more > :is(p, ol) { max-width: 66ch; }
   .tall { display: inline-flex; align-items: center; min-height: 44px; }
 
   .sight, .sight :is(thead, tbody, tr, th, td) { display: block; }
@@ -205,6 +219,8 @@
   .balance-page .order > * + * { margin-top: 16px; }
   .balance-page .order-form h2 { font: 600 24px/1.2 var(--serif); letter-spacing: -0.01em; }
   .balance-page .order-form { margin-top: 28px; padding-top: 20px; border-top: 2px solid var(--ink); }
+  .balance-page [data-example] h2 { font: 600 20px/1.3 var(--serif); margin-bottom: 8px; }
+  .balance-page [data-example] > * + * { margin-top: 8px; }
   .balance-page .status:empty, .balance-page [data-send="no"] { min-height: 0; margin-top: 0; } /* there but empty, so that a screen reader hears what comes */
   .balance-page .rows dd { overflow-wrap: anywhere; }
 
@@ -239,8 +255,11 @@
   }
   @media (min-width: 900px) {
     :root { --pad: 24px; }
-    .hero { padding-top: 48px; padding-bottom: 24px; }
-    .hero h1 { font-size: 64px; line-height: 1.02; max-width: 17ch; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 0 48px; align-items: start; padding-top: 40px; padding-bottom: 24px; }
+    .hero h1 { font-size: 50px; line-height: 1.04; }
+    .glance { margin-top: 8px; }
+    .glance table { font-size: 14px; }
+    .glance :is(th, td) { padding-block: 13px; }
     .hero h1 span { display: inline; }
     .hero-line { font-size: 20px; margin: 22px 0 24px; }
     .btn { width: auto; display: inline-block; min-width: 340px; }

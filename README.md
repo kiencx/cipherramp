@@ -2,17 +2,22 @@
 
 [![CI](https://github.com/kiencx/cipherramp/actions/workflows/ci.yml/badge.svg)](https://github.com/kiencx/cipherramp/actions/workflows/ci.yml)
 
-**Pay shielded ZEC. Receive an encrypted dollar balance on any BNB Chain address, gas included.** The amount is public
-on neither chain, and you check that the dollars are locked for you before you pay.
+**Pay shielded ZEC from Noir Wallet. Receive an encrypted dollar balance on any BNB Chain address, gas included.** Neither blockchain
+shows the amount, and you check that the dollars are locked for you before you pay.
 
 Runs on two public testnets: Zcash testnet and BNB Smart Chain testnet (chain 97). Test money only.
 
-> **Status, 28 December 2026.** Try it: **https://cipherramp.vercel.app**, one button, about three minutes, no
+> **Status, 29 December 2026.** Try it: **https://cipherramp.vercel.app**, one button, about three minutes, no
 > wallet needed. Or watch the [video, 2:14](https://youtu.be/kH_IQxIDjNs): one such run, and one order paid from Noir Wallet. The contract is live, and twenty-six real orders are recorded in this repository, twenty-two of them
 > paid and released, five of these from Noir Wallet. It is a testnet prototype: a test dollar, a fixed demo rate, and a desk you trust for one payment.
 > Why testnet: Zama plans its mainnet on BNB Chain for the first quarter of 2027, and on 25 December 2026 listed no encrypted dollar there.
 
-[![The front page: one button starts a real testnet payment](docs/img/front.png)](https://cipherramp.vercel.app)
+[![The front page: one button starts a real testnet payment, and a table shows what the chains show of one and what its payer sees](docs/img/front.png)](https://cipherramp.vercel.app)
+
+**An example.** You hold ZEC. A designer asks to be paid in dollars on BNB Chain. The routes we know that do this with real money end in a
+public token transfer: whoever looks up the designer's address sees how much you paid. Here you pay from Noir Wallet. The designer's address
+gets an encrypted balance, and enough BNB to move it. You, the designer and our desk can read the amount. Everyone else sees that the address
+was paid, and when. Zama's key holders could decrypt the amount too, but only by acting together. (Made up to show the use: no customer has paid a designer this way, and today it works with test money only.)
 
 ## In short
 
@@ -29,7 +34,35 @@ Runs on two public testnets: Zcash testnet and BNB Smart Chain testnet (chain 97
 [Measurements](docs/MEASUREMENTS.md) · [Design](docs/DESIGN.md) · [Log of everything that was run](docs/PROGRESS.md),
 also before this repository was published on 25 December 2026
 
-## The problem
+## How an order works
+
+1. **Quote.** You name any BNB Chain address. The desk signs a quote: ZEC amount, dollar amount, deadline.
+2. **Lock.** The desk locks the encrypted dollar amount for that address on BNB Chain. If it has too little, the lock is an
+   encrypted zero.
+3. **Check.** Your browser decrypts the lock and compares it with the quote. No ZEC has moved yet.
+4. **Pay.** You send shielded ZEC with the order number in the encrypted memo. The one-button demo pays from our test wallet.
+5. **Release.** The desk's watcher, which can see but not spend the ZEC, waits for three Zcash confirmations. The contract then
+   sends the locked amount and a little BNB for gas.
+6. **Use.** The receiving address decrypts its balance and can pay someone confidentially straight away, with the gas that came
+   with the dollars. A one-button run can end with such a payment; [the recorded run](https://cipherramp.vercel.app/recorded) does. With your own browser wallet it is [the page `/balance`](https://cipherramp.vercel.app/balance), or [a few lines of code](#use-the-balance-from-your-own-wallet).
+
+<img src="docs/img/noir.png" width="720" alt="Order D: the page has handed the payment to Noir Wallet, which shows amount, recipient, memo and Zcash Testnet before the owner confirms">
+
+<img src="docs/img/pay-with-it.png" width="556" alt="The end of the recorded run: the new address paid 0.05, and what the payer, the payee, the desk and everybody else can see of it">
+
+If nobody pays, the lock goes back to the desk after its deadline. A payment releases at most one order.
+
+| Fact | Public on Zcash | Public on BNB Chain | The desk | You |
+|---|---|---|---|---|
+| ZEC amount, sender, memo | No | – | Amount and memo; not who sent it, unless it is our own test wallet | Yes |
+| Dollar amount | – | No, a ciphertext | Yes | Yes |
+| Your address was funded by this desk, and when | – | **Yes** | Yes | Yes |
+| Which Zcash payment belongs to which order | Not stated; timing can suggest it | Same | Yes | Yes |
+
+For one-button runs the desk also runs the paying wallet, and publishes which payment belongs to which order, so that
+anyone can check them.
+
+## The problem, and other routes
 
 Someone holds shielded ZEC and wants to fund or pay an address on BNB Chain. There are routes that do this with real money
 today. Those we know end in an ordinary transfer of USDT or BNB: the amount and the new balance are public forever, and an
@@ -53,32 +86,6 @@ the desk keeps the ZEC and pays from dollars it already has on BNB Chain. The do
 registry for this chain, not one of our own, so apps for that token can take them. On 28 December 2026 we did that in two apps of
 other teams, Conclave and veilline: [where the dollars can be spent](#where-the-dollars-can-be-spent). **For ZEC** it is a reason to spend from the
 shielded pool: pay or fund someone on BNB Chain without telling everyone how much.
-
-## How an order works
-
-1. **Quote.** You name any BNB Chain address. The desk signs a quote: ZEC amount, dollar amount, deadline.
-2. **Lock.** The desk locks the encrypted dollar amount for that address on BNB Chain. If it has too little, the lock is an
-   encrypted zero.
-3. **Check.** Your browser decrypts the lock and compares it with the quote. No ZEC has moved yet.
-4. **Pay.** You send shielded ZEC with the order number in the encrypted memo. The one-button demo pays from our test wallet.
-5. **Release.** The desk's watcher, which can see but not spend the ZEC, waits for three Zcash confirmations. The contract then
-   sends the locked amount and a little BNB for gas.
-6. **Use.** The receiving address decrypts its balance and can pay someone confidentially straight away, with the gas that came
-   with the dollars. A one-button run can end with such a payment; [the recorded run](https://cipherramp.vercel.app/recorded) does. [From your own wallet](#use-the-balance-from-your-own-wallet) it takes a few lines of code.
-
-<img src="docs/img/pay-with-it.png" width="556" alt="The end of the recorded run: the new address paid 0.05, and what the payer, the payee, the desk and everybody else can see of it">
-
-If nobody pays, the lock goes back to the desk after its deadline. A payment releases at most one order.
-
-| Fact | Public on Zcash | Public on BNB Chain | The desk | You |
-|---|---|---|---|---|
-| ZEC amount, sender, memo | No | – | Amount and memo; not who sent it, unless it is our own test wallet | Yes |
-| Dollar amount | – | No, a ciphertext | Yes | Yes |
-| Your address was funded by this desk, and when | – | **Yes** | Yes | Yes |
-| Which Zcash payment belongs to which order | Not stated; timing can suggest it | Same | Yes | Yes |
-
-For one-button runs the desk also runs the paying wallet, and publishes which payment belongs to which order, so that
-anyone can check them.
 
 ## Check a real order yourself
 
@@ -107,14 +114,12 @@ The same order in block explorers: [reservation](https://testnet.bscscan.com/tx/
 Five orders paid from Noir Wallet with the button on `/pay`, on 25, 26 and 28 December 2026. Each has a receipt that `pnpm verify` accepts.
 Which wallet paid is our word: nothing public names it.
 
-<img src="docs/img/noir.png" width="720" alt="Order D: the page has handed the payment to Noir Wallet, which shows amount, recipient, memo and Zcash Testnet before the owner confirms">
-
 | | Shielded payment | Release |
 |---|---|---|
 | [Order A](evidence/g2-2026-12-25T01-53-04Z-hosted-web-own-wallet-noir-receipt.json) | [`c6cfd9f6…`](https://testnet.zecblock.com/tx/c6cfd9f6d444428bac0cb149aed81701d8a03989ce8562d1a9ed88ced8387fd8) | [`0xfa82f6e4…`](https://testnet.bscscan.com/tx/0xfa82f6e4ddf83d972f63d27a245cd9a18be8169f4e47faec48c16506a04179f7) |
 | [Order B](evidence/g2-2026-12-25T02-57-35Z-hosted-web-own-wallet-noir-receipt.json) | [`345f972a…`](https://testnet.zecblock.com/tx/345f972a0638316f45fe3917bdb1610f9039d069ce696bca65fdb184515091c3) | [`0x5781fe47…`](https://testnet.bscscan.com/tx/0x5781fe4735af1e407b5533ae99255afd26eea9bc918ce86df7e335bed81dfc4a) |
 | [Order C](evidence/g2-2026-12-26T04-16-52Z-hosted-web-own-wallet-noir-receipt.json) | [`9e4701c5…`](https://testnet.zecblock.com/tx/9e4701c5a66bafaeef445bffedcb2b62d969be741b9a581fe62ad4c3e362dec8) | [`0x252321ce…`](https://testnet.bscscan.com/tx/0x252321ce09d1f69ce40cd65615184653dc05e6c54f29560f00119cd19701dff9) |
-| [Order D](evidence/g2-2026-12-28T01-59-12Z-hosted-web-own-wallet-noir-receipt.json), in the picture | [`63d80207…`](https://testnet.zecblock.com/tx/63d802076b84308c2a1e4bd75d8fe3f1f2ca91dd61ab9454bd1f4141dd42bb78) | [`0x72375757…`](https://testnet.bscscan.com/tx/0x723757579814df448cda1ba0ed5097c8b10ff03ad7125711378730b50b16f4cf) |
+| [Order D](evidence/g2-2026-12-28T01-59-12Z-hosted-web-own-wallet-noir-receipt.json), in the picture under “How an order works” | [`63d80207…`](https://testnet.zecblock.com/tx/63d802076b84308c2a1e4bd75d8fe3f1f2ca91dd61ab9454bd1f4141dd42bb78) | [`0x72375757…`](https://testnet.bscscan.com/tx/0x723757579814df448cda1ba0ed5097c8b10ff03ad7125711378730b50b16f4cf) |
 | [Order E](evidence/g2-2026-12-28T13-35-36Z-hosted-web-own-wallet-noir-receipt.json), to a MetaMask address that [then sent some of it on](https://testnet.bscscan.com/tx/0x29ce01755829b31b9c3c2e0f6e7098a3ac8cc449ed6561ddc2e67c08f794c532) | [`2dad75e3…`](https://testnet.zecblock.com/tx/2dad75e30fa36c2376ed61698c7a085a3e27d152faeba5ea10a3a45df802da76) | [`0xfc4f0b50…`](https://testnet.bscscan.com/tx/0xfc4f0b5064a3a0df4edc4713e8b5f415801419fb793d07f989ca7dcd60dbcba1) |
 
 Contract: [`0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3`](https://testnet.bscscan.com/address/0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3),
@@ -168,7 +173,7 @@ money at a demo rate is number 6, and what Zama's network could do is number 7.
    a few minutes after the payment. On a quiet testnet an observer can guess which Zcash transaction paid which order.
    Neither one shows an amount.
 4. **In the one-button run our server pays itself.** It is a real shielded payment between two separate wallets, and it
-   shows the machinery, not a customer. Use “pay to my own address” to be the customer.
+   shows the machinery, not a customer. To be the customer, pay from your own wallet on /pay.
 
 ### Seven more limits
 

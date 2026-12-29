@@ -208,26 +208,38 @@ No docs page: the README on GitHub is the documentation, linked from the footer.
 ```
 CipherRamp                                              testnet · test ZEC, test dollars
 
-Pay shielded ZEC.
-Receive an encrypted dollar balance
-on any BNB Chain address. Gas included.
+Pay shielded ZEC.                                 |               The chains show   The payer sees
+Receive an encrypted dollar balance               | ZEC paid      ██████████        0.00044766
+on any BNB Chain address. Gas included.           | Test dollars  ████████          0.277996
+                                                  | Received by   0x75f9…E6C4       0x75f9…E6C4
+Pay from Noir Wallet, or let our test wallet      | tBNB for gas  0.0002            0.0002
+show you. Neither blockchain shows the amount.    | A recorded real run on two testnets, 25 Dec 2026.
+                                                  | The desk that sells the dollars reads the amounts
+[ Run a real testnet payment ]                    | too. For this order we published them, with its
+No wallet and no ZEC needed. About 3 minutes.     | key, so that you can check them.
+Our test wallet pays; your browser checks every   | Payment on Zcash     Release on BNB Chain
+step and decrypts the result. The seller, “the desk”, is our server and
+a contract on BNB Chain. It sells Zama’s confidential test dollars at a fixed demo rate.
 
-The amount is public on neither chain.
+Live · last run 28 Dec 2026, 14:02 UTC, released after 148 s · 9 live runs left this hour
 
-[ Run a real testnet payment ]
-No wallet and no ZEC needed. About 3 minutes. Our test wallet pays;
-your browser checks every step and decrypts the result.
-You buy from “the desk”: our server and a contract on BNB Chain.
-It sells Zama’s confidential test dollars at a fixed demo rate.
-
-Live · last run released 14:02 UTC after 148 s · 9 live runs left this hour
-
-I have testnet ZEC: pay to my own address →        Watch a recorded real run →
+Pay with Noir Wallet (testnet) →        Check a real payment yourself →
 ```
+
+The first sentence under the title is left out when no run can start. Changed on 29 December 2026, after an outside review: Noir Wallet is named, the day stands beside the time when it is not today, the second
+link goes to the checks on `/recorded`, and the table shows what is hidden. Its numbers come from the recorded run. Three readers
+without other knowledge named the wallet and what outsiders see from the new screen, and could not from the old one.
 
 Below the fold, in this order:
 
-**Three things this run shows**
+**An example** (three paragraphs, in place of the two sentences on whom it is for): "You hold ZEC. A designer asks to be paid in dollars on BNB Chain. The routes
+we know that do this with real money end in a public token transfer: whoever looks up the designer's address sees how much you paid." "Here
+you pay from Noir Wallet. The designer's address gets an encrypted balance, and enough BNB to move it. You, the designer and our desk can
+read the amount. Everyone else sees that the address was paid, and when. Zama's key holders could decrypt
+the amount too, but only by acting together." "Made up to show the use: no customer has paid a designer this
+way, and today it works with test money only."
+
+**Three things a run shows**
 
 1. "Locked before you pay. The desk sets your dollars aside on BNB Chain first. Your browser decrypts the lock and
    checks the number before any ZEC moves."
@@ -235,9 +247,6 @@ Below the fold, in this order:
    travels in its encrypted memo."
 3. "Arrives encrypted, with gas. The balance is a ciphertext on BNB Chain that only the receiving address can
    read. A little BNB arrives with it, so a brand-new address can spend at once."
-
-**Who is it for** (one paragraph): "Someone who holds ZEC and needs to fund or pay an address on BNB Chain without
-publishing the amount. The routes we know out of the shielded pool end in a public token transfer."
 
 **Where the dollars can be spent** (added on 28 December, two runs; not shown when the list in `web/lib/spent.ts` is empty). One item
 for each run in which the address of an order used an app of another team: the app, whose it is, what the address did, the
@@ -251,7 +260,8 @@ before payment. A proof like theirs is the next step, not something we have."
 
 ### 3.3 Honest limits, exact words ("What you still have to trust")
 
-Shown on `/`, at the end of every run, and in the README. Each line is one sentence in bold and one in plain type.
+Shown on `/`, at the end of every run, and in the README. On `/` lines 5 to 11 are behind one click, whose label names what they are about, and open by themselves
+once a run has begun there; on `/pay` and on the page of a run all are open. Each line is one sentence in bold and one in plain type.
 
 1. **You trust the desk for one payment.** If the desk never releases, that payment is lost: at most 2 test dollars
    here. The lock removes two other risks: a desk with no funds, and a payout smaller than quoted.
@@ -262,7 +272,7 @@ Shown on `/`, at the end of every run, and in the README. Each line is one sente
    a few minutes after the payment. On a quiet testnet an observer can guess which Zcash transaction paid which order.
    Neither one shows an amount.
 4. **In the one-button run our server pays itself.** It is a real shielded payment between two separate wallets,
-   and it shows the machinery, not a customer. Use "pay to my own address" to be the customer.
+   and it shows the machinery, not a customer. To be the customer, pay from your own wallet on /pay.
 5. **Keys made in this tab die with it.** Close the tab and the demo balance is unreachable. It is test money.
 6. **Test money, demo rate.** cUSDCMock is Zama's test token. The rate, 621 per ZEC, is a fixed number, shown and
    signed before payment. Both networks are testnets.
@@ -285,7 +295,8 @@ minutes" and line 1 reads "at most 10 test dollars".
 
 ### 3.4 "Who can see what"
 
-This table is also the data behind the "View as" control. It must stay true: any change to the contract, the
+On `/` five rows are open (ZEC amount, dollar amount, that X is funded, and the two on which payment paid which order); the other eight and the text about the
+IP address are behind one click. This table is also the data behind the "View as" control. It must stay true: any change to the contract, the
 token or the hosting changes it. The reviewer checks each cell against `docs/DESIGN.md` 4.6 and 8.
 
 | Fact | Anyone, on Zcash | Anyone, on BNB Chain | The desk | You | Zama, and the token's administrator |

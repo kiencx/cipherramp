@@ -1,12 +1,13 @@
 'use client';
 import { useState } from 'react';
-import { COLUMNS, ROWS } from '../lib/visibility';
+import { COLUMNS, type Fact, ROWS } from '../lib/visibility';
 
 /** "Who can see what". On a phone each fact is a row that opens; on a wide screen, and without scripts, all is open.
  *  Explicit roles: laid out as blocks, the table would lose its meaning for screen readers. */
-export function SightTable() {
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const all = open.size === ROWS.length;
+export function SightTable({ facts, open: first = false }: { facts: readonly Fact[]; open?: boolean }) {
+  const rows = ROWS.filter((r) => facts.includes(r.fact));
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(first ? facts : []));
+  const all = open.size === rows.length;
   const flip = (fact: string) =>
     setOpen((have) => {
       const next = new Set(have);
@@ -15,9 +16,11 @@ export function SightTable() {
     });
   return (
     <>
-      <button type="button" className="btn-line narrow" aria-expanded={all} onClick={() => setOpen(new Set(all ? [] : ROWS.map((r) => r.fact)))}>
-        {all ? 'Close all rows' : 'Open all rows'}
-      </button>
+      {first ? null : (
+        <button type="button" className="btn-line narrow" aria-expanded={all} onClick={() => setOpen(new Set(all ? [] : facts))}>
+          {all ? 'Close all rows' : 'Open all rows'}
+        </button>
+      )}
       <table className="sight" role="table">
         <thead role="rowgroup">
           <tr role="row">
@@ -26,7 +29,7 @@ export function SightTable() {
           </tr>
         </thead>
         <tbody role="rowgroup">
-          {ROWS.map((r) => (
+          {rows.map((r) => (
             <tr key={r.fact} role="row" data-open={open.has(r.fact)}>
               <th scope="row" role="rowheader">
                 <span className="wide">{r.what}</span>

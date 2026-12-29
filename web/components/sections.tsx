@@ -2,7 +2,13 @@ import type { ReactNode } from 'react';
 import { bscTx } from '../lib/config';
 import { trustLines } from '../lib/limits';
 import { SPENT, SPENT_APPS, type Spent } from '../lib/spent';
+import { type Fact, ROWS } from '../lib/visibility';
+import { More } from './more';
 import { SightTable } from './sight';
+
+/** The rows of the table that are open on the front page; the others are one click away. */
+const MAIN: readonly Fact[] = ['zec', 'dollars', 'funded', 'pairing', 'demoPairing'];
+const REST = ROWS.map((r) => r.fact).filter((f) => !MAIN.includes(f));
 
 /** A title in the left margin (above, on a phone) and its text in the slip's column. */
 export const Section = ({ title, id, wide = false, children }: { title: string; id?: string; wide?: boolean; children?: ReactNode }) => (
@@ -12,13 +18,21 @@ export const Section = ({ title, id, wide = false, children }: { title: string; 
   </section>
 );
 
-export const TrustList = () => (
-  <ol className="trust">
-    {trustLines().map(([bold, plain]) => (
+const Lines = ({ from = 0, to }: { from?: number; to?: number }) => (
+  <ol className="trust" start={from + 1}>
+    {trustLines().slice(from, to).map(([bold, plain]) => (
       <li key={bold}><strong>{bold}</strong> {plain}</li>
     ))}
   </ol>
 );
+/** `folded`: the last seven behind one click. Only on the front page, and open there as well once a run has begun; never on /pay. */
+export const TrustList = ({ folded = false }: { folded?: boolean }) =>
+  folded ? (
+    <>
+      <Lines to={4} />
+      <More label="Seven more limits: test money at a demo rate, Zama’s network, a stolen key, payments that are not refunded, and others"><Lines from={4} /></More>
+    </>
+  ) : <Lines />;
 
 const Claims = () => (
   <ol className="claims">
@@ -58,23 +72,35 @@ export const SpentElsewhere = ({ runs = SPENT }: { runs?: readonly Spent[] }) =>
 
 export const FrontMatter = () => (
   <>
-    <Section title="Three things this run shows"><Claims /></Section>
-    <Section title="Who is it for">
-      <p>Someone who holds ZEC and needs to fund or pay an address on BNB Chain without publishing the amount. The routes we know out of the shielded pool end in a public token transfer.</p>
+    <Section title="An example">
+      <p>
+        You hold ZEC. A designer asks to be paid in dollars on BNB Chain. The routes we know that do this with real money end in a public token transfer: whoever looks up the
+        designer’s address sees how much you paid.
+      </p>
+      <p>
+        Here you pay from Noir Wallet. The designer’s address gets an encrypted balance, and enough BNB to move it. You, the designer and our desk can read the amount. Everyone else sees
+        that the address was paid, and when. Zama’s key holders could decrypt the amount too, but only by acting together.
+      </p>
+      <p className="fine">Made up to show the use: no customer has paid a designer this way, and today it works with test money only.</p>
     </Section>
+    <Section title="Three things a run shows"><Claims /></Section>
     <SpentElsewhere />
     <Section title="Who can see what" wide>
-      <SightTable />
-      <p>
-        Your IP address is seen by Vercel and by the desk. The desk keeps only a salted hash of it. It deletes the salt soon after midnight UTC, or when a run that is still open then is over,
-        and with it the hash. Hourly backups hold both for up to two more days, and the hosting provider’s own backups of the disk possibly longer. Your browser also reads from public servers,
-        and each of them sees your address: up to three of BNB Chain (publicnode.com, bnbchain.org, drpc.org), one of Sepolia (publicnode.com), Zama’s relayer when you decrypt or encrypt, and Zama’s
-        key store on Amazon S3 when it loads the encryption keys. The public Zcash server sees it only if you broadcast from your own wallet; for what this page asks it, it sees Vercel’s.
-      </p>
+      <SightTable facts={MAIN} open />
       <p>If X later unwraps to public USDC, that amount becomes public.</p>
       <p>A leaked desk viewing key would reveal every past payment’s amount and memo.</p>
+      <details className="more">
+        <summary>Eight more facts, and who sees your IP address</summary>
+        <SightTable facts={REST} />
+        <p>
+          Your IP address is seen by Vercel and by the desk. The desk keeps only a salted hash of it. It deletes the salt soon after midnight UTC, or when a run that is still open then is over,
+          and with it the hash. Hourly backups hold both for up to two more days, and the hosting provider’s own backups of the disk possibly longer. Your browser also reads from public servers,
+          and each of them sees your address: up to three of BNB Chain (publicnode.com, bnbchain.org, drpc.org), one of Sepolia (publicnode.com), Zama’s relayer when you decrypt or encrypt, and Zama’s
+          key store on Amazon S3 when it loads the encryption keys. The public Zcash server sees it only if you broadcast from your own wallet; for what this page asks it, it sees Vercel’s.
+        </p>
+      </details>
     </Section>
-    <Section title="What you still have to trust" id="trust"><TrustList /></Section>
+    <Section title="What you still have to trust" id="trust"><TrustList folded /></Section>
     <Section title="Not the first of its kind">
       <p>
         <a href="https://github.com/Himess/zec-desk" target="_blank" rel="noreferrer">zec-desk</a> swaps shielded ZEC for confidential USDC on Ethereum Sepolia and replaces the trusted desk

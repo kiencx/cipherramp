@@ -38,6 +38,8 @@ test('the main path, from one click to the receipt', async ({ page }) => {
   await expect(block(page, 'Release')).toContainText('The release names exactly the Zcash payment above');
   await expect(page.locator('[data-stamp]')).toHaveCount(4);
   await expect(page.locator('[data-said]')).toHaveCount(0);
+  await expect(page.locator('#trust li')).toHaveCount(11);
+  for (const l of await page.locator('#trust li').all()) await expect(l).toBeVisible(); // the visitor has bought now
   await expect(block(page, 'Receipt')).toContainText('Verify without us: pnpm verify receipt.json');
   await expect(page.locator('.block h3')).toHaveText([
     'Address', 'Quote', 'Lock', 'Payment', 'Three confirmations', 'What Zcash shows the world', 'What BNB Chain shows the world', 'What you are trusting right now', 'Release',
@@ -560,7 +562,12 @@ test('on a phone the step line follows the run, below the mock label, and leads 
 
 test('"Who can see what": rows open on a phone, all open on a wide screen', async ({ page }) => {
   await open(page, 'happy');
-  const table = page.locator('.sight');
+  await expect(page.locator('.sight').first().locator('tbody tr')).toHaveCount(5); // open from the start, on a phone too
+  for (const c of await page.locator('.sight').first().locator('tbody td:not(.na)').all()) await expect(c).toBeVisible();
+  const table = page.locator('.sight').last();
+  await expect(table).toBeHidden();
+  await page.getByText('Eight more facts, and who sees your IP address').click();
+  await expect(table.locator('tbody tr')).toHaveCount(8);
   const cells = table.locator('tbody td:not(.na)');
   if (!phone()) {
     await expect(page.getByRole('button', { name: 'Open all rows' })).toBeHidden();
@@ -579,6 +586,38 @@ test('"Who can see what": rows open on a phone, all open on a wide screen', asyn
   for (const c of await cells.all()) await expect(c).toBeVisible();
   await tapTargets(page);
   await noSidewaysScroll(page);
+});
+
+test('the first screen: Noir Wallet, testnet, the button and the check without scrolling, and all eleven limits', async ({ page }) => {
+  await page.setViewportSize(phone() ? { width: 390, height: 844 } : { width: 1280, height: 800 });
+  await open(page, 'happy');
+  for (const seen of [
+    page.getByText('testnet · test ZEC, test dollars'), page.getByText('Pay from Noir Wallet, or let our test wallet show you.'), page.getByRole('button', { name: RUN }),
+    page.getByRole('link', { name: 'Pay with Noir Wallet' }), page.getByRole('link', { name: 'Check a real payment yourself' }),
+  ]) await expect(seen).toBeInViewport({ ratio: 1 });
+  const limits = page.locator('#trust li');
+  await expect(limits).toHaveCount(11);
+  await expect(limits.nth(3)).toBeVisible();
+  await expect(limits.nth(4)).toBeHidden();
+  await page.getByText('Seven more limits').click();
+  await expect(limits.nth(10)).toBeVisible();
+  await tapTargets(page);
+  await noSidewaysScroll(page);
+  await shot(page, 'front');
+  await page.getByRole('link', { name: 'Check a real payment yourself' }).click();
+  await expect(page.getByRole('heading', { name: 'Verify it yourself' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'Check it now' })).toBeInViewport({ ratio: 1 });
+});
+
+test('no limit is folded where somebody pays; no word of paying now when no run can start', async ({ page }) => {
+  await open(page, 'paused');
+  await expect(page.getByText('Neither blockchain shows the amount.')).toBeVisible();
+  await expect(page.getByText('let our test wallet show you')).toHaveCount(0);
+  for (const path of ['/pay', '/recorded']) {
+    await page.goto(path);
+    await expect(page.locator('#trust li')).toHaveCount(11);
+    for (const l of await page.locator('#trust li').all()) await expect(l).toBeVisible();
+  }
 });
 
 test('/status: up, down and the desk’s report', async ({ page }) => {
@@ -663,6 +702,7 @@ test('/balance: no wallet, a wallet of the old kind, and two wallets', async ({ 
   await open(page, 'happy', '/balance');
   await expect(page.locator('[data-no-wallet]')).toContainText('No wallet was found in this browser.');
   await expect(page.locator('main button')).toHaveCount(0); // no dead button
+  await expect(page.locator('[data-example]')).toContainText('Example, not your balance');
   await looksRight(page, 'no-wallet');
   const old = await context.newPage();
   await connected(old, 'happy', { announces: false, name: 'Browser wallet' });

@@ -1456,3 +1456,17 @@ Done on the live website by a Codex session that worked the owner's mouse, with 
 **Checked on chain afterwards, from here:** both transactions succeeded; the transfer came from A, went to the token with 0 tBNB, names B, and used 581,890 gas at 0.12 gwei (MetaMask made it an EIP-1559 transaction). A has sent exactly one transaction and has 0.0001301732 tBNB; B has sent none. `pnpm verify` accepts the receipt. **Not checked from here:** the amounts, which only A and B can read. **Not tried:** other wallets, a phone, a person from outside.
 
 **HackQuest, the same evening, with the owner's yes:** five orders from Noir Wallet, 26 recorded orders and 22 paid, and one new line about `/balance` with the MetaMask transfer. Read back on the public page; nothing else was changed, and the entry is still submitted.
+
+## 29 December 2026: the first minute of the site and the README
+
+An independent review (Fable 5.2, in another app, read-only) compared 38 entries and advised no new feature: the front page never named Noir Wallet, showed "07:06 UTC" without its day, and hid the check of a real order on another page. It also advised against a time-limited right for others to read a balance, which was our idea: by its simulation on chain 97 that right opens every amount of the token, old ones too, and entries of the Zama track have it already.
+
+**Changed, only `web/`, `README.md` and documents:** Noir Wallet and the check are on the first screen; a table shows what the chains show of the recorded order; a made-up example, marked as such, replaces "Who is it for"; five rows of "Who can see what" and four limits are open, the rest is one click away and opens by itself once a run has begun; `/balance` without a wallet shows our own try as an example; the README explains an order before it compares routes. No limit was removed. Limit 4 now points to `/pay`, because the link that it quoted has another name.
+
+**First look:** three agents without knowledge of the project saw the old and an early new first screen, in different orders. All three named the wallet and what outsiders see from the new one, none from the old one, and all three found the new one easier. They are not judges; this is a rough check.
+
+**Independent review of this change** (Fable 5.2, read-only, not the builder): first CHANGES NEEDED with five findings, among them limits still folded after a run and a column "Everyone sees" over an order whose amounts we publish. All five fixed. Second round: PASS.
+
+**Browser tests found two faults that the review could not see**, as it ran none: at 360 px the new table made the page 10 px too wide, and four links were too small for a finger. 47 of 186 failed. The table lost its units and got smaller letters on a phone; the links stand on a line of their own.
+
+**Ran on the final code:** types clean, web 421, `measure --check`, browser tests 186 of 186. Root tests, 707, ran before the last changes, which touched only `web/` and documents. **Not run:** a live order after this change.

@@ -36,8 +36,8 @@ describe('exact words', () => {
     expect(ours).toEqual(theirs);
   });
   it('3.2 and 3.4: the texts below the fold', () => {
-    const quoted = part('**Three things this run shows**', '### 3.3').match(/"[^"]*(?:\[[^\]]*\][^"]*)*"/g)!.map((q) => plain(q.slice(1, -1)));
-    expect(quoted.length).toBe(5);
+    const quoted = part('**An example**', '### 3.3').match(/"[^"]*(?:\[[^\]]*\][^"]*)*"/g)!.map((q) => plain(q.slice(1, -1)));
+    expect(quoted.length).toBe(7);
     for (const q of quoted) expect(page).toContain(q);
     for (const q of part('Under the table, on the page', '### 3.5').match(/"[^"]+"/g)!) expect(page).toContain(plain(q.slice(1, -1)));
   });

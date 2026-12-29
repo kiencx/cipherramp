@@ -1,15 +1,19 @@
 'use client';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { preload } from '../lib/fhe';
-import { about, clock } from '../lib/format';
+import { about, clock, date } from '../lib/format';
 import type { FullStatus as Status } from '../lib/api';
 import { isOver } from '@cipherramp/protocol/api';
 import { useDeps } from './deps';
+import { Glance } from './glance';
 import type { Snapshot } from '../lib/run-session';
+import { RunHere } from './more';
 import { RecordedPanel } from './recorded';
 import { LiveSlip, useRun } from './use-run';
 
 type Seen = Status | 'asking' | 'silent';
+/** The time of the last run, with its day when that is not today: "07:06 UTC" alone can lie in the future. */
+export const lastAt = (at: number, now: number) => `${date(at) === date(now) ? '' : `${date(at)}, `}${clock(at)} UTC`;
 const BELOW = 'Below is a recorded real run that you can verify yourself.';
 
 /** Why there is no live run now, in the words of docs/DESIGN-G2.md 2.4. */
@@ -72,28 +76,31 @@ export function Home({ children }: { children?: ReactNode }) {
   return (
     <>
       <div className="hero">
+        <div>
         <h1>
           Pay shielded ZEC. <span>Receive an encrypted dollar balance on any BNB Chain address. Gas included.</span>
         </h1>
-        <p className="hero-line">The amount is public on neither chain.</p>
+        <p className="hero-line">{reason ? '' : 'Pay from Noir Wallet, or let our test wallet show you. '}Neither blockchain shows the amount.</p>
         {reason ? (
           <button type="button" className="btn" onClick={() => setReplays((n) => n + 1)}>Replay the recorded run</button>
         ) : (
           <button type="button" className="btn" disabled={!live || busy || !session} onClick={start}>Run a real testnet payment</button>
         )}
         {/* True of a live run only, so not said above a replay. */}
-        {reason ? null : <p className="hero-note">No wallet and no ZEC needed. About 3 minutes. Our test wallet pays; your browser checks every step and decrypts the result. You buy from “the desk”: our server and a contract on BNB Chain. It sells Zama’s confidential test dollars at a fixed demo rate.</p>}
+        {reason ? null : <p className="hero-note">No wallet and no ZEC needed. About 3 minutes. Our test wallet pays; your browser checks every step and decrypts the result. The seller, “the desk”, is our server and a contract on BNB Chain. It sells Zama’s confidential test dollars at a fixed demo rate.</p>}
         <p className="status" role="status">
           {reason ? 'Recorded run only' : busy ? 'Your run is on the slip below' : status === 'asking' ? 'Asking the desk…' : typeof status === 'object' ? (
             <>
-              Live{status.lastRun ? ` · last run released ${clock(status.lastRun.finishedAt)} UTC after ${status.lastRun.seconds} s` : ''} · {status.budget.hourLeft} live runs left this hour
+              Live{status.lastRun ? ` · last run ${lastAt(status.lastRun.finishedAt, status.serverTime)}, released after ${status.lastRun.seconds} s` : ''} · {status.budget.hourLeft} live runs left this hour
             </>
           ) : null}
         </p>
         <p className="hero-links">
-          <a href="/pay">I have testnet ZEC: pay to my own address →</a>
-          <a href="/recorded">Watch a recorded real run →</a>
+          <a href="/pay">Pay with Noir Wallet (testnet) →</a>
+          <a href="/recorded#verify">Check a real payment yourself →</a>
         </p>
+        </div>
+        <Glance />
       </div>
       <div ref={slip} className="slip-place">
         {active && session && deps ? (
@@ -109,7 +116,7 @@ export function Home({ children }: { children?: ReactNode }) {
           />
         ) : null}
       </div>
-      {children}
+      <RunHere value={active}>{children}</RunHere>
     </>
   );
 }

@@ -9,6 +9,7 @@ import { buildCsp, SECURITY_HEADERS } from '../lib/csp';
 import { about, bnb, group, short, usd, usdRound, zec } from '../lib/format';
 import { type CheckDeps, CHECKS, checksOf, fromRecorded, lastStep, PATIENCE_MS, type Recorded, runCheck, startOf } from '../lib/recorded';
 import { recorded } from '../lib/recorded-run';
+import { lastAt } from '../components/home';
 import { quoteDigest } from '@cipherramp/protocol/quote';
 import { parseSignedQuote } from '../lib/taker';
 import { mockEnabled } from '../mock/scenarios';
@@ -248,6 +249,22 @@ describe('the recorded run', () => {
     for (const text of [`{"recipientKey":"${other}"}`, `runSecret:"${other}"`, `{\\"demoCheckerKey\\":\\"${other}\\"}`]) expect(findKeys([{ name: 'x', text }]), text).toHaveLength(1);
     expect(findKeys([{ name: 'x', text: `{"payKey":"${other}","tx":"${other}"}` }])).toEqual([]);
   });
+});
+
+it('the front page names the day of the last run when it is not today, in UTC', () => {
+  const at = Date.UTC(2026, 11, 28, 7, 6);
+  expect(lastAt(at, Date.UTC(2026, 11, 28, 23, 59))).toBe('07:06 UTC');
+  expect(lastAt(at, Date.UTC(2026, 11, 29, 0, 0))).toBe('28 Dec 2026, 07:06 UTC');
+});
+
+it('the example on /balance is order E: its release, and what is left adds up', () => {
+  const e = JSON.parse(readFileSync(new URL('../../evidence/g2-2026-12-28T13-35-36Z-hosted-web-own-wallet-noir-receipt.json', import.meta.url), 'utf8'));
+  const words = readFileSync(new URL('../components/balance.tsx', import.meta.url), 'utf8');
+  const part = words.slice(words.indexOf('const Example'), words.indexOf('function SendForm'));
+  const [got, sent, left] = [...part.matchAll(/className="num">([\d.]+)</g)].map((m) => Math.round(Number(m[1]) * 1e6));
+  expect(String(got)).toBe(e.recipient.paid);
+  expect(left).toBe(got! - sent!);
+  expect(part).toContain(e.settle.tx);
 });
 
 describe('answers of the API', () => {
