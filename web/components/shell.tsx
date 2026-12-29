@@ -12,7 +12,7 @@ export const Shell = ({ children }: { children?: ReactNode }) => (
       <p>
         Credit: <a href="https://github.com/Himess/zec-desk" target="_blank" rel="noreferrer">Himess/zec-desk</a> did shielded ZEC for confidential dollars before, on Ethereum Sepolia.
       </p>
-      <nav aria-label="More of this site"><a href="/balance">Your balance</a> <a href="/status">Status</a> <a href="/recorded">Recorded run</a> <a href="https://github.com/kiencx/cipherramp" target="_blank" rel="noreferrer">Source code</a></nav>
+      <nav aria-label="More of this site"><a href="/balance">Your balance</a> <a href="/status">Status</a> <a href="/recorded">Recorded run</a> <a href="/receipt">Private receipt</a> <a href="https://github.com/kiencx/cipherramp" target="_blank" rel="noreferrer">Source code</a></nav>
     </footer>
     {/* The uneven ink of the stamps. */}
     <svg className="sr" width={0} height={0} aria-hidden>

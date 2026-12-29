@@ -177,7 +177,7 @@ Rules for recorded mode:
      `paid` handles. The numbers appear because Zama's network returns them, not because we stored them. Next to
      it the stranger button shows the refusal.
 4. The words under the verification: "This order's checker key is public on purpose, so that you can decrypt it.
-   It reads the two amounts of this one order, and no money of ours is on its address. For a real order only the payer has it."
+   It reads the two amounts of this one order, and no money of ours is on its address. For a real order only the payer has it, and whoever gets a private receipt from the payer." (4.4)
 5. Explorer links are the same as in a live run and are real.
 
 The recorded run is a JSON file in the web bundle (`web/public/recorded/run.json`), so recorded mode needs neither
@@ -199,6 +199,7 @@ labelled "decrypted when recorded", and the stranger refusal stays live.
 | `/recorded` | Recorded mode (2.4), also reachable directly |
 | `/pay` | Second path (section 4) |
 | `/balance` | The recipient's encrypted balance, read and sent on with their own browser wallet (4.3) |
+| `/receipt` | What one order paid, for whoever has its private receipt link (4.4). Without a link: what that is, and an example |
 | `/status` | Health of each dependency, budget left this hour and today, public balances of the role addresses and the desk's gas, count and median time of finished runs, the last 20 runs with links. No secret, no visitor data |
 
 No docs page: the README on GitHub is the documentation, linked from the footer.
@@ -235,7 +236,8 @@ Below the fold, in this order:
 **An example** (three paragraphs, in place of the two sentences on whom it is for): "You hold ZEC. A designer asks to be paid in dollars on BNB Chain. The routes
 we know that do this with real money end in a public token transfer: whoever looks up the designer's address sees how much you paid." "Here
 you pay from Noir Wallet. The designer's address gets an encrypted balance, and enough BNB to move it. You, the designer and our desk can
-read the amount. Everyone else sees that the address was paid, and when. Zama's key holders could decrypt
+read the amount. Everyone else sees that the address was paid, and when. If somebody has to see the amount, a bookkeeper for example, you
+send a private receipt, one link that opens this payment and no other. Zama's key holders could decrypt
 the amount too, but only by acting together." "Made up to show the use: no customer has paid a designer this
 way, and today it works with test money only."
 
@@ -307,7 +309,7 @@ token or the hosting changes it. The reviewer checks each cell against `docs/DES
 | The desk's Zcash address as receiver of this transaction | no (the address itself is published on this site) | – | yes | yes | – |
 | The memo, which names the BNB Chain order | no | – | yes | yes | – |
 | That address X is being funded by this desk, and when | – | **yes** | yes | yes | yes |
-| Dollar amount locked and paid | – | no: a ciphertext handle | yes | yes: checker and recipient keys | Zama's key holders could, acting together. The administrator could add an observer for the payment receipt and balances, not for the lock |
+| Dollar amount locked and paid | – | no: a ciphertext handle | yes | yes: checker and recipient keys, and whoever you send a private receipt | Zama's key holders could, acting together. The administrator could add an observer for the payment receipt and balances, not for the lock |
 | X's balance afterwards | – | no | not from the chain; it knows what it paid in | yes: recipient key only | as above |
 | A payment X makes later | – | payer, payee, time and gas; the amount is a ciphertext | the same as anyone | yes, and so can the payee read what it received | as above |
 | The gas amount, 0.0002 tBNB | – | **yes**, the same for every order | yes | yes | yes |
@@ -473,6 +475,29 @@ Against the mock and on the local simulation no real wallet is offered. **The te
 `web/mock/ledger.ts` plays the token and Zama. Real, and only reading: `pnpm e2e:fhe` runs the page's own session with a stand-in that signs with the
 published checker key, decrypts an amount the token really moved, is refused another address's balance, and has chain 97 estimate a transfer encrypted
 that way. Two `@network` tests read chain 97 through the page.
+
+### 4.4 `/receipt`: a private receipt for one order
+
+Added on 29 December. Whoever made an order can show what it paid to one person, without a wallet, a signature, gas or a change of
+the contract. Code: `web/lib/share.ts`, `web/components/share.tsx` (the button on the slip), `web/components/receipt.tsx` (the page;
+its words are in `web/COPY-REVIEW.md` 16).
+
+- **Why it can be this simple.** Each order names a checker address, whose key this browser made for that order alone. The contract
+  lets it decrypt that order's `locked` and `paid`, and nothing else (`docs/DESIGN.md` 4.6). The link hands that key on.
+- **The link:** `/receipt#1.<order id>.<release transaction>.<checker key>`, each 64 hex digits. Browsers do not send the part behind
+  the `#` to a server. It holds no amount and no address: both are read from the chain. The transaction is only shown when the chain confirms
+  that it released this order.
+- **Who gets the button:** the browser that made the run, one-button or own, once it has itself read that the order paid the quoted amount.
+- **What the page does:** reads the order at a final block, compares its checker with the address of the key, checks that the named
+  transaction released this order, takes the day from its block, and has Zama decrypt `paid`. It asks this site's API nothing. A link that does
+  not fit is called wrong; silence is called silence, and never 0. If no public server shows the transaction, the amount
+  and the address still hold and the day is left out.
+- **What it does not prove:** who paid, who sent the link, or that ZEC was paid. The page says so. Whoever knows the fixed rate
+  can work out the ZEC amount. The Zcash transaction is not named, although its time can suggest it (limit 3).
+- **It cannot be taken back.** The access list on chain has no way to remove a reader. Whoever sees the link, also in a chat, can read these two amounts.
+- **The example** is the recorded order with the published key (2.4). A receipt whose checker key is public is marked as an example,
+  so that nobody can pass it off as a payment of their own.
+- **Not new:** Tearoff, another entry of this track, shows one Zcash payment to a treasurer. This is the same need on the BNB Chain side.
 
 ---
 
@@ -733,7 +758,7 @@ and the failure codes of section 8. Elapsed time is computed from `serverTime`, 
 
 | Item | Where | Leaves the browser? |
 |---|---|---|
-| Recipient private key (demo), checker private key | memory and `sessionStorage` (demo); checker in `localStorage` on `/pay` until removed | never |
+| Recipient private key (demo), checker private key | memory and `sessionStorage` (demo); checker in `localStorage` on `/pay` until removed | the recipient key never; the checker key only inside a private receipt link that the visitor makes and passes on (4.4), which the history of every browser that opens it keeps |
 | Key of the second address ("Pay with it") and the signed payment | memory and `sessionStorage` until the run is removed | the signed payment, to BNB Chain |
 | `runSecret` (32 random bytes) | same | as a bearer header to our API only; the server stores its SHA-256 |
 | `clientRunId`, chosen amount, signed quote, run id | same | yes, they are the request |

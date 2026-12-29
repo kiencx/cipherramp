@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { IDLE, RunSession, type Snapshot, TIP_STALE_MS } from '../lib/run-session';
+import { receiptLink } from '../lib/share';
 import { fromSession, type Notice, noticeFor, receiptOf } from '../lib/slip';
 import type { ReactNode } from 'react';
 import type { Deps } from './deps';
@@ -44,6 +45,10 @@ export function LiveSlip({ session, run, deps, onAgain, head }: { session: RunSe
   const model = fromSession(run, stale);
   const notice = noticeFor(run, session.now(), stale);
   const receipt = receiptOf(run, deps.mock);
+  const link = () => {
+    const shared = session.shared();
+    return shared && receiptLink(window.location.origin, shared);
+  };
   const act = (a: NonNullable<Notice['action']>) => {
     if (a === 'again') onAgain();
     if (a === 'retry-lock') void session.checkLock();
@@ -54,7 +59,7 @@ export function LiveSlip({ session, run, deps, onAgain, head }: { session: RunSe
     <Slip
       model={model} notice={notice} now={session.now} openReader={deps.openReader} mock={deps.mock} follow head={head}
       onAction={act} onLeaveQueue={() => void session.leaveQueue()} onSendOnward={() => void session.sendOnward()}
-      receipt={run.owned ? { onDownload: receipt ? () => download(deps.mock ? 'MOCK-receipt.json' : 'receipt.json', receipt) : null, verify: 'pnpm verify receipt.json' } : undefined}
+      receipt={run.owned ? { onDownload: receipt ? () => download(deps.mock ? 'MOCK-receipt.json' : 'receipt.json', receipt) : null, verify: 'pnpm verify receipt.json', link: run.arrival.state === 'ok' && run.view?.settle?.final ? link : null } : undefined}
     />
   );
 }

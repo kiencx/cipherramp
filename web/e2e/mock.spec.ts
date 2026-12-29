@@ -200,6 +200,57 @@ async function order(page: Page, scenario: Scenario, speed = 20) {
   await page.getByRole('button', { name: 'Lock the dollars' }).click();
 }
 
+test('a private receipt: made on the slip, opened in another browser, and what a damaged link does', async ({ page, browser }) => {
+  const errors = watch(page);
+  await order(page, 'happy');
+  const slip = block(page, 'Receipt');
+  await slip.getByRole('button', { name: 'Make a private receipt link' }).click();
+  const field = slip.getByRole('textbox', { name: 'Private receipt link' });
+  await expect(field).toBeFocused();
+  const link = await field.inputValue();
+  expect(link).toMatch(/^http:\/\/127\.0\.0\.1:3210\/receipt#1(\.[0-9a-f]{64}){3}$/);
+  const amount = (await block(page, 'Arrival').locator('mark').textContent())!;
+  await noSidewaysScroll(page);
+  await tapTargets(page);
+  await shot(page, 'receipt-link');
+
+  const context = await browser.newContext({ viewport: page.viewportSize() }); // no storage of the browser that paid
+  const other = await context.newPage();
+  const seen = watch(other);
+  const asked: string[] = [];
+  other.on('request', (r) => asked.push(`${r.url()} ${r.postData() ?? ''} ${r.headers().referer ?? ''}`));
+  await open(other, 'happy', new URL(link).pathname + new URL(link).hash);
+  const receipt = other.locator('[data-receipt]');
+  await expect(receipt).toHaveAttribute('data-receipt', 'ok');
+  await expect(receipt.locator('.arrived')).toHaveText(`${amount} cUSDCMock`);
+  await expect(receipt.getByRole('button', { name: `Copy address ${ADDRESS}` })).toBeVisible();
+  await expect(receipt.locator('.stop')).toHaveCount(0); // no example
+  await receipt.getByRole('button', { name: 'Try to read the amount without this link' }).click();
+  await expect(receipt.locator('.stranger')).toContainText('Refused');
+  const key = link.slice(-64);
+  expect(asked.filter((a) => a.includes(key))).toEqual([]);
+  expect(asked.filter((a) => /\/api\/(?!mock\/)/.test(a))).toEqual([]); // nothing of the desk
+  await noSidewaysScroll(other);
+  await tapTargets(other);
+  await shot(other, 'receipt-open');
+  // "Skip to content" changes the part behind the "#" as well.
+  await other.evaluate(() => { location.hash = '#main'; });
+  await expect(other).toHaveURL(link);
+  await expect(receipt).toHaveAttribute('data-receipt', 'ok');
+  // Another key in the same link, and a link that lost its end.
+  await other.evaluate((h) => { location.hash = h; }, new URL(link).hash.slice(0, -64) + 'ab'.repeat(32));
+  await expect(receipt).toContainText('This link does not work: the key in it belongs to another order.');
+  await expect(receipt.locator('.arrived')).toHaveCount(0);
+  await other.evaluate((h) => { location.hash = h; }, new URL(link).hash.slice(0, -5));
+  await expect(other.locator('main')).toContainText('This link is not complete.');
+  await expect(other.getByRole('link', { name: 'Open an example' })).toBeVisible();
+  await noSidewaysScroll(other);
+  await tapTargets(other);
+  await shot(other, 'receipt-broken');
+  await context.close();
+  expect([...errors, ...seen]).toEqual([]);
+});
+
 test('/pay: the form explains what is wrong', async ({ page }) => {
   await open(page, 'happy', '/pay');
   const address = page.getByLabel('BNB Chain address');

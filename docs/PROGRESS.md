@@ -1486,3 +1486,14 @@ Done by a Codex session that worked the owner's mouse, with the owner's yes for 
 **Changed:** the setup steps on `/pay` no longer ask everybody to change the server; recorded orders are 27, 23 of them paid and released, six from Noir Wallet; the desk's events were counted again up to block 151,228,343; the icon in the browser's tab is now the logo of the entry.
 
 **HackQuest, after that order, with the owner's yes:** only the counts: six orders from Noir Wallet, 27 recorded orders and 23 paid. Read back on the public page; the entry is still submitted.
+
+### A private receipt for one order (29 December 2026)
+
+The second item of the same outside review, opened because its two conditions held: the first minute was done before 3 January, and the rough check of the new first screen was clear. Design: `docs/DESIGN-G2.md` 4.4. Only `web/` and documents changed; the contract, the services and the machine did not.
+
+**What it does:** the browser that made an order can make one link. Whoever opens it reads what that order paid, to which address and on which day, without a wallet, a signature or gas. The link carries that order's checker key behind the "#". It does not show who paid, and it cannot be taken back; the page says both.
+
+**Independent review** (Fable 5.2, a fresh agent, read-only, 21 changes of its own to the code in a copy). First round: PASS WITH FIXES. It found no way for the key to reach a server and none for a link to show a false amount. Fixed: the page said that the key stays in the browser, but the browser's history keeps the link; it linked a transaction that no server had confirmed; it said "not the balance" where a new address's balance is that amount; Back left the example standing, and "Skip to content" took the receipt out of the address; a screen reader did not hear the amount; three behaviours had no test. Second round: PASS.
+Left as it is: in a rare order of clicks (skip link, Back, Forward) Next.js reloads the page and it reads again; no unit test notices if the release link is shown without a confirmed release, or if the text for screen readers goes.
+
+**Ran on the final code:** types clean, web 449, root 707, `measure --check`. Browser tests: 190 of 192 in the full run. The other two were one test at two screen sizes, "verify it yourself" on the real networks: seven of its eight checks held and one was not answered. The log of the test server has `zcash: Error` at that time, so the public Zcash server is the likely cause; which check it was is not in the log. That test then passed four times out of four, and so did the example of a private receipt, which opened in about 7 s. No request carried its key, and a key made just then was refused. The full run before the review's fixes: 192 of 192.

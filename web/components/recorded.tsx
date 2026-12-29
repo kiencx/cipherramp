@@ -6,7 +6,7 @@ import { bscTx, zcashTx } from '../lib/config';
 import { openReader } from '../lib/fhe';
 import { clock, date } from '../lib/format';
 import { checksOf, type CheckResult, fromRecorded, lastStep, REPLAY_SPEED, runCheck, startOf } from '../lib/recorded';
-import { recorded, RECORDED_FILE } from '../lib/recorded-run';
+import { EXAMPLE, recorded, RECORDED_FILE } from '../lib/recorded-run';
 import { Copy, Out, Stamp } from './bits';
 import { Slip } from './slip';
 
@@ -50,11 +50,12 @@ function Verify() {
       </ol>
       {next ? <p className="fine">Now: {next.what}…{next.id === 'amounts' ? ' The first time this loads Zama’s code.' : ''}</p> : null}
       <p>
-        This order’s checker key is public on purpose, so that you can decrypt it. It reads the two amounts of this one order, and no money of ours is on its address. For a real order only the payer has it.
+        This order’s checker key is public on purpose, so that you can decrypt it. It reads the two amounts of this one order, and no money of ours is on its address. For a real order only the payer has it, and whoever gets a private receipt from the payer.
       </p>
       <p className="fine">
         Published demo checker key <Copy value={recorded.publicOnPurpose.demoCheckerKey} what="published demo checker key" /> of address <Copy value={recorded.quote.checker} what="checker address" />
       </p>
+      <p><a className="tall" href={`/receipt${EXAMPLE}`}>See this order as a private receipt</a></p>
       <p>
         Not checked here: what the shielded payment carried and to whom, which only the desk’s viewing key can show, and the step times, which the desk and our recording program wrote down{recorded.onward ? ', and the amount of the last payment' : ''}.
         See the payment on the <Out href={zcashTx(recorded.payment.txid)}>Zcash explorer</Out>, and the <Out href={bscTx(recorded.reserve.tx)}>lock</Out> and

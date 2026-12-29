@@ -7,6 +7,7 @@ import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { type Api, mergeEvents, type Refusal, type ZcashTx } from './api';
 import type { DeskReader, Receipt } from './chain';
 import type { Handed } from './noir';
+import type { Shared } from './share';
 import { DEMO_ZAT, DESK, ONWARD, TOKEN } from './config';
 import { ALREADY_SPENT, type OpenReader, type OpenSender } from './fhe';
 import { errorText, group } from './format';
@@ -762,6 +763,13 @@ export class RunSession {
         if (!(await later())) return;
       }
     }
+  };
+
+  /** What a private receipt link of this run holds. Null until this browser has read what the order paid. */
+  shared = (): Shared | null => {
+    const { owned, signed, view, arrival } = this.#s;
+    if (!owned || !this.#keys || !signed || !view?.settle?.final || arrival.state !== 'ok') return null;
+    return { orderId: signed.quote.orderId, settleTx: view.settle.tx, key: this.#keys.checkerKey };
   };
 
   async leaveQueue(): Promise<void> {

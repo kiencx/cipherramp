@@ -245,7 +245,7 @@ export const checksOf = (r: Recorded) => CHECKS.filter((c) => c.id !== 'onward' 
 
 /** A server that keeps silent must not leave the page checking for ever. Long enough for a slow phone to load Zama's code. */
 export const PATIENCE_MS = 120_000;
-async function inTime<T>(work: Promise<T>): Promise<T> {
+export async function inTime<T>(work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([work, new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error(`no answer within ${PATIENCE_MS / 1000} s`)), PATIENCE_MS)))]);

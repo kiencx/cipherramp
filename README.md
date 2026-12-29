@@ -17,7 +17,8 @@ Runs on two public testnets: Zcash testnet and BNB Smart Chain testnet (chain 97
 **An example.** You hold ZEC. A designer asks to be paid in dollars on BNB Chain. The routes we know that do this with real money end in a
 public token transfer: whoever looks up the designer's address sees how much you paid. Here you pay from Noir Wallet. The designer's address
 gets an encrypted balance, and enough BNB to move it. You, the designer and our desk can read the amount. Everyone else sees that the address
-was paid, and when. Zama's key holders could decrypt the amount too, but only by acting together. (Made up to show the use: no customer has paid a designer this way, and today it works with test money only.)
+was paid, and when. If somebody has to see the amount, a bookkeeper for example, you send a [private receipt](https://cipherramp.vercel.app/receipt), one link that opens this
+payment and no other. Zama's key holders could decrypt the amount too, but only by acting together. (Made up to show the use: no customer has paid a designer this way, and today it works with test money only.)
 
 ## In short
 
@@ -50,12 +51,15 @@ also before this repository was published on 25 December 2026
 
 <img src="docs/img/pay-with-it.png" width="556" alt="The end of the recorded run: the new address paid 0.05, and what the payer, the payee, the desk and everybody else can see of it">
 
+7. **Show it, if you want to.** The slip can make a [private receipt](https://cipherramp.vercel.app/receipt): one link with the key of this one order. Whoever has it can read
+   what the order paid, to which address and on which day, without a wallet. It does not show who paid, and it cannot be taken back. [How it works](docs/DESIGN-G2.md#44-receipt-a-private-receipt-for-one-order).
+
 If nobody pays, the lock goes back to the desk after its deadline. A payment releases at most one order.
 
 | Fact | Public on Zcash | Public on BNB Chain | The desk | You |
 |---|---|---|---|---|
 | ZEC amount, sender, memo | No | – | Amount and memo; not who sent it, unless it is our own test wallet | Yes |
-| Dollar amount | – | No, a ciphertext | Yes | Yes |
+| Dollar amount | – | No, a ciphertext | Yes | Yes, and whoever you send a private receipt |
 | Your address was funded by this desk, and when | – | **Yes** | Yes | Yes |
 | Which Zcash payment belongs to which order | Not stated; timing can suggest it | Same | Yes | Yes |
 

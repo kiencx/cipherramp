@@ -42,6 +42,8 @@ export interface DeskReader {
   includes(block: bigint, tx: Hex): Promise<boolean>;
   /** The chain's own clock, in seconds: neither the desk's nor the visitor's. */
   now(): Promise<number>;
+  /** When that block was made, in milliseconds. */
+  minedAt(block: bigint): Promise<number>;
   balanceHandle(account: Address): Promise<Hex>;
   gas(account: Address): Promise<bigint>;
 }
@@ -109,6 +111,11 @@ export function deskReader(only?: PublicClient): DeskReader {
       const b = await anyOf(servers, (c) => c.getBlock({ blockNumber }), (e) => e instanceof BlockNotFoundError);
       if (!b) throw new Error('no public server of BNB Chain has that block');
       return b.transactions.some((t) => t.toLowerCase() === tx.toLowerCase());
+    },
+    async minedAt(blockNumber) {
+      const b = await anyOf(servers, (c) => c.getBlock({ blockNumber }), (e) => e instanceof BlockNotFoundError);
+      if (!b) throw new Error('no public server of BNB Chain has that block');
+      return Number(b.timestamp) * 1000;
     },
     now: async () => Number((await client.getBlock({ blockTag: 'latest' })).timestamp),
     balanceHandle: (account) => client.readContract({ address: TOKEN, abi: tokenAbi, functionName: 'confidentialBalanceOf', args: [account] }),

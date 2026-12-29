@@ -33,6 +33,7 @@ export function mockWorld(fetcher: Fetch = (url, init) => fetch(url, init)): { c
     },
     includes: async () => false,
     now: async () => (await ask('now')).now,
+    minedAt: async () => (await ask('now')).now * 1000,
     balanceHandle: async (a: Address) => (await ask(`balance/${a}`)).handle,
     gas: async (a: Address) => BigInt((await ask(`gas/${a}`)).wei),
   };

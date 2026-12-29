@@ -44,7 +44,7 @@ function Remove({ onRemove, over }: { onRemove: () => void; over: boolean }) {
   if (!sure) return <button type="button" className="btn-line" onClick={() => (over ? onRemove() : ask(true))}>{over ? 'Remove this order and start another' : 'Remove this order from this browser'}</button>;
   return (
     <div role="alertdialog" aria-label="Remove this order?">
-      <p>This browser then forgets the checker key and cannot read the receipt any more. If you have paid, the release still goes to the address you entered.</p>
+      <p>This page then forgets the checker key and cannot read the receipt any more. A private receipt link that you made still works. If you have paid, the release still goes to the address you entered.</p>
       <p className="pair">
         <button type="button" className="btn-line" onClick={onRemove}>Remove it</button>
         <button type="button" className="btn-line" autoFocus onClick={() => ask(false)}>Keep it</button>

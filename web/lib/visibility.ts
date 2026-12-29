@@ -37,7 +37,7 @@ export const ROWS: readonly Row[] = [
   {
     fact: 'dollars', what: 'Dollar amount locked and paid', sees: parties,
     cells: [
-      '–', 'no: a ciphertext handle', 'yes', 'yes: checker and recipient keys',
+      '–', 'no: a ciphertext handle', 'yes', 'yes: checker and recipient keys, and whoever you send a private receipt',
       'Zama’s key holders could, acting together. The administrator could add an observer for the payment receipt and balances, not for the lock',
     ],
   },

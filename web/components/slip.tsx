@@ -9,6 +9,7 @@ import { type Notice, onwardWords, type SlipModel } from '../lib/slip';
 import type { Viewer } from '../lib/visibility';
 import { Copy, Out, Secret, Stamp, useNow } from './bits';
 import { PaymentRequest } from './request';
+import { ShareReceipt } from './share';
 import { ViewAs } from './view-as';
 
 const SLOW_MS = 150_000;
@@ -31,7 +32,7 @@ function Block({ title, at, start, absolute, children }: { title: string; at?: n
   );
 }
 
-function Stranger({ handle, open, contract = DESK, label = 'Try to read it as a stranger' }: { handle: Hex | null; open: OpenReader; contract?: Address; label?: string }) {
+export function Stranger({ handle, open, contract = DESK, label = 'Try to read it as a stranger' }: { handle: Hex | null; open: OpenReader; contract?: Address; label?: string }) {
   const [r, set] = useState<StrangerResult | 'asking' | null>(null);
   if (!handle || handle === ZERO_HANDLE) return null;
   const ask = async () => {
@@ -86,7 +87,8 @@ export interface SlipProps {
   openReader: OpenReader;
   mock?: boolean;
   head?: ReactNode;
-  receipt?: { onDownload: (() => void) | null; verify: string };
+  /** `link`: makes the private receipt link of this order. */
+  receipt?: { onDownload: (() => void) | null; verify: string; link?: (() => string | null) | null };
   onAction?: (a: NonNullable<Notice['action']>) => void;
   onLeaveQueue?: () => void;
   onSendOnward?: () => void;
@@ -393,6 +395,7 @@ export function Slip({ model: m, notice, now, openReader, mock = false, head, re
           {links.map(([name, href, id]) => (href && id ? <div key={name}><dt>{name}</dt><dd><Out className="tx" href={href}>{short(id)} ↗</Out></dd></div> : null))}
         </dl>
         {receipt?.onDownload ? <button type="button" className="btn-line" onClick={receipt.onDownload}>Download receipt (JSON)</button> : null}
+        {receipt?.link ? <ShareReceipt link={receipt.link} /> : null}
         {receipt ? <p>Verify without us: <code>{receipt.verify}</code></p> : null}
         <p><a className="tall" href="#trust">What you still have to trust</a></p>
       </>

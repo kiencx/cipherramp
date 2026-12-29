@@ -53,7 +53,7 @@ test('the page is readable without scripts and without styles', async ({ browser
 test('headers on every page, no mock, no FHE code at first', async ({ page, request }) => {
   await page.context().addCookies([{ name: COOKIE, value: encodeURIComponent('happy|20'), url: 'http://127.0.0.1:3211' }]);
   const nonces = new Set<string>();
-  for (const path of ['/', '/recorded', '/pay', '/balance', '/status', `/run/${'a'.repeat(32)}`, '/nothing-here']) {
+  for (const path of ['/', '/recorded', '/pay', '/balance', '/receipt', '/status', `/run/${'a'.repeat(32)}`, '/nothing-here']) {
     const h = (await request.get(path)).headers();
     const csp = h['content-security-policy']!;
     nonces.add(/'nonce-([^']+)'/.exec(csp)![1]!);
@@ -61,7 +61,7 @@ test('headers on every page, no mock, no FHE code at first', async ({ page, requ
     expect(csp).not.toContain("'unsafe-eval'");
     expect([h['cross-origin-opener-policy'], h['cross-origin-embedder-policy'], h['x-content-type-options']]).toEqual(['same-origin', 'credentialless', 'nosniff']);
   }
-  expect(nonces.size).toBe(7);
+  expect(nonces.size).toBe(8);
   expect((await request.get('/api/status')).status()).toBe(503); // no machine is set
   for (const path of ['/api/mock/info', '/api/runs', '/api/status?x=1', '/fhe-check']) expect((await request.get(path)).status(), path).toBe(404);
   expect((await request.post('/api/runs', { data: '{}', headers: { 'content-type': 'text/plain' } })).status()).toBe(400);
@@ -156,6 +156,31 @@ test('Zama’s relayer does not answer: the amounts are "Not checked", the rest 
 });
 
 // Reads the public Zcash server through the site, chain 97 and Zama's relayer. No machine of the desk is involved.
+test('the example of a private receipt opens on the real networks, and no request carries its key @network', async ({ page }) => {
+  test.setTimeout(150_000);
+  const errors = watch(page);
+  const asked: string[] = [];
+  page.on('request', (r) => asked.push(`${r.url()} ${r.postData() ?? ''}`));
+  await page.goto('/receipt');
+  await page.getByRole('link', { name: 'Open an example' }).click();
+  const receipt = page.locator('[data-receipt]');
+  await expect(receipt).toHaveAttribute('data-receipt', 'ok', { timeout: 125_000 });
+  await expect(receipt.locator('.arrived')).toHaveText(`${usd} cUSDCMock`);
+  await expect(receipt.locator('.stop')).toContainText('We published its key');
+  await expect(receipt.locator('table')).toContainText('25 Dec 2026');
+  await receipt.getByRole('button', { name: 'Try to read the amount without this link' }).click();
+  await expect(receipt.locator('.stranger')).toContainText('Refused', { timeout: 60_000 });
+  expect(asked.filter((a) => a.includes(recorded.publicOnPurpose.demoCheckerKey.slice(2)))).toEqual([]);
+  expect(asked.filter((a) => a.includes('/api/'))).toEqual([]);
+  await noSidewaysScroll(page);
+  await tapTargets(page);
+  await picture(page, 'receipt-example', test.info().project.name);
+  await page.goBack(); // the address has no receipt then, and neither has the page
+  await expect(page.getByRole('link', { name: 'Open an example' })).toBeVisible();
+  await expect(receipt).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('/api/zcash and /status answer without the desk @network', async ({ page, request }) => {
   const tip = await request.get('/api/zcash/tip');
   expect([tip.status(), tip.headers()['cache-control']]).toEqual([200, 'public, max-age=0, s-maxage=5']);

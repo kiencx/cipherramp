@@ -79,7 +79,8 @@ export const FrontMatter = () => (
       </p>
       <p>
         Here you pay from Noir Wallet. The designer’s address gets an encrypted balance, and enough BNB to move it. You, the designer and our desk can read the amount. Everyone else sees
-        that the address was paid, and when. Zama’s key holders could decrypt the amount too, but only by acting together.
+        that the address was paid, and when. If somebody has to see the amount, a bookkeeper for example, you send a <a href="/receipt">private receipt</a>, one link that opens this payment and no
+        other. Zama’s key holders could decrypt the amount too, but only by acting together.
       </p>
       <p className="fine">Made up to show the use: no customer has paid a designer this way, and today it works with test money only.</p>
     </Section>

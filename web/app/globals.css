@@ -215,6 +215,12 @@
   .setup code { overflow-wrap: anywhere; }
   .stop { padding: 12px; border: 2px solid var(--ink); }
 
+  /* A private receipt link, on the slip */
+  .share-link { padding: 12px; border: 2px solid var(--ink); }
+  .share-link > * + * { margin-top: 8px; }
+  .share-link input { width: 100%; min-height: 48px; padding: 8px 10px; border: 1px solid var(--ink); background: var(--paper); font: 14px/1.4 var(--mono); }
+  .share-link p:empty { margin: 0; }
+
   /* /balance */
   .balance-page .order > * + * { margin-top: 16px; }
   .balance-page .order-form h2 { font: 600 24px/1.2 var(--serif); letter-spacing: -0.01em; }
