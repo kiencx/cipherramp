@@ -1484,3 +1484,5 @@ Done by a Codex session that worked the owner's mouse, with the owner's yes for 
 - **What this does not show:** which server answered each request, since Auto does not say; and a new wallet on Auto, since this one had been synced through the other server. So the page keeps the other server as the way out.
 
 **Changed:** the setup steps on `/pay` no longer ask everybody to change the server; recorded orders are 27, 23 of them paid and released, six from Noir Wallet; the desk's events were counted again up to block 151,228,343; the icon in the browser's tab is now the logo of the entry.
+
+**HackQuest, after that order, with the owner's yes:** only the counts: six orders from Noir Wallet, 27 recorded orders and 23 paid. Read back on the public page; the entry is still submitted.
