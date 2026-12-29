@@ -188,6 +188,12 @@ test('/pay without a desk takes no order and says so', async ({ page }) => {
 /** How much script the page has loaded so far. Zama's code alone is several megabytes. */
 const scripts = (page: Page): Promise<number> =>
   page.evaluate(() => (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).filter((r) => r.name.endsWith('.js')).reduce((n, r) => n + r.decodedBodySize, 0));
+test('"Check it now" cannot be clicked before the page can act on it', async ({ page, request }) => {
+  expect(await (await request.get('/recorded')).text()).toMatch(/<button[^>]*disabled=""[^>]*>Check it now/);
+  await page.goto('/recorded#verify');
+  await expect(page.getByRole('button', { name: 'Check it now' })).toBeEnabled();
+});
+
 test('/balance without a wallet says what is needed, and loads nothing of Zama’s', async ({ page }) => {
   const errors = watch(page);
   const asked = new Set<string>();

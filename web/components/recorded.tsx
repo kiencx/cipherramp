@@ -17,6 +17,9 @@ export const RECORDED_LABEL = `RECORDED · ${date(at)} ${clock(at)} UTC · not h
 function Verify() {
   const [results, set] = useState<CheckResult[] | null>(null);
   const [busy, setBusy] = useState(false);
+  // The front page links straight to this button: before the page's code runs, a click on it would be lost.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const run = async () => {
     setBusy(true);
     set([]);
@@ -36,7 +39,7 @@ function Verify() {
         Your browser reads chain 97 through a public server, now, and compares it with <a href={RECORDED_FILE}>the recorded file</a>. Then it asks Zama’s network to decrypt the two amounts
         with the key below. A browser cannot ask a Zcash server, so this site asks a public one for you. Nothing comes from the desk’s machine.
       </p>
-      <button type="button" className="btn-line" onClick={() => void run()} disabled={busy}>{busy ? 'Checking…' : 'Check it now'}</button>
+      <button type="button" className="btn-line" onClick={() => void run()} disabled={!ready || busy}>{busy ? 'Checking…' : 'Check it now'}</button>
       <ol role="status">
         {(results ?? []).map((r) => (
           <li key={r.id} data-check={r.id} data-state={r.state}>

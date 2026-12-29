@@ -1469,4 +1469,6 @@ An independent review (Fable 5.2, in another app, read-only) compared 38 entries
 
 **Browser tests found two faults that the review could not see**, as it ran none: at 360 px the new table made the page 10 px too wide, and four links were too small for a finger. 47 of 186 failed. The table lost its units and got smaller letters on a phone; the links stand on a line of their own.
 
-**Ran on the final code:** types clean, web 421, `measure --check`, browser tests 186 of 186. Root tests, 707, ran before the last changes, which touched only `web/` and documents. **Not run:** a live order after this change.
+**Ran on the final code:** types clean, web 421, `measure --check`, browser tests 186 of 186. Root tests, 707, ran before the last changes, which touched only `web/` and documents.
+
+**On the live site afterwards:** seven checks of the pages, none bad. One one-button run: dollars arrived 116 s after the click, [release](https://testnet.bscscan.com/tx/0x05df53101c3ca5e782fd1802586155459f81172dcab2674b5f91ce29d622157f), all eleven limits open under it; its receipt was not kept, so it is not in the count of recorded orders. "Check it now": eight of eight in about 12 s, by the new link and by the address. A click made before the page's code ran was lost, in 2 of 6 tries by a program that clicks at once; the button now waits for the code. After that fix: web 421, and the 28 browser tests of the pages concerned.
