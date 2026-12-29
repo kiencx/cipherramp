@@ -121,12 +121,11 @@ export function NoirSetup() {
   return (
     <details className="setup">
       <summary>Paying with Noir Wallet: set it up first</summary>
-      <p>Five orders were paid this way with versions 2.3.0 and 2.3.1, from 25 to 28 December 2026. Use a wallet made for tests.</p>
+      <p>Six orders were paid this way with versions 2.3.0 and 2.3.1, from 25 to 29 December 2026. Use a wallet made for tests.</p>
       <ol>
         <li>In the wallet, turn on Testnet Mode under Settings, Developer Settings.</li>
-        <li>Set the Zcash testnet server to <code>https://zcash-testnet.chainsafe.dev</code>. The wallet’s own testnet server was not answering on 24 December 2026.</li>
         <li>With version 2.3.0, turn off Sidebar in the wallet’s Settings. In the sidebar that version shows Retry instead of Confirm for a payment a site asks for; its makers changed this in 2.3.1.</li>
-        <li>If the balance stays unavailable, use Resync Zcash in the wallet’s Zcash settings, with the date or block of the wallet’s first test ZEC.</li>
+        <li>Leave the Zcash testnet server on Auto. If the balance stays unavailable for ten minutes, the wallet’s own server may be down, as on 24 December 2026: set <code>https://zcash-testnet.chainsafe.dev</code> instead. Then use Resync Zcash in the wallet’s Zcash settings, with the date or block of the wallet’s first test ZEC.</li>
         <li>Wait until the wallet shows test ZEC you can spend. Then lock the dollars here: you have about 15 minutes to pay.</li>
       </ol>
     </details>

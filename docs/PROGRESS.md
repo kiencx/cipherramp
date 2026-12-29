@@ -1474,3 +1474,13 @@ An independent review (Fable 5.2, in another app, read-only) compared 38 entries
 **On the live site afterwards:** seven checks of the pages, none bad. One one-button run: dollars arrived 116 s after the click, [release](https://testnet.bscscan.com/tx/0x05df53101c3ca5e782fd1802586155459f81172dcab2674b5f91ce29d622157f), all eleven limits open under it; its receipt was not kept, so it is not in the count of recorded orders. "Check it now": eight of eight in about 12 s, by the new link and by the address. A click made before the page's code ran was lost, in 2 of 6 tries by a program that clicks at once; the button now waits for the code. After that fix: web 421, and the 28 browser tests of the pages concerned.
 
 **HackQuest, the same day, with the owner's yes:** two additions, the made-up example as the first paragraph and a link to the check of a real order as the first line of the evidence. Read back on the public page; nothing else was changed, and the entry is still submitted.
+
+### Noir Wallet with its own choice of Zcash server, and the icon
+
+Done by a Codex session that worked the owner's mouse, with the owner's yes for one payment. Chrome 159.0.8154.113, Noir Wallet 2.3.1, the wallet used since 24 December. **Passed.**
+
+- Server changed from `https://zcash-testnet.chainsafe.dev` to Auto, which "Starts with DeltaRPC" (`zcash-wallet-grpc-testnet.deltarpc.com`). About 7 s after reopening, the wallet showed 0.003656 test ZEC that could be spent. No resync.
+- One order of 0.0002 test ZEC to `0xc146094883Dc9aE3B881Ab93FA6d4d16f3F93F52`, confirmed once: shielded payment `56e5169986f3ddab2441523ffd64c9b5f2b7ff83db0501c34d8b00a9a74b3661`, release `0x9f3107eb8c84e8b58f1914f7c741a52f5da704ba2d531b94e9226d907ed15f5c`, 148 s for the whole order by the page. Receipt: `evidence/g2-2026-12-29T03-15-14Z-hosted-web-own-wallet-noir-receipt.json`; `pnpm verify` accepts it (checked from here).
+- **What this does not show:** which server answered each request, since Auto does not say; and a new wallet on Auto, since this one had been synced through the other server. So the page keeps the other server as the way out.
+
+**Changed:** the setup steps on `/pay` no longer ask everybody to change the server; recorded orders are 27, 23 of them paid and released, six from Noir Wallet; the desk's events were counted again up to block 151,228,343; the icon in the browser's tab is now the logo of the entry.
