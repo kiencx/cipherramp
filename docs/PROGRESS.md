@@ -1505,3 +1505,11 @@ Left as it is: in a rare order of clicks (skip link, Back, Forward) Next.js relo
 **On phones, the same day:** the owner opened the example on an iPhone 14 Pro Max; a screenshot shows the public side read and the decryption under way, and the owner says the amount then appeared. How long it took was not measured. In Safari on a simulated iPhone 17 Pro (iOS 26.3) the amount was there at the first look, about 12 s after the tap. **Still not tried:** making a link on a phone, and a person from outside opening one.
 
 **T-B5, a full run on a real phone, the same day:** the owner ran one order from the front page on the iPhone 14 Pro Max, in a private tab, and reports the whole flow without a problem. The desk's status lists one run finished at that time, 07:07:43 UTC, 124 s by its own clock, [release](https://testnet.bscscan.com/tx/0xef8aec9d14fb898da6265a273877f8260c385c429a65a3620bb8d1986ae2a244); that this is the run from the phone is inferred from the time. Not noted: Wi-Fi or mobile data, and the time as seen on the phone. **Still not tried:** an Android phone, and a person from outside.
+
+### A new video (30 December 2026)
+
+2 min 24 s, unlisted, uploaded with the owner's yes after a preview: https://youtu.be/eBFomTOEgf0. It replaces the 2:14 video in the README and on HackQuest (both video fields and the link in the text; nothing else was changed, and the entry is still submitted). The old video stays online, so older links keep working.
+
+**What is new in it:** a one-button run filmed on 29 December ([release](https://testnet.bscscan.com/tx/0x5755d6548bcc77d5d4e026d28a34efed39eb219bb44f0eacc784c62eb729279b)), its private receipt opened in a second browser, the balance read with MetaMask, and the check of a recorded order. The Noir Wallet order is the same as in the old video. The orders are our own, waiting time is cut with clocks on screen, and the voice is AI-generated, as the description says.
+
+**Checked:** a speech recogniser heard all 26 sentences in order; pictures from every sentence were looked at; the owner approved the preview. The uploaded file is a smaller encoding of that preview (same sound, picture similarity 0.999), because the upload tool takes at most 10 MB. A signed-out request gets the video, 144 s, up to 1080p. **Not done:** an independent review.
