@@ -1515,3 +1515,17 @@ Left as it is: in a rare order of clicks (skip link, Back, Forward) Next.js relo
 **Checked:** a speech recogniser heard all 26 sentences in order; pictures from every sentence were looked at; the owner approved the preview. The uploaded file is a smaller encoding of that preview (same sound, picture similarity 0.999), because the upload tool takes at most 10 MB. A signed-out request gets the video, 144 s, up to 1080p. **Not done:** an independent review.
 
 **HackQuest pictures, the same day, at the owner's request:** the four pictures were replaced by four frames of the new video: the dollars arriving, what the public sees, the private receipt, and Noir Wallet asking to confirm. Read back on the public page; the entry is still submitted.
+
+### T-O2, planted secrets in the logs (30 December 2026)
+
+Seven requests to the public site carried made-up secrets: a 32-byte key in a body, in a bearer header (twice) and in a path; twelve seed words and a viewing key as a body; test addresses (IPv4, IPv6) in the forwarding headers. None could start a run: three got 400, three 404, and the status request 200. Then the logs were counted, not printed; the same counter found all six values in a control text.
+
+| Log | Lines | Planted values | Our own keys (148) | Seed-like phrases | IPv4 addresses |
+|---|---|---|---|---|---|
+| The desk's units, 30 minutes around the test | 274 | 0 | 0 | 0 | 0 |
+| `cr-api`, `cr-payer`, `cr-watcher`, all that is kept | 4,592 | 0 | 0 | 0 | 0 |
+| The whole machine, 30 minutes | 616 | 0 | 0 | 0 | 79, not from the desk's units |
+| Vercel, what our code writes | 1 | 0 | 0 | 0 | 0 |
+| Vercel's own request list | 96 | 1: the key in the path | 0 | 0 | 1 |
+
+**Vercel records the path of each request,** whatever our code does. So a secret must never be part of a path. The private receipt link carries its key behind `#`, which a browser does not send. **Limits:** the Vercel plan shows only the last 30 minutes; the errors of the wallet program were not provoked here, their cleaning is covered by unit tests of `safeText` only.
