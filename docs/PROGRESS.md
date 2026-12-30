@@ -1529,3 +1529,7 @@ Seven requests to the public site carried made-up secrets: a 32-byte key in a bo
 | Vercel's own request list | 96 | 1: the key in the path | 0 | 0 | 1 |
 
 **Vercel records the path of each request,** whatever our code does. So a secret must never be part of a path. The private receipt link carries its key behind `#`, which a browser does not send. **Limits:** the Vercel plan shows only the last 30 minutes; the errors of the wallet program were not provoked here, their cleaning is covered by unit tests of `safeText` only.
+
+### A full run on an Android phone (30 December 2026)
+
+One one-button order on a Samsung Galaxy A71, reported by the owner with a screenshot: "Done in 98 s", released at +87 s, 0.252995 cUSDCMock decrypted on the phone. The desk's status lists the run as finished at 04:23:12 UTC after 98 s, and its [release](https://testnet.bscscan.com/tx/0xfaaa9705a0049e565f32f85c016d3d78c9659ee16ac89c9ea64131c33677d736) (block 151,428,689, succeeded) names the balance ciphertext that the screenshot shows, `0x67ae…0500`. So this is that run, not only one of the same time. With the iPhone of 29 December, T-B5 is done on both platforms. Our own wallet paid, as in every one-button run, so this is not a payment by an outsider. Not noted: the browser and its version, Wi-Fi or mobile data, and who held the phone.
