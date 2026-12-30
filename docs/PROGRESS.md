@@ -1533,3 +1533,13 @@ Seven requests to the public site carried made-up secrets: a 32-byte key in a bo
 ### A full run on an Android phone (30 December 2026)
 
 One one-button order on a Samsung Galaxy A71, reported by the owner with a screenshot: "Done in 98 s", released at +87 s, 0.252995 cUSDCMock decrypted on the phone. The desk's status lists the run as finished at 04:23:12 UTC after 98 s, and its [release](https://testnet.bscscan.com/tx/0xfaaa9705a0049e565f32f85c016d3d78c9659ee16ac89c9ea64131c33677d736) (block 151,428,689, succeeded) names the balance ciphertext that the screenshot shows, `0x67ae…0500`. So this is that run, not only one of the same time. With the iPhone of 29 December, T-B5 is done on both platforms. Our own wallet paid, as in every one-button run, so this is not a payment by an outsider. Not noted: the browser and its version, Wi-Fi or mobile data, and who held the phone.
+
+### The video in the owner's own voice (30 December 2026)
+
+2 min 46 s, unlisted, uploaded with the owner's yes after a preview: https://youtu.be/93hmcXhT-Vk. It replaces the 2:24 video with the AI voice in the README and on HackQuest (both video fields and the link in the text). The pictures and the orders are the same as in that video. The older videos stay online.
+
+**What changed:** the owner reads the text. The recording is played 12% faster, rests are shortened, words read twice are cut, and a few words come from another take by the owner. Sentence 8 now says "nothing is paid" instead of "no ZEC moves". Zama's mainnet plan and the site's address are shown, no longer spoken.
+
+**A mistake on the way:** a 2:53 version (https://youtu.be/wk2ncawMxRQ) was on YouTube and HackQuest for less than an hour the same evening. It still had words read twice in six sentences. The check had missed them, because a speech recogniser leaves repeats out of its text. The final version was checked sound by sound and with a second method that does show them: none left in 25 sentences.
+
+**Checked:** pictures from every sentence, subtitles, loudness, and the masked addresses. The uploaded file is a smaller encoding of the approved preview (picture similarity 0.999). **Known:** the recogniser still mishears some names, such as Noir; the captions show them. **Not done:** an independent review.
