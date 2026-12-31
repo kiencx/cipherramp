@@ -1576,3 +1576,12 @@ Another person, asked by the owner, paid one order through the public website fr
 **Ran on the final code:** types clean, root 707, web 449, `measure --check`, browser tests 192 of 192.
 
 **HackQuest, 31 December 2026, with the owner's yes:** the counts (29 recorded orders, 25 paid and released, eight from Noir Wallet), this order with its two transactions, and the sentence about payments from outside. Read back on the public page; nothing else was changed, and the entry is still submitted.
+
+### README after an independent look at the track (31 December 2026)
+
+Text and one picture only; no code changed.
+
+- The status line now says that the two people from outside were asked and guided by us. Until now only a line far below said so.
+- "In short": five of its rows carry the names of the track's five judging criteria.
+- "Other routes": two new rows, Zecline and Nestegg, from their READMEs, which we read today. We looked up one payment of each on BNB Chain (2 and 5 USDT, both succeeded and public) and Nestegg's Zcash transaction (0.00619642 ZEC to a transparent address). We ran neither project.
+- `docs/img/front.png`: the live front page again, 1280 × 720, taken today.
