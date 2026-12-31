@@ -1560,3 +1560,17 @@ Someone the owner knows, asked by the owner, paid one order through the public w
 **Ran on the final code:** types clean, root 707, web 449, `measure --check`, browser tests 192 of 192.
 
 **HackQuest, 31 December 2026, with the owner's yes:** the counts (28 recorded orders, 24 paid and released, seven from Noir Wallet), this order with its two transactions, and the sentence about payments from outside. Read back on the public page; nothing else was changed, and the entry is still submitted.
+
+### An order paid by a second person from outside (31 December 2026)
+
+Another person, asked by the owner, paid one order through the public website from a Noir Wallet (2.3.2) made for it that day. They and the first person know each other. We guided them with written steps, and they had help with the clicks. Their report says that they confirmed both requests in the wallet themselves. They agreed that the receipt is published. **Passed.**
+
+- 0.0003 test ZEC to `0x70A229B461F1dbD79b0f3dD048FD783EA7F62Cbb`: [lock](https://testnet.bscscan.com/tx/0x84320330c8cfa04dfce32ec547749129654e3968020b7664a8c0a6a015cd2f55), shielded payment `1676fe6a8b7af7e47cdb7b11148e7c44fcb803f427dac820275e27a62ae4781c` (Zcash block 4,806,268), [release](https://testnet.bscscan.com/tx/0xe5ad1c080e252ea18309870e69a636af62d3a6e5bc54495258c8c8b2a7bb621a) 2 min 4 s after the lock. The receipt says 0.1863 cUSDCMock, and 0.0002 tBNB arrived.
+- Receipt: `evidence/g2-2026-12-31T05-59-30Z-hosted-web-own-wallet-noir-receipt.json`. `pnpm verify` accepts it (run here): all it can check without a key is right, also that the release carries the nullifier of exactly this payment.
+- As reported from their side: the wallet's server stayed on Auto, 0.125 test ZEC from the faucet could be spent after about 4 minutes, and no Resync was needed.
+- **A snag before it:** the faucet pays once per network in 24 hours, and the first person had used it from the same network the evening before. The second person asked again over their own phone's connection, and got it.
+- **What this does not show:** interest in the product, since the person was asked; and use without help. That the wallet was theirs is our word.
+
+**Changed:** recorded orders are 29, 25 of them paid and released, eight from Noir Wallet. The desk's public events after block 151,584,676 were counted up to block 151,633,972 and added to the count before: 136 reserved, 114 released, 22 expired, 0 `DripFailed`, none open.
+
+**Ran on the final code:** types clean, root 707, web 449, `measure --check`, browser tests 192 of 192.

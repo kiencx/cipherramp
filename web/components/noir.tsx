@@ -121,7 +121,7 @@ export function NoirSetup() {
   return (
     <details className="setup">
       <summary>Paying with Noir Wallet: set it up first</summary>
-      <p>Seven orders were paid this way with versions 2.3.0 to 2.3.2, from 25 to 30 December 2026. Use a wallet made for tests.</p>
+      <p>Eight orders were paid this way with versions 2.3.0 to 2.3.2, from 25 to 31 December 2026. Use a wallet made for tests.</p>
       <ol>
         <li>In the wallet, turn on Testnet Mode under Settings, Developer Settings.</li>
         <li>With version 2.3.0, turn off Sidebar in the wallet’s Settings. In the sidebar that version shows Retry instead of Confirm for a payment a site asks for; its makers changed this in 2.3.1.</li>

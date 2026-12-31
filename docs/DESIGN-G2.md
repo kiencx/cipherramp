@@ -426,7 +426,7 @@ Facts: adapter `@rhea-finance/zcash-wallet-adapter` 0.2.13 exposes `NoirZcashWal
 `connect()`, and `signAndSendTransaction({ to, amount, memo, fundingSource: 'shielded' })` with `amount` a decimal
 ZEC string and a memo of at most 512 bytes **[docs]** package source. The `network` option does not switch the
 wallet **[docs]**. Noir's own testnet endpoint `zcash-wallet-grpc-testnet.deltarpc.com` answered 503 again today
-**[ran]**; on 29 December it was up, and the wallet paid with its server setting on Auto; on 30 December a new wallet did too. The wallet's documentation describes a global Testnet mode and custom nodes, and the adapter's README
+**[ran]**; on 29 December it was up, and the wallet paid with its server setting on Auto; on 30 and 31 December two new wallets did too. The wallet's documentation describes a global Testnet mode and custom nodes, and the adapter's README
 says mainnet and testnet are separate builds **[docs]**: the two disagree. The package has no licence yet, so it
 is installed from npm and never copied into the repo.
 
