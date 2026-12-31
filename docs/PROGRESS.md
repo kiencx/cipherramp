@@ -1543,3 +1543,18 @@ One one-button order on a Samsung Galaxy A71, reported by the owner with a scree
 **A mistake on the way:** a 2:53 version (https://youtu.be/wk2ncawMxRQ) was on YouTube and HackQuest for less than an hour the same evening. It still had words read twice in six sentences. The check had missed them, because a speech recogniser leaves repeats out of its text. The final version was checked sound by sound and with a second method that does show them: none left in 25 sentences.
 
 **Checked:** pictures from every sentence, subtitles, loudness, and the masked addresses. The uploaded file is a smaller encoding of the approved preview (picture similarity 0.999). **Known:** the recogniser still mishears some names, such as Noir; the captions show them. **Not done:** an independent review.
+
+### The first order paid by a person from outside (30 December 2026)
+
+Someone the owner knows, asked by the owner, paid one order through the public website from their own computer and a Noir Wallet (2.3.2) made for it that day. They are not a technical person: we guided them with written steps, and they had help with the clicks; the password and the twelve words were left to the person. They agreed that the receipt is published. **Passed.**
+
+- 0.0003 test ZEC to `0xF04226E40E791B98f5A700Fa73051Ea90B4f1012`: [lock](https://testnet.bscscan.com/tx/0xd6cd8e110a6f6a2579c236c3521452d4d2a1fe4be19d700085de2022e60f9bd7), shielded payment `fcd6a43045fac74cf1060e106251bc93141fa67e6728c34d6d71ac925fa8bfb1` (Zcash block 4,804,305), [release](https://testnet.bscscan.com/tx/0xb8e6542c97a9dcab7d8d3600fd2e6a41034f948ae79aa40b15ab7e24419c4b33) 3 min 25 s after the lock. The receipt says 0.1863 cUSDCMock, and 0.0002 tBNB arrived.
+- Receipt: `evidence/g2-2026-12-30T16-16-17Z-hosted-web-own-wallet-noir-receipt.json`. `pnpm verify` accepts it (run here): all it can check without a key is right, also that the release carries the nullifier of exactly this payment.
+- As reported from their side: the wallet's server stayed on Auto from the start, 0.125 test ZEC from a faucet could be spent after about 4 minutes, and no Resync was needed. So a new wallet on Auto works too; until now only a wallet used before had been tried.
+- **What this does not show:** interest in the product, since the person was asked; and use without help. That the wallet was theirs is our word.
+
+**Changed:** recorded orders are 28, 24 of them paid and released, seven from Noir Wallet. The desk's public events were counted again up to block 151,584,676: 135 reserved, 113 released, 22 expired, 0 `DripFailed`, none open.
+
+**The amount field on `/pay`:** it comes filled in with 0.0005, and what was typed after a click was joined to that number (`0.00050.0003`). A click or Tab into the field now selects the number, so typing replaces it; a second click still places the cursor. The new steps in the browser test failed before the change and pass after it. That test runs in Chromium only. A first version passed there but not in WebKit, Safari's engine, which drops the selection when the mouse button is let go; two versions that waited for the next frame were wrong in other cases (a digit lost after Tab, a click of normal length). Now the release of the click that enters the field is kept from doing that. Tried by a script in WebKit, Firefox and Chromium with clicks of 0, 80 and 250 ms, typing at once, and a click after Tab: all right. Not tried on a real iPhone.
+
+**Ran on the final code:** types clean, root 707, web 449, `measure --check`, browser tests 192 of 192.

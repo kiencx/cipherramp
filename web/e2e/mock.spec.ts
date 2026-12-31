@@ -265,6 +265,27 @@ test('/pay: the form explains what is wrong', async ({ page }) => {
   await expect(page.locator('form [role="alert"]')).toHaveText('The largest amount is 0.003 test ZEC.');
   await page.getByLabel('Amount in test ZEC').fill('0.003');
   await expect(page.locator('.deal')).toContainText('1.863 cUSDCMock');
+  // The field comes filled in: what is typed after a click, or after Tab, takes the place of that number.
+  await page.reload();
+  const amount = page.getByLabel('Amount in test ZEC');
+  await expect(amount).toHaveValue('0.0005');
+  const allSelected = () => expect.poll(() => amount.evaluate((el: HTMLInputElement) => el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0) === el.value)).toBe(true);
+  await amount.click({ delay: 80 });
+  await allSelected();
+  await page.keyboard.type('0.0003');
+  await expect(amount).toHaveValue('0.0003');
+  await address.focus();
+  await page.keyboard.press('Tab');
+  await allSelected();
+  await page.keyboard.type('0.003');
+  await expect(amount).toHaveValue('0.003');
+  // A second click puts the cursor there, to correct a digit.
+  await amount.click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('2');
+  await expect(amount).toHaveValue('0.002');
+  await address.fill(ADDRESS);
   await tapTargets(page);
   await noSidewaysScroll(page);
   await shot(page, 'pay-form');

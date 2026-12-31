@@ -1,5 +1,5 @@
 'use client';
-import { type FormEvent, useEffect, useId, useState } from 'react';
+import { type FocusEvent, type FormEvent, type MouseEvent, useEffect, useId, useRef, useState } from 'react';
 import { getAddress, isAddress, isAddressEqual, zeroAddress } from 'viem';
 import { DESK, OWN_ZAT, RATE, TOKEN } from '../lib/config';
 import { preload } from '../lib/fhe';
@@ -53,7 +53,19 @@ function Remove({ onRemove, over }: { onRemove: () => void; over: boolean }) {
   );
 }
 
+/** A field that comes filled in: entering it selects everything, so typing replaces it. A click inside it places the cursor, as usual. */
+function useSelectOnEntry() {
+  const entering = useRef(false);
+  return {
+    onFocus: (e: FocusEvent<HTMLInputElement>) => e.currentTarget.select(),
+    onMouseDown: (e: MouseEvent<HTMLInputElement>) => { entering.current = document.activeElement !== e.currentTarget; },
+    // Safari drops the selection when the button of the entering click is let go.
+    onMouseUp: (e: MouseEvent<HTMLInputElement>) => { if (entering.current) e.preventDefault(); },
+  };
+}
+
 export function PayPage() {
+  const selectOnEntry = useSelectOnEntry();
   const deps = useDeps();
   const { session, run } = useRun(deps, true);
   const [status, setStatus] = useState<Status | 'asking' | 'silent'>('asking');
@@ -131,7 +143,7 @@ export function PayPage() {
             <p className="fine" id={`${id}-to-note`}>{tried && badAddress ? <strong role="alert">{badAddress}</strong> : 'Yours, a hardware wallet’s or a friend’s. What is released there cannot be called back.'}</p>
             <label htmlFor={`${id}-zec`}>Amount in test ZEC</label>
             <input
-              id={`${id}-zec`} value={amount} onChange={(e) => setAmount(e.currentTarget.value)} inputMode="decimal" autoComplete="off"
+              id={`${id}-zec`} value={amount} onChange={(e) => setAmount(e.currentTarget.value)} {...selectOnEntry} inputMode="decimal" autoComplete="off"
               aria-invalid={badAmount !== null} aria-describedby={`${id}-zec-note`}
             />
             <p className="fine" id={`${id}-zec-note`}>

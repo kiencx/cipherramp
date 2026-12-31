@@ -7,9 +7,9 @@ shows the amount, and you check that the dollars are locked for you before you p
 
 Runs on two public testnets: Zcash testnet and BNB Smart Chain testnet (chain 97). Test money only.
 
-> **Status, 29 December 2026.** Try it: **https://cipherramp.vercel.app**, one button, about three minutes, no
-> wallet needed. Or watch the [video, 2:46](https://youtu.be/93hmcXhT-Vk): one such run, its private receipt, and one order paid from Noir Wallet. The contract is live, and twenty-seven real orders are recorded in this repository, twenty-three of them
-> paid and released, six of these from Noir Wallet. It is a testnet prototype: a test dollar, a fixed demo rate, and a desk you trust for one payment.
+> **Status, 31 December 2026.** Try it: **https://cipherramp.vercel.app**, one button, about three minutes, no
+> wallet needed. Or watch the [video, 2:46](https://youtu.be/93hmcXhT-Vk): one such run, its private receipt, and one order paid from Noir Wallet. The contract is live, and twenty-eight real orders are recorded in this repository, twenty-four of them
+> paid and released, seven of these from Noir Wallet, one by a person outside the project. It is a testnet prototype: a test dollar, a fixed demo rate, and a desk you trust for one payment.
 > Why testnet: Zama plans its mainnet on BNB Chain for the first quarter of 2027, and on 25 December 2026 listed no encrypted dollar there.
 
 [![The front page: one button starts a real testnet payment, and a table shows what the chains show of one and what its payer sees](docs/img/front.png)](https://cipherramp.vercel.app)
@@ -115,8 +115,8 @@ The same order in block explorers: [reservation](https://testnet.bscscan.com/tx/
 [release](https://testnet.bscscan.com/tx/0x4361821aab13209f9daac59a448100aaa0f49077b05e71e69839babaab8909f4) ·
 [the new address spends](https://testnet.bscscan.com/tx/0xa4345aa2e64f8d502a46195fb6bc5331ce8d736269147ab60366820e89eec491)
 
-Six orders paid from Noir Wallet with the button on `/pay`, from 25 to 29 December 2026. Each has a receipt that `pnpm verify` accepts.
-Which wallet paid is our word: nothing public names it.
+Seven orders paid from Noir Wallet with the button on `/pay`, from 25 to 30 December 2026. Each has a receipt that `pnpm verify` accepts.
+Which wallet paid, and whose it was, is our word: nothing public names it.
 
 | | Shielded payment | Release |
 |---|---|---|
@@ -126,6 +126,7 @@ Which wallet paid is our word: nothing public names it.
 | [Order D](evidence/g2-2026-12-28T01-59-12Z-hosted-web-own-wallet-noir-receipt.json), in the picture under “How an order works” | [`63d80207…`](https://testnet.zecblock.com/tx/63d802076b84308c2a1e4bd75d8fe3f1f2ca91dd61ab9454bd1f4141dd42bb78) | [`0x72375757…`](https://testnet.bscscan.com/tx/0x723757579814df448cda1ba0ed5097c8b10ff03ad7125711378730b50b16f4cf) |
 | [Order E](evidence/g2-2026-12-28T13-35-36Z-hosted-web-own-wallet-noir-receipt.json), to a MetaMask address that [then sent some of it on](https://testnet.bscscan.com/tx/0x29ce01755829b31b9c3c2e0f6e7098a3ac8cc449ed6561ddc2e67c08f794c532) | [`2dad75e3…`](https://testnet.zecblock.com/tx/2dad75e30fa36c2376ed61698c7a085a3e27d152faeba5ea10a3a45df802da76) | [`0xfc4f0b50…`](https://testnet.bscscan.com/tx/0xfc4f0b5064a3a0df4edc4713e8b5f415801419fb793d07f989ca7dcd60dbcba1) |
 | [Order F](evidence/g2-2026-12-29T03-15-14Z-hosted-web-own-wallet-noir-receipt.json), with the wallet's own choice of Zcash server | [`56e51699…`](https://testnet.zecblock.com/tx/56e5169986f3ddab2441523ffd64c9b5f2b7ff83db0501c34d8b00a9a74b3661) | [`0x9f3107eb…`](https://testnet.bscscan.com/tx/0x9f3107eb8c84e8b58f1914f7c741a52f5da704ba2d531b94e9226d907ed15f5c) |
+| [Order G](evidence/g2-2026-12-30T16-16-17Z-hosted-web-own-wallet-noir-receipt.json), by a person outside the project, from their own new wallet | [`fcd6a430…`](https://testnet.zecblock.com/tx/fcd6a43045fac74cf1060e106251bc93141fa67e6728c34d6d71ac925fa8bfb1) | [`0xb8e6542c…`](https://testnet.bscscan.com/tx/0xb8e6542c97a9dcab7d8d3600fd2e6a41034f948ae79aa40b15ab7e24419c4b33) |
 
 Contract: [`0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3`](https://testnet.bscscan.com/address/0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3),
 [source verified on Sourcify](https://repo.sourcify.dev/97/0x9e1919198FF3810bf88a8aBaee05C949BBaA8eC3).
@@ -212,12 +213,14 @@ More that matters to a careful reader:
   recording before it was public too, from 23 to 25 December 2026; the website starts no order that names either address.
 - **Pausing the desk does not stop releases**, so that paid orders still complete. Only replacing the keys stops a thief.
 - **Anyone can name anyone's address.** That address then gets test tokens and a public mark that this desk funded it.
-- **No outsider has paid an order yet.** On the live testnets, orders were paid by our own headless wallet and, from 25 to 29 December 2026,
+- **One person from outside has paid an order, because we asked.** On 30 December 2026 someone we know paid it from a new Noir Wallet
+  (2.3.2) on their own computer. They are not a technical person: we guided them, and they had help with the clicks.
+  We know of no payment by a stranger. On the live testnets, the other orders were paid by our own headless wallet and, from 25 to 29 December 2026,
   six by us with Noir Wallet (four with version 2.3.0, two with 2.3.1) and the button on `/pay`, which uses the adapter published by the wallet's team. The button
   shows only where that extension is installed; anybody else gets the address, amount, memo and a standard payment link (ZIP-321).
   Version 2.3.0 needed two settings: Sidebar off, and `https://zcash-testnet.chainsafe.dev` as testnet server, because the
   wallet's own one was down. On 29 December version 2.3.1 paid with its server setting on Auto, in a wallet that had been in use
-  since 24 December. Not tried: a new wallet on Auto, other versions, other browsers than Chrome, a hardware wallet.
+  since 24 December, and on 30 December the new one did too. Not tried: other versions, other browsers than Chrome, a hardware wallet.
 - **One package without a licence:** that adapter (`@rhea-finance/zcash-wallet-adapter`) states none yet. We install it from npm
   and do not copy its source, but the built site serves a small part of it on `/pay`.
 - A production desk would ask for a refund address with each quote. This one does not.

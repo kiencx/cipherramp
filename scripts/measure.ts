@@ -79,7 +79,7 @@ const soaks = readdirSync(dir).filter((f) => /^g2-soak-.*\.md$/.test(f)).sort().
   return `| [${f}](../evidence/${f}) | ${short(from)} to ${short(to)} UTC, ${hours} h | ${result} | ${states} | ${mid} s | ${longest} s |`;
 });
 /** Counted by hand from the desk's public events, not from evidence/: how much more happened than has a file here. */
-const DESK = { block: 151_228_343, when: '29 December 2026, 03:17 UTC', reserved: 129, released: 108, expired: 21, inOutage: 12 };
+const DESK = { block: 151_584_676, when: '30 December 2026, 23:55 UTC', reserved: 135, released: 113, expired: 22, inOutage: 12 };
 const [ended, planned] = [runs.length + receipts.length, runs.length - paid.length];
 if (DESK.released + DESK.expired !== DESK.reserved) throw new Error('the count of the desk does not add up');
 
