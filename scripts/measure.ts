@@ -79,7 +79,7 @@ const soaks = readdirSync(dir).filter((f) => /^g2-soak-.*\.md$/.test(f)).sort().
   return `| [${f}](../evidence/${f}) | ${short(from)} to ${short(to)} UTC, ${hours} h | ${result} | ${states} | ${mid} s | ${longest} s |`;
 });
 /** Counted by hand from the desk's public events, not from evidence/: how much more happened than has a file here. */
-const DESK = { block: 151_633_972, when: '31 December 2026, 06:05 UTC', reserved: 136, released: 114, expired: 22, inOutage: 12 };
+const DESK = { block: 151_664_371, when: '31 December 2026, 09:54 UTC', reserved: 137, released: 115, expired: 22, inOutage: 12 };
 const [ended, planned] = [runs.length + receipts.length, runs.length - paid.length];
 if (DESK.released + DESK.expired !== DESK.reserved) throw new Error('the count of the desk does not add up');
 
@@ -99,7 +99,7 @@ ${runs.length + receipts.length} orders: ${runs.length} by script (milestone G1)
 | e3 | ${count('e3')} | Nobody pays: the lock returns to the desk after its expiry |
 | e4 | ${count('e4')} | The watcher is killed while the payment waits: it is released once |
 | e5 | ${count('e5')} | A payment that is too small releases nothing; the right one after it does |
-| website | ${laptop.length} | One-button runs in a real browser; in one of them \`cr-api\` was killed after the payment |${server.length ? `\n| server | ${server.length} | The desk on its rented machine, since 23 December; the visitor there is a program with the website's code |` : ''}${hosted.length ? `\n| public website | ${hosted.length} | Runs through cipherramp.vercel.app, against the desk on its machine, in a real browser or, for the site's recorded run, by \`scripts/record-run.ts\` with the website's code; ${hosted.filter((f) => f.includes('own-wallet')).length} of them paid from a wallet that is not the desk's |` : ''}${spends.length ? `\n| app of another team | ${spends.length} | Runs through cipherramp.vercel.app by \`scripts/spend-elsewhere.ts\`; the new address then used its dollars in that app with the gas of its order |` : ''}
+| website | ${laptop.length} | One-button runs in a real browser; in one of them \`cr-api\` was killed after the payment |${server.length ? `\n| server | ${server.length} | The desk on its rented machine, since 23 December; the visitor there is a program with the website's code |` : ''}${hosted.length ? `\n| public website | ${hosted.length} | Runs through cipherramp.vercel.app, against the desk on its machine, in a real browser or, for the site's recorded run and the order that is open at both ends, by a script with the website's code; ${hosted.filter((f) => f.includes('own-wallet')).length} of them paid from a wallet that is not the desk's |` : ''}${spends.length ? `\n| app of another team | ${spends.length} | Runs through cipherramp.vercel.app by \`scripts/spend-elsewhere.ts\`; the new address then used its dollars in that app with the gas of its order |` : ''}
 
 ### What is not in these files
 

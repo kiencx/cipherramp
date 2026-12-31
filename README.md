@@ -8,7 +8,7 @@ shows the amount, and you check that the dollars are locked for you before you p
 Runs on two public testnets: Zcash testnet and BNB Smart Chain testnet (chain 97). Test money only.
 
 > **Status, 31 December 2026.** Try it: **https://cipherramp.vercel.app**, one button, about three minutes, no
-> wallet needed. Or watch the [video, 2:46](https://youtu.be/93hmcXhT-Vk): one such run, its private receipt, and one order paid from Noir Wallet. The contract is live, and twenty-nine real orders are recorded in this repository, twenty-five of them
+> wallet needed. Or watch the [video, 2:46](https://youtu.be/93hmcXhT-Vk): one such run, its private receipt, and one order paid from Noir Wallet. The contract is live, and thirty real orders are recorded in this repository, twenty-six of them
 > paid and released, eight of these from Noir Wallet, two of them by people outside the project whom we asked and guided. It is a testnet prototype: a test dollar, a fixed demo rate, and a desk you trust for one payment.
 > Why testnet: Zama plans its mainnet on BNB Chain for the first quarter of 2027, and on 25 December 2026 listed no encrypted dollar there.
 
@@ -26,7 +26,7 @@ The first five rows are the [five things this track is judged on](https://www.ha
 
 | Question | Answer | Where to check |
 |---|---|---|
-| **Functionality.** Does the whole ZEC flow work? | Yes, on both testnets: signed quote, encrypted lock, shielded payment, three confirmations, release | [Press the button](https://cipherramp.vercel.app), or [check an order without a key](#check-a-real-order-yourself) |
+| **Functionality.** Does the whole ZEC flow work? | Yes, on both testnets: signed quote, encrypted lock, shielded payment, three confirmations, release | [Press the button](https://cipherramp.vercel.app), or [check an order without a key](#check-a-real-order-yourself); one of them is open at both ends |
 | **Practical ZEC adoption.** What does it give someone who holds ZEC? | They fund or pay any BNB Chain address and the amount stays off both public ledgers | The [shielded payment](https://testnet.zecblock.com/tx/c6cfd9f6d444428bac0cb149aed81701d8a03989ce8562d1a9ed88ced8387fd8) and the [release](https://testnet.bscscan.com/tx/0xfa82f6e4ddf83d972f63d27a245cd9a18be8169f4e47faec48c16506a04179f7) of one order: neither shows it |
 | **Value to the BNB Chain ecosystem.** What does it give BNB Chain? | An address that holds confidential dollars and gas, and can use other apps at once without having held BNB before. Shown on testnet, with test dollars that anyone can make | A new address [pays into the treasury](https://testnet.bscscan.com/tx/0x6c2c0fd72f59435c0bfb25402bcaed7d016f37022a8950060f483b83275086f3) of a council in Conclave and [votes](https://testnet.bscscan.com/tx/0x4c4e8c3644c9ae76aab4525c46e9794edcee779d195591b23d7dd1cda242ea37), another [deposits in veilline](https://testnet.bscscan.com/tx/0xd2eac18bd6efcd99c0db90161d3ee2692ec1ed561b889240dcf5e7f89c477173), each with only the gas of its order: [details](#where-the-dollars-can-be-spent) |
 | **User experience.** Is it easy, and safe to use? | One button without a wallet. With Noir Wallet, one button fills in address, amount and memo. You decrypt the lock before you pay | [`/pay`](https://cipherramp.vercel.app/pay) |
@@ -111,13 +111,31 @@ pnpm verify evidence/g1-2026-12-22T07-50-50-871Z-e1.json
 It checks that the reservation on chain equals the signed quote, that the Zcash transaction was mined in time and
 confirmed, that the release used the commitment of exactly that payment, that the gas arrived, and that the new address
 then made a transfer of its own, which it also does for a website receipt that names one. It ends with a list of what it **cannot** check: amounts are encrypted, and nobody
-outside can see that the shielded payment had the right amount, receiver and memo. That needs the desk's viewing key. We
-know of no wallet for the current Zcash testnet that exports a proof of a single payment, so we do not offer one.
+outside can see that the shielded payment had the right amount, receiver and memo. That needs a viewing key, the payer's or the desk's.
 
-The same order in block explorers: [reservation](https://testnet.bscscan.com/tx/0x71bb7d5e7536a62a4b9a34175fc900d8a86bf91cc7dd007ea5538831eadb746b) ·
+The order of that command in block explorers: [reservation](https://testnet.bscscan.com/tx/0x71bb7d5e7536a62a4b9a34175fc900d8a86bf91cc7dd007ea5538831eadb746b) ·
 [shielded payment](https://testnet.zecblock.com/tx/7921b779e0bdc66da8955cf2f743a7ae7ce6b140924e89661fbbce7e5ffc4946) ·
 [release](https://testnet.bscscan.com/tx/0x4361821aab13209f9daac59a448100aaa0f49077b05e71e69839babaab8909f4) ·
 [the new address spends](https://testnet.bscscan.com/tx/0xa4345aa2e64f8d502a46195fb6bc5331ce8d736269147ab60366820e89eec491)
+
+**One order is open at both ends.** For it we made a Zcash wallet, paid once from it, and published its viewing key together with
+the key that reads the dollars. So for this order the same command checks what the others leave closed:
+
+```bash
+pnpm verify evidence/g2-2026-12-31T09-52-47Z-hosted-web-own-wallet-open-receipt.json
+```
+
+- **The ZEC:** 0.0004 (40,000 zat) to the desk's address, with this order's number as memo. The command checks that the release on BNB
+  Chain was made for exactly this payment, computes the Zcash transaction id and the note commitment again from the opened values, and both must be
+  the ones on chain. So we could not have shown another amount than the one paid.
+- **The dollars:** 0.2484 locked and 0.2484 paid, as quoted, decrypted by Zama's network while you wait.
+
+The code is [one file](services/src/zcash/openNote.ts), tested against Zcash's official Orchard vectors; for the newer Ironwood pool, which
+our payments use, this live payment is the test. Our [headless wallet](zwallet), built on zingolib and sharing no code with that file, reads the same from the key.
+
+We made and paid this order for this purpose. It shows that the machinery does what we say, not that anyone uses it, and
+[you still trust the desk](#what-you-still-have-to-trust) for your own payment. All other orders stay closed: we know of no wallet for the current Zcash
+testnet that exports a proof of a single payment, so a visitor would have to give away their wallet's viewing key.
 
 Eight orders paid from Noir Wallet with the button on `/pay`, from 25 to 31 December 2026. Each has a receipt that `pnpm verify` accepts.
 Which wallet paid, and whose it was, is our word: nothing public names it.
@@ -212,10 +230,12 @@ More that matters to a careful reader:
   anyone else until the desk opens it, as the evidence files do.
 - **The token can refuse a transfer.** If its administrator blocks your address after you paid, the release fails, and after
   the deadline the desk can take the lock back. The desk checks the token's block list before it quotes.
-- **One key is public on purpose:** the demo checker key of address `0x97dB7A2139Be421e328bC1Ce859C782E11D5B413`, in
+- **Four keys are public on purpose.** The first is the demo checker key of address `0x97dB7A2139Be421e328bC1Ce859C782E11D5B413`, in
   [`web/public/recorded/run.json`](web/public/recorded/run.json). With it anyone can decrypt what the site's one recorded order
   locked and paid. It cannot read the payment that the receiving address made afterwards. No money of ours is on that address. The key of the
-  recording before it was public too, from 23 to 25 December 2026; the website starts no order that names either address.
+  recording before it was public too, from 23 to 25 December 2026. The other two belong to
+  [the order that is open at both ends](#check-a-real-order-yourself): its checker key, of address `0x56f23ADdb1185D0668Ef5cE2E53D2FA6cBA1e33E`,
+  and the viewing key of the Zcash wallet that paid it and nothing else. No money of ours is behind any of them. The website starts no order that names one of these three addresses.
 - **Pausing the desk does not stop releases**, so that paid orders still complete. Only replacing the keys stops a thief.
 - **Anyone can name anyone's address.** That address then gets test tokens and a public mark that this desk funded it.
 - **Two people from outside have paid an order each, because we asked.** On 30 and 31 December 2026 each paid from their own new

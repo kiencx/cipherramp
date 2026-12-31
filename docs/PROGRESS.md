@@ -1585,3 +1585,28 @@ Text and one picture only; no code changed.
 - "In short": five of its rows carry the names of the track's five judging criteria.
 - "Other routes": two new rows, Zecline and Nestegg, from their READMEs, which we read today. We looked up one payment of each on BNB Chain (2 and 5 USDT, both succeeded and public) and Nestegg's Zcash transaction (0.00619642 ZEC to a transparent address). We ran neither project.
 - `docs/img/front.png`: the live front page again, 1280 × 720, taken today.
+
+### One order that is open at both ends (31 December 2026)
+
+**Why.** `pnpm verify` could not check the shielded half of any order: amount, receiver and memo need a viewing key, and we publish none of the desk or of a wallet in use. So we made one order for which we can publish everything. No change to the contract or to the machine.
+
+**The order.** `scripts/open-order.ts --yes`, 09:49 to 09:52 UTC, exit 0: it made a new Zcash wallet, sent it 50,000 zat from our test payer (`e1c73b79e21a82518851bc32fe24e6bee36f5550e5a610102f2a0b7a27dba648`), and made an own-wallet order through the public website with the website's code.
+
+- 0.0004 test ZEC to `0x820dbD26791Ec0A96d3c3eca723d87DE06f8c85B`: [lock](https://testnet.bscscan.com/tx/0xdfd1725528687fa58c83e726c7dbf24cdbaaf665fad0f7292856073558dcd697), shielded payment `c67fce0349a25e730519d234909543a3b1a73187d36aa2f14482937eeb411d9d` (Zcash block 4,806,856), [release](https://testnet.bscscan.com/tx/0xb0df5bb88f4405cbbfe2ccb82e0c98c39257b50afb578d341b9d6ec9d2650e0c) 2 min 27 s after the lock. 0.2484 cUSDCMock. The key of the receiving address was not kept.
+- Receipt: `evidence/g2-2026-12-31T09-52-47Z-hosted-web-own-wallet-open-receipt.json`. Under `publicOnPurpose` it holds the viewing key of that wallet and the checker key of that order. The wallet's spending key stays outside the repository; 8,000 zat of change are left in it, and nothing else was ever paid from it.
+
+**The check.** `services/src/zcash/openNote.ts` (new; `@noble/ciphers`, `@noble/curves` and `@scure/base` are now direct dependencies, in versions that were installed already through viem). `pnpm verify` uses it only for a receipt with a viewing key:
+
+1. the release on BNB Chain fixes the Zcash transaction id (check d); the id is computed again from the bytes a public server gives, so that server is not believed about the content, only about the block;
+2. the outgoing key, derived from the viewing key, opens the output: amount, receiver, memo;
+3. the note commitment is computed again from the opened values and must be the one in the transaction. Without this step a payer could encrypt any number for the reader.
+
+And with the checker key Zama's network decrypts the locked and the paid amount.
+
+**Ran:** ten of ten official Orchard test vectors; an amount changed inside the encryption, with everything else right, is found out only by step 3 (test). Version 6 and the Ironwood pool have no official vectors in the crate that we used, so there the evidence is this live transaction: id and commitment equal those on chain. `zwallet import-ufvk` with the published key, in an empty folder, then `once`: the same 40,000 zat, address and memo, read by zingolib.
+
+**What this does not show:** use by anyone, since the order is ours; anything about the other orders; less trust in the desk for a visitor's own payment.
+
+**Changed:** recorded orders are 30, 26 of them paid and released. The desk's public events after block 151,633,972 were counted up to block 151,664,371 and added to the count before: 137 reserved, 115 released, 22 expired, 0 `DripFailed`, none open. The new checker address is in `PUBLISHED_CHECKERS`, so the website, deployed again with this change, starts no order that names it; the machine refuses it from its next release on.
+
+**Review:** a fresh agent, read-only, compared the reader with the sources of the crates, tried 12 odd or hostile files and removed 18 checks one by one in a copy. It found no way to make a false payment pass, and no secret besides the two published keys. It asked for changes, all made: tests for the receiver, the memo and each of the two dollar amounts (those checks were right, but no test would have noticed their loss); `open-order.ts` pays only while the website's own rule says that the order may still be paid; fields of `publicOnPurpose` that no check reads are now listed; silence of Zama is no longer worded like a false amount; four inexact sentences.

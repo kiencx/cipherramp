@@ -340,3 +340,63 @@ describe('verify, without any key', () => {
     await expect(replaying<typeof live>(store).txHeight('b')).rejects.toThrow('not found');
   });
 });
+
+// The one receipt that publishes its keys (scripts/open-order.ts), with the answers of both chains and of Zama's network.
+describe('a receipt with keys that are public on purpose', () => {
+  const { receipt, answers: said } = unpack(readFileSync(join(import.meta.dirname, '../fixtures/verify-open.json'), 'utf8')) as { receipt: Evidence; answers: Record<string, any> };
+  const check = (change: (r: Evidence) => void = () => {}, a = said) => {
+    const r = structuredClone(receipt);
+    change(r);
+    return verifyEvidence(r, { client: replaying<PublicClient>(a), server: replaying(a), open: () => replaying(a), deployment });
+  };
+  const wrong = async (change: (r: Evidence) => void, a = said) => (await check(change, a)).checks.filter((c) => !c.ok).map((c) => `${c.id}: ${c.detail}`);
+  const other = (method: string, change: (v: any) => unknown) => Object.fromEntries(Object.entries(said).map(([k, v]) => [k, k.startsWith(`["${method}"`) ? change(v) : v]));
+
+  it('is the file in evidence/', () => expect(receipt).toEqual(live((unpack(readFileSync(join(import.meta.dirname, '../fixtures/verify-open.json'), 'utf8')) as { files: string[] }).files[0]!)));
+  it('the payment and the dollars are opened, and only what the recipient holds stays unchecked', async () => {
+    const { checks, notChecked } = await check();
+    expect(checks.filter((c) => !c.ok)).toEqual([]);
+    expect(checks.map((c) => c.id)).toEqual(['file', 'assertions', 'desk', 'a', 'c', 'c, opened', 'b and e, opened', 'd', 'f']);
+    expect(checks.find((c) => c.id === 'c, opened')!.detail).toContain(`${receipt.quote.zatoshi} zat to the address of the quote`);
+    expect(notChecked.map((n) => n.id)).toEqual(['e', 'other']);
+    expect(notChecked[1]!.why).toBe('in the file, but not looked at: payment.confirmations, publicOnPurpose.note, publicOnPurpose.zcashBirthday');
+  });
+  it('without the keys the same receipt passes, and says what stays closed', async () => {
+    const { checks, notChecked } = await check((r) => delete r.publicOnPurpose);
+    expect(checks.every((c) => c.ok)).toBe(true);
+    expect(notChecked.map((n) => n.id)).toEqual(['b', 'c', 'e', 'other']);
+  });
+  it('a key that opens something else, or nothing, fails', async () => {
+    expect(await wrong((r) => (r.publicOnPurpose.checkerKey = `0x${'11'.repeat(32)}`))).toEqual([expect.stringContaining('not the one of the checker')]);
+    expect(await wrong((r) => (r.publicOnPurpose.zcashViewingKey = 'uviewtest1qqqq'))).toEqual([expect.stringMatching(/^c, opened: /)]);
+    expect(await wrong((r) => (r.publicOnPurpose.zcashViewingKey = 5))).toEqual([expect.stringMatching(/^c, opened: /)]);
+  });
+  it('the payment must be the one of the file: its output, its amount, its transaction', async () => {
+    expect(await wrong((r) => (r.payment.index = 1 - r.payment.index))).toContain('c, opened: the published viewing key does not open this payment');
+    expect(await wrong((r) => (r.payment.index = 7))).toContain('c, opened: the transaction has no such output');
+    expect(await wrong((r) => (r.payment.zat = '40001'))).toContain('c, opened: it paid 40000 zat, which is not what the file says');
+    expect(await wrong(() => {}, other('rawTx', (v: string) => v.replace(/^(.{60})./, (_, a) => `${a}${v[60] === '0' ? '1' : '0'}`)))).toEqual(['c, opened: the server gave another transaction']);
+  });
+  it('the payment must be the one of the quote: its address, its memo, its amount', async () => {
+    // The address of the wallet that paid: a good one, but not the desk's.
+    const payer = 'utest1ew5meh7f8cz42e936p2ts2chjkc6v7rryhxmc2tyeq945jmdkznvtrgsf4jwzpcl4mm3t8rj4skwufkvt7xawhxm4hr9u7x7zqlrq2eg';
+    expect(await wrong((r) => (r.quote.payTo = payer))).toContain('c, opened: it paid another address than the quote names');
+    expect(await wrong((r) => (r.quote.memo = `CR1:${'0'.repeat(64)}`))).toContain('c, opened: its memo is not the one of this order');
+    expect(await wrong((r) => (r.quote.zatoshi = '40001'))).toContain('c, opened: it paid 40000 zat, which is not what the file says');
+    expect(await wrong((r) => (r.payment.pool = 'orchard'))).toContain('c, opened: only a payment in the Ironwood pool can be opened here');
+  });
+  it('dollars that are not the quoted ones fail, the locked and the paid ones each by itself', async () => {
+    const { payout } = receipt.quote;
+    const one = (handle: string) => Object.fromEntries(Object.entries(said).map(([k, v]) => [k, k.startsWith('["decrypt"') && k.includes(handle) ? 1n : v]));
+    expect(await wrong(() => {}, one(receipt.lock.handle))).toEqual([`b and e, opened: 1 was locked and ${payout} paid, not ${payout}`]);
+    expect(await wrong(() => {}, one(receipt.recipient.paidHandle))).toEqual([`b and e, opened: ${payout} was locked and 1 paid, not ${payout}`]);
+  });
+  it('silence of Zama is not said to be a false amount', async () => {
+    const silent = Object.fromEntries(Object.entries(said).filter(([k]) => !k.startsWith('["decrypt"')));
+    expect(await wrong(() => {}, silent)).toEqual([expect.stringContaining('says nothing about the amounts')]);
+  });
+  it('an evidence file of a test case cannot bring keys along unseen', async () => {
+    const { notChecked } = await verify(file('e4', (e) => (e.publicOnPurpose = receipt.publicOnPurpose)));
+    expect(notChecked.find((n) => n.id === 'other')!.why).toContain('publicOnPurpose');
+  });
+});

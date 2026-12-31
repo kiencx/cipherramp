@@ -106,6 +106,11 @@ export class Lightwalletd implements ZcashServer {
       throw e;
     }
   }
+  /** The transaction itself, in hex. */
+  async rawTx(txid: string): Promise<string> {
+    if (!/^[0-9a-f]{64}$/i.test(txid)) throw new Error('txid must be 64 hex characters');
+    return bytes(await this.#call('GetTransaction', txFilter(txid)), 1).toString('hex');
+  }
   async blockHash(height: number): Promise<string> {
     const m = await this.#call('GetBlock', Buffer.concat([Buffer.from([0x08]), varint(height)]));
     if (Number(uint(m, 2)) !== height) throw new Error('the server answered with another block');

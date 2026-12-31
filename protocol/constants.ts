@@ -23,8 +23,8 @@ export const DEFAULT_LIGHTWALLETD = 'https://testnet.zec.rocks:443';
  * named it would have amounts that everybody can read. With a new recording this changes: scripts/record-run.ts says so.
  */
 export const PUBLISHED_CHECKER: Address = '0x97dB7A2139Be421e328bC1Ce859C782E11D5B413';
-/** That one and those of earlier recordings: what was public once stays public. No order may name them. */
-export const PUBLISHED_CHECKERS: readonly Address[] = [PUBLISHED_CHECKER, '0x3b482d3E72F9b94Da553ca96a85Da6e552Cf8423'];
+/** That one, those of earlier recordings, and that of the order that is open at both ends (scripts/open-order.ts): what was public once stays public. No order may name them. */
+export const PUBLISHED_CHECKERS: readonly Address[] = [PUBLISHED_CHECKER, '0x3b482d3E72F9b94Da553ca96a85Da6e552Cf8423', '0x56f23ADdb1185D0668Ef5cE2E53D2FA6cBA1e33E'];
 
 export const ZERO_HANDLE: Hex = `0x${'0'.repeat(64)}`;
 

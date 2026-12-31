@@ -34,7 +34,7 @@ export interface Recorded extends SignedQuoteJson {
   events: Omit<RunEvent, 'seq'>[];
   /** When the program that made the run had decrypted the lock and the balance. */
   read: { lock: number; balance: number };
-  /** The one key in this repository that is meant to be read by everybody. */
+  /** A key that is meant to be read by everybody. */
   publicOnPurpose: { note: string; demoCheckerKey: Hex };
 }
 export const SCHEMA = 'cipherramp/recorded/1';

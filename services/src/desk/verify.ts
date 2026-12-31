@@ -1,20 +1,25 @@
-// Re-checks a file against both chains with no key at all. Two kinds of file are known:
+// Re-checks a file against both chains with no key but what the file itself publishes. Two kinds of file are known:
 //   - an evidence file of a G1 case: DESIGN section 12, items a, c, d, f and g for an order that was paid, and for one
 //     that was not (e2, e3) that it never settled and, for e3, that it expired;
 //   - the receipt a visitor downloads after a run on the website: items a, c, d and f, and the payment the new address
 //     made afterwards, if the receipt names one.
+// One receipt carries two keys that are public on purpose (scripts/open-order.ts). With them the shielded payment and the
+// encrypted dollars of that order are opened as well.
 // Amounts are encrypted; what needs a key to see is listed as not checked instead of being passed over, and so is every
 // field this check does not read. What the file itself claims must at least be complete, not deny itself, and agree with
 // everything that is public.
 import { type Abi, type Address, decodeEventLog, type Hex, isAddress, isAddressEqual, type PublicClient, type TransactionReceipt } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
 import { deskAbi, tokenAbi } from '../bsc/abi.ts';
 import { deskChain } from '../bsc/chain.ts';
+import type { Fhe } from '../bsc/fhe.ts';
 import type { Deployment, Roles } from '../core/config.ts';
 import { CHAIN_ID } from '../core/constants.ts';
 import { isShieldedPool, nullifierOf } from '../core/nullifier.ts';
 import { isSignedBy, memoFor, type Quote, QUOTE_FIELDS, quoteDigest, quoteFromJson } from '../core/quote.ts';
 import { ASSERTIONS, type Case, CASES, EVIDENCE_SCHEMAS, requiredSteps } from '../core/timings.ts';
 import { errorText } from '../core/util.ts';
+import { openAction, outgoingKey, readTransaction, receiverOf } from '../zcash/openNote.ts';
 import type { ZcashServer } from '../zcash/types.ts';
 
 export const RECEIPT_SCHEMA = 'cipherramp/receipt/1';
@@ -31,7 +36,10 @@ export interface Verified {
 }
 export interface VerifyContext {
   client: PublicClient;
-  server: ZcashServer;
+  /** `rawTx`: the transaction itself, in hex. It and `open` are only needed for a file that publishes keys, and without them its checks fail. */
+  server: ZcashServer & { rawTx?(txid: string): Promise<string> };
+  /** Reads encrypted dollars with a key that the file publishes. */
+  open?(key: Hex): Pick<Fhe, 'decrypt'>;
   /** The project's own record of the desk (contracts/deployments/97.json). A file cannot name another desk. */
   deployment: Deployment;
 }
@@ -82,6 +90,7 @@ interface File {
   expire: Tx;
   spend: Tx & { sink: Address };
   onward?: Tx & Onward;
+  publicOnPurpose?: { note?: string; zcashViewingKey?: string; zcashBirthday?: number; checkerKey?: Hex };
   timings: { step: string }[];
   assertions: { id: string; ok: boolean }[];
 }
@@ -103,6 +112,7 @@ const FIELDS: Partial<Record<string, readonly string[]>> = {
   roles: ['owner', 'reserver', 'settler', 'quoteSigner'], quote: QUOTE_FIELDS, reserve: TX, lock: ['handle', 'value'],
   payment: PAYMENT, shortPayment: PAYMENT.filter((f) => f !== 'pool' && f !== 'index'), opening: ['payKey'], settle: [...TX, 'nullifier', 'nullifierComputedHere'], expire: TX,
   recipient: ['paidHandle', 'paid', 'balance', 'gasBalance'], spend: [...TX, 'sink', 'amount'], onward: [...TX, 'state', 'to', 'handle', 'left', 'received'],
+  publicOnPurpose: ['zcashViewingKey', 'checkerKey'],
 };
 /** What NOT_CHECKED.run stands for. Only an evidence file has it. */
 const RUN = ['startedAt', 'finishedAt', 'simulatedParts', 'paymentAttempts', 'watcher'];
@@ -126,7 +136,8 @@ const KEY = 'needs a key';
 const NOT_CHECKED = {
   lock: { id: 'b', why: `${KEY}: the locked amount is encrypted; only the checker, the recipient and the desk's reserver can read it` },
   received: { id: 'e', why: `${KEY}: the amount the recipient got is encrypted; so are its balance and the receipt` },
-  shielded: { id: 'c', why: `${KEY}: amount, receiver and memo of the payment are shielded; the desk's viewing key shows them` },
+  balance: { id: 'e', why: `${KEY}: what the recipient holds is encrypted, and its key is not published` },
+  shielded: { id: 'c', why: `${KEY}: amount, receiver and memo of the payment are shielded; only a viewing key shows them, the payer's or the desk's` },
   free: { id: 'free inventory', why: `${KEY}: only the desk's owner can read it, before and after` },
   spend: { id: 'g', why: `${KEY}: the amount the recipient sent on is encrypted` },
   onward: { id: 'onward', why: `${KEY}: what the new address sent on, what it kept and what arrived are encrypted` },
@@ -184,7 +195,7 @@ function contradiction(e: File, q: Quote, locked: bigint): string | null {
   return o.state === 'wrong' || (left >= 0n && received >= 0n && left + received === q.payout && (o.state === 'zero') === (received === 0n)) ? null : 'the amounts of the onward payment do not add up';
 }
 
-export async function verifyEvidence(file: unknown, { client, server, deployment }: VerifyContext): Promise<Verified> {
+export async function verifyEvidence(file: unknown, { client, server, open, deployment }: VerifyContext): Promise<Verified> {
   const e = file as File;
   const checks: Checked[] = [];
 
@@ -303,7 +314,7 @@ export async function verifyEvidence(file: unknown, { client, server, deployment
   // `h` was this very check, run by the script that made the file.
   const strange = website || !Array.isArray(e.assertions) ? [] : e.assertions.map((a) => a?.id).filter((id) => ![...ASSERTIONS[name!], 'timings', 'h'].includes(id)).map((id) => `the assertion ${JSON.stringify(id)}`);
   const told = !website && Array.isArray(e.assertions) && e.assertions.some((a) => a && Object.keys(a).some((k) => k !== 'id' && k !== 'ok')) ? ['the text beside the assertions'] : [];
-  const unread = notRead(e, website ? ['schema', ...RECEIPT, 'onward'] : ['schema', 'case', 'simulated', ...ALWAYS, ...SECTIONS[name!], ...RUN]).concat(strange, told);
+  const unread = notRead(e, website ? ['schema', ...RECEIPT, 'onward', 'publicOnPurpose'] : ['schema', 'case', 'simulated', ...ALWAYS, ...SECTIONS[name!], ...RUN]).concat(strange, told);
   const other = unread.length ? [{ id: 'other', why: `in the file, but not looked at: ${unread.join(', ')}` }] : [];
 
   if (name === 'e2' || name === 'e3') {
@@ -333,6 +344,37 @@ export async function verifyEvidence(file: unknown, { client, server, deployment
     await check('short payment', 'another transaction, mined before the full one', async () => {
       if (e.shortPayment.txid === p.txid) return 'it is the full payment';
       return (await minedAsSaid(e.shortPayment)) ?? (e.shortPayment.height <= p.height ? null : 'mined after the full payment');
+    });
+  }
+
+  // Opened with the keys that the file publishes, if it does.
+  const { zcashViewingKey, checkerKey } = (website && e.publicOnPurpose) || {};
+  if (zcashViewingKey) {
+    await check('c, opened', '', async () => {
+      if (p.pool !== 'ironwood') return 'only a payment in the Ironwood pool can be opened here';
+      if (!server.rawTx) return 'no way to read the transaction itself was given';
+      const { txid, actions } = readTransaction(Buffer.from(await server.rawTx(p.txid), 'hex'));
+      if (txid !== p.txid) return 'the server gave another transaction';
+      const action = actions[p.index];
+      if (!action) return 'the transaction has no such output';
+      const paid = openAction(action, outgoingKey(zcashViewingKey));
+      if (!paid) return 'the published viewing key does not open this payment';
+      if (!Buffer.from(paid.receiver).equals(receiverOf(quote.payTo))) return 'it paid another address than the quote names';
+      if (paid.memo !== quote.memo) return 'its memo is not the one of this order';
+      if (paid.zat < quote.zatoshi || (p.zat !== undefined && BigInt(p.zat) !== paid.zat)) return `it paid ${paid.zat} zat, which is not what the file says`;
+      return { ok: `${paid.zat} zat to the address of the quote, with the memo of this order: opened with the published viewing key, and equal to what the transaction is committed to` };
+    });
+  }
+  if (checkerKey) {
+    await check('b and e, opened', '', async () => {
+      if (!sameAddress(privateKeyToAccount(checkerKey).address, quote.checker)) return 'the published key is not the one of the checker of this order';
+      const { locked, paid } = await chain.order(quote.orderId);
+      if (!open) return 'no way to decrypt was given';
+      const reader = open(checkerKey);
+      const values = await Promise.all([locked, paid].map((h) => reader.decrypt(h, e.desk))).catch((x) => errorText(x));
+      if (typeof values === 'string') return `not decrypted now, which says nothing about the amounts: ${values}`;
+      const [was, got] = values;
+      return was === quote.payout && got === quote.payout ? { ok: `${was} locked and ${got} paid, in millionths of a dollar, as quoted: decrypted now with the published key of the checker` } : `${was} was locked and ${got} paid, not ${quote.payout}`;
     });
   }
 
@@ -379,5 +421,5 @@ export async function verifyEvidence(file: unknown, { client, server, deployment
     }
   }
   const onward = o ? [happened(o) ? NOT_CHECKED.onward : NOT_CHECKED.onwardOpen] : [];
-  return { checks, notChecked: [lock, shielded, received, ...(name === 'e1' ? [spend] : []), ...onward, ...(website ? [] : [run]), ...untimed, ...other] };
+  return { checks, notChecked: [...(checkerKey ? [] : [lock]), ...(zcashViewingKey ? [] : [shielded]), ...(checkerKey ? [NOT_CHECKED.balance] : [received]), ...(name === 'e1' ? [spend] : []), ...onward, ...(website ? [] : [run]), ...untimed, ...other] };
 }
