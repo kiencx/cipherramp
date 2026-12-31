@@ -1574,3 +1574,5 @@ Another person, asked by the owner, paid one order through the public website fr
 **Changed:** recorded orders are 29, 25 of them paid and released, eight from Noir Wallet. The desk's public events after block 151,584,676 were counted up to block 151,633,972 and added to the count before: 136 reserved, 114 released, 22 expired, 0 `DripFailed`, none open.
 
 **Ran on the final code:** types clean, root 707, web 449, `measure --check`, browser tests 192 of 192.
+
+**HackQuest, 31 December 2026, with the owner's yes:** the counts (29 recorded orders, 25 paid and released, eight from Noir Wallet), this order with its two transactions, and the sentence about payments from outside. Read back on the public page; nothing else was changed, and the entry is still submitted.
