@@ -99,6 +99,10 @@ export function Home({ children }: { children?: ReactNode }) {
           <a href="/pay">Pay with Noir Wallet (testnet) →</a>
           <a href="/recorded#verify">Check a real payment yourself →</a>
         </p>
+        <p className="hero-links">
+          <a href="https://youtu.be/93hmcXhT-Vk" target="_blank" rel="noreferrer">Watch the video (2:46) ↗</a>
+          <a href="/recorded">See a recorded run, no waiting →</a>
+        </p>
         </div>
         <Glance />
       </div>

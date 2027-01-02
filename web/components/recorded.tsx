@@ -57,7 +57,8 @@ function Verify() {
       </p>
       <p><a className="tall" href={`/receipt${EXAMPLE}`}>See this order as a private receipt</a></p>
       <p>
-        Not checked here: what the shielded payment carried and to whom, which only the desk’s viewing key can show, and the step times, which the desk and our recording program wrote down{recorded.onward ? ', and the amount of the last payment' : ''}.
+        Not checked here: what the shielded payment carried and to whom (only the payer’s or the desk’s viewing key can show that), and the step times, which the desk and our recording program wrote down{recorded.onward ? ', and the amount of the last payment' : ''}.
+        For <Out href="https://github.com/kiencx/cipherramp#check-a-real-order-yourself">one other order</Out> we published the payer’s viewing key too, so there you can check the ZEC as well, with a command.
         See the payment on the <Out href={zcashTx(recorded.payment.txid)}>Zcash explorer</Out>, and the <Out href={bscTx(recorded.reserve.tx)}>lock</Out> and
         the <Out href={bscTx(recorded.settle.tx)}>release</Out> on BscScan.
       </p>

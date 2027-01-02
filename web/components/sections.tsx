@@ -39,7 +39,7 @@ const Claims = () => (
     <li><strong>Locked before you pay.</strong> The desk sets your dollars aside on BNB Chain first. Your browser decrypts the lock and checks the number before any ZEC moves.</li>
     <li><strong>Paid in shielded ZEC.</strong> The Zcash transaction shows no amount, no sender and no receiver. Your order number travels in its encrypted memo.</li>
     <li>
-      <strong>Arrives encrypted, with gas.</strong> The balance is a ciphertext on BNB Chain that only the receiving address can read. A little BNB arrives with it, so a brand-new address
+      <strong>Arrives encrypted, with gas.</strong> The balance is a ciphertext on BNB Chain that the public cannot read. A little BNB arrives with it, so a brand-new address
       can spend at once.
     </li>
   </ol>
@@ -107,6 +107,7 @@ export const FrontMatter = () => (
         <a href="https://github.com/Himess/zec-desk" target="_blank" rel="noreferrer">zec-desk</a> swaps shielded ZEC for confidential USDC on Ethereum Sepolia and replaces the trusted desk
         with a zero-knowledge proof of payment. CipherRamp is narrower: BNB Chain only, one desk at a fixed rate. It is hosted, needs no EVM wallet or gas, and shows the payout before
         payment. A proof like theirs is the next step, not something we have.
+        On BNB Chain <a href="https://github.com/sidecoo/zeckout" target="_blank" rel="noreferrer">Zeckout</a> has one, and has released real USDT with it; there the amount in dollars is public.
       </p>
     </Section>
   </>

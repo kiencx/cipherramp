@@ -667,6 +667,9 @@ test('the first screen: Noir Wallet, testnet, the button and the check without s
     page.getByText('testnet · test ZEC, test dollars'), page.getByText('Pay from Noir Wallet, or let our test wallet show you.'), page.getByRole('button', { name: RUN }),
     page.getByRole('link', { name: 'Pay with Noir Wallet' }), page.getByRole('link', { name: 'Check a real payment yourself' }),
   ]) await expect(seen).toBeInViewport({ ratio: 1 });
+  // For whoever does not have three minutes.
+  await expect(page.getByRole('link', { name: 'Watch the video (2:46)' })).toHaveAttribute('href', 'https://youtu.be/93hmcXhT-Vk');
+  await expect(page.getByRole('link', { name: 'See a recorded run' })).toHaveAttribute('href', '/recorded');
   const limits = page.locator('#trust li');
   await expect(limits).toHaveCount(11);
   await expect(limits.nth(3)).toBeVisible();

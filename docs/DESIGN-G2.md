@@ -247,7 +247,7 @@ way, and today it works with test money only."
    checks the number before any ZEC moves."
 2. "Paid in shielded ZEC. The Zcash transaction shows no amount, no sender and no receiver. Your order number
    travels in its encrypted memo."
-3. "Arrives encrypted, with gas. The balance is a ciphertext on BNB Chain that only the receiving address can
+3. "Arrives encrypted, with gas. The balance is a ciphertext on BNB Chain that the public cannot
    read. A little BNB arrives with it, so a brand-new address can spend at once."
 
 **Where the dollars can be spent** (added on 28 December, two runs; not shown when the list in `web/lib/spent.ts` is empty). One item
@@ -258,7 +258,9 @@ other teams do not work with us. An entry is added only after such a run. The wo
 **Not the first of its kind.** "[zec-desk](https://github.com/Himess/zec-desk) swaps shielded ZEC for confidential
 USDC on Ethereum Sepolia and replaces the trusted desk with a zero-knowledge proof of payment. CipherRamp is
 narrower: BNB Chain only, one desk at a fixed rate. It is hosted, needs no EVM wallet or gas, and shows the payout
-before payment. A proof like theirs is the next step, not something we have."
+before payment. A proof like theirs is the next step, not something we have. On BNB Chain
+[Zeckout](https://github.com/sidecoo/zeckout) has one, and has released real USDT with it; there the amount in
+dollars is public." (the last sentence since 2 January 2027)
 
 ### 3.3 Honest limits, exact words ("What you still have to trust")
 
